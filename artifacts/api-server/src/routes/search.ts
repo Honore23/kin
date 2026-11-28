@@ -8,6 +8,7 @@ import {
   photoCommentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
@@ -181,6 +182,11 @@ router.post("/photos/compliment", requireAuth, async (req, res) => {
     commentText?: string;
   };
 
+  if (containsExternalLink(commentText ?? "")) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
+    return;
+  }
+
   if (!targetProfileId || !commentText || !commentText.trim()) {
     res.status(400).json({ error: "bad_request", message: "targetProfileId and commentText are required" });
     return;
@@ -188,6 +194,10 @@ router.post("/photos/compliment", requireAuth, async (req, res) => {
 
   if (targetProfileId === userId || commentText.trim().length > 100) {
     res.status(400).json({ error: "bad_request", message: "Invalid target or comment" });
+    return;
+  }
+  if (containsExternalLink(commentText)) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
     return;
   }
   const request = await createMoMoPaymentRequest(userId, "photo_compliment", 200, {

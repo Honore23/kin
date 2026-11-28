@@ -8,6 +8,7 @@ import {
   photoCommentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
@@ -153,7 +154,7 @@ router.post("/leaderboard/vote", requireAuth, async (req, res) => {
         res.status(400).json({ error: "bad_request", message: "A target and a comment of up to 200 characters are required" });
         return;
       }
-      if (/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?250)?\s*0?7\d{7,})/i.test(text)) {
+      if (containsExternalLink(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?250)?\s*0?7\d{7,}/i.test(text)) {
         res.status(400).json({ error: "invalid_comment", message: "Contact details and links are not allowed" });
         return;
       }

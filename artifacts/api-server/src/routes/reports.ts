@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { eq, desc } from "drizzle-orm";
-import { db, reportsTable, messagesTable } from "@workspace/db";
+import { and, eq, desc, or } from "drizzle-orm";
+import { db, matchesTable, messagesTable, profilesTable, reportsTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 
 const router = Router();
@@ -21,13 +21,36 @@ router.post("/reports", requireAuth, async (req, res) => {
   }
 
   const validReasons = ["exploitation", "wrong_intent", "harassment", "fake_profile", "underage", "other"];
-  if (!validReasons.includes(reason)) {
+  if (reportedUserId === userId || !validReasons.includes(reason)) {
     res.status(400).json({ error: "bad_request", message: "Invalid reason" });
+    return;
+  }
+
+  const [target] = await db
+    .select({ id: profilesTable.id })
+    .from(profilesTable)
+    .where(eq(profilesTable.id, reportedUserId))
+    .limit(1);
+  if (!target) {
+    res.status(404).json({ error: "not_found", message: "Reported user not found" });
     return;
   }
 
   let reportDetails = details ?? "";
   if (matchId) {
+    const [match] = await db
+      .select({ userA: matchesTable.userA, userB: matchesTable.userB })
+      .from(matchesTable)
+      .where(and(
+        eq(matchesTable.id, String(matchId)),
+        or(eq(matchesTable.userA, userId), eq(matchesTable.userB, userId)),
+      ))
+      .limit(1);
+    if (!match || (match.userA === userId ? match.userB : match.userA) !== reportedUserId) {
+      res.status(400).json({ error: "bad_request", message: "Invalid report conversation" });
+      return;
+    }
+
     try {
       const recentMessages = await db
         .select()
@@ -57,7 +80,7 @@ router.post("/reports", requireAuth, async (req, res) => {
     details: reportDetails || null,
   });
 
-  res.status(201).json({ message: "Report submitted. Our team will review it within 24 hours." });
+  res.status(201).json({ submitted: true });
 });
 
 export default router;

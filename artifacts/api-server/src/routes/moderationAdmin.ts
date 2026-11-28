@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import {
   accountAppealsTable,
   db,
@@ -31,6 +31,46 @@ async function signPostPhoto(storage: ReturnType<typeof getStorageAdmin>, path: 
 
 router.get("/admin/status", requireAuth, async (req, res) => {
   res.json({ isAdmin: isAdmin((req as AuthedRequest).userId) });
+});
+
+router.get("/admin/analytics/users", requireAuth, async (req, res) => {
+  if (!isAdmin((req as AuthedRequest).userId)) {
+    res.status(403).json({ error: "forbidden" });
+    return;
+  }
+
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const firstDay = new Date(today);
+  firstDay.setUTCDate(firstDay.getUTCDate() - 29);
+  const dayExpression = sql<string>`to_char(${profilesTable.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD')`;
+
+  const [{ totalUsers }] = await db
+    .select({ totalUsers: count() })
+    .from(profilesTable);
+  const dailyRows = await db
+    .select({ day: dayExpression, newUsers: count() })
+    .from(profilesTable)
+    .where(gte(profilesTable.createdAt, firstDay))
+    .groupBy(dayExpression)
+    .orderBy(dayExpression);
+
+  const newUsersByDay = new Map(dailyRows.map((row) => [row.day, row.newUsers]));
+  const totalRecentRegistrations = dailyRows.reduce((total, row) => total + row.newUsers, 0);
+  let runningTotal = totalUsers - totalRecentRegistrations;
+  const points = Array.from({ length: 30 }, (_, offset) => {
+    const date = new Date(firstDay);
+    date.setUTCDate(firstDay.getUTCDate() + offset);
+    const day = date.toISOString().slice(0, 10);
+    runningTotal += newUsersByDay.get(day) ?? 0;
+    return { date: day, userCount: runningTotal };
+  });
+
+  res.json({
+    totalUsers,
+    points,
+    updatedAt: new Date().toISOString(),
+  });
 });
 
 router.get("/admin/posts/pending", requireAuth, async (req, res) => {
@@ -215,7 +255,7 @@ router.post("/admin/reports/:reportId/review", requireAuth, async (req, res) => 
 router.post("/account-appeals", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const explanation = (req.body as { explanation?: string }).explanation?.trim();
-  if (!explanation || explanation.length < 20 || explanation.length > 2000) {
+  if (!explanation || explanation.length < 10 || explanation.length > 1000) {
     res.status(400).json({ error: "invalid_explanation" });
     return;
   }
@@ -246,6 +286,23 @@ router.post("/account-appeals", requireAuth, async (req, res) => {
     .returning({ id: accountAppealsTable.id, status: accountAppealsTable.status });
 
   res.status(201).json(appeal);
+});
+
+router.get("/account-appeals/mine", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const [appeal] = await db
+    .select({
+      id: accountAppealsTable.id,
+      status: accountAppealsTable.status,
+      reviewNote: accountAppealsTable.reviewNote,
+      createdAt: accountAppealsTable.createdAt,
+      reviewedAt: accountAppealsTable.reviewedAt,
+    })
+    .from(accountAppealsTable)
+    .where(eq(accountAppealsTable.userId, userId))
+    .orderBy(desc(accountAppealsTable.createdAt))
+    .limit(1);
+  res.json(appeal ?? null);
 });
 
 router.get("/admin/account-appeals", requireAuth, async (req, res) => {

@@ -5,6 +5,7 @@ import {
   Dimensions,
   FlatList,
   Linking,
+  Modal,
   ScrollView,
   Share,
   StyleSheet,
@@ -64,6 +65,31 @@ export function DatingFeed({
   const [carouselIdx, setCarouselIdx] = useState<Record<string, number>>({});
   const [locationFilter, setLocationFilter] = useState<string | null>(null);
   const lastTapRef = useRef<{ id: string; time: number }>({ id: "", time: 0 });
+  const [reportingUserId, setReportingUserId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("");
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+  const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [reportError, setReportError] = useState("");
+
+  async function submitUserReport() {
+    if (!token || !reportingUserId || !reportReason) return;
+    setIsSubmittingReport(true);
+    setReportError("");
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/reports`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reportedUserId: reportingUserId, reason: reportReason }),
+      });
+      if (!response.ok) throw new Error("REPORT_SUBMISSION_FAILED");
+      setReportSubmitted(true);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {
+      setReportError(t("chat.reportFailed"));
+    } finally {
+      setIsSubmittingReport(false);
+    }
+  }
 
   const fetchFeed = useCallback(
     async (isRefresh = false, locFilter: string | null = locationFilter) => {
@@ -221,6 +247,18 @@ export function DatingFeed({
                     )}
                   </View>
                 </View>
+                <TouchableOpacity
+                  accessibilityLabel={t("chat.report")}
+                  onPress={() => {
+                    setReportingUserId(item.user.id);
+                    setReportReason("");
+                    setReportError("");
+                    setReportSubmitted(false);
+                  }}
+                  style={{ padding: 8 }}
+                >
+                  <Feather name="flag" size={17} color={Colors.boneDim} />
+                </TouchableOpacity>
               </View>
 
               {/* Multi-Photo Carousel with Double-Tap */}
@@ -366,6 +404,58 @@ export function DatingFeed({
           );
         }}
       />
+      <Modal
+        visible={Boolean(reportingUserId)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setReportingUserId(null)}
+      >
+        <View style={styles.reportOverlay}>
+          <View style={styles.reportCard}>
+            <View style={styles.reportHeader}>
+              <Text style={styles.reportTitle}>{t("chat.report")}</Text>
+              <TouchableOpacity onPress={() => setReportingUserId(null)}>
+                <Feather name="x" size={20} color={Colors.boneDim} />
+              </TouchableOpacity>
+            </View>
+            {reportSubmitted ? (
+              <Text style={styles.reportSuccess}>{t("chat.reportSubmitted")}</Text>
+            ) : (
+              <>
+                <Text style={styles.reportLabel}>{t("chat.selectReason")}</Text>
+                {([
+                  ["harassment", "chat.reasonHarassment"],
+                  ["wrong_intent", "chat.reasonInappropriate"],
+                  ["fake_profile", "chat.reasonFake"],
+                  ["other", "chat.reasonOther"],
+                ] as const).map(([reason, label]) => (
+                  <TouchableOpacity
+                    key={reason}
+                    onPress={() => {
+                      setReportReason(reason);
+                      setReportError("");
+                    }}
+                    style={[styles.reportReason, reportReason === reason && styles.reportReasonSelected]}
+                  >
+                    <Text style={[styles.reportReasonText, reportReason === reason && styles.reportReasonTextSelected]}>
+                      {t(label)}
+                    </Text>
+                    {reportReason === reason && <Feather name="check" size={16} color={Colors.gold} />}
+                  </TouchableOpacity>
+                ))}
+                {reportError ? <Text style={styles.reportError}>{reportError}</Text> : null}
+                <TouchableOpacity
+                  disabled={!reportReason || isSubmittingReport}
+                  onPress={() => void submitUserReport()}
+                  style={[styles.reportSubmit, (!reportReason || isSubmittingReport) && { opacity: 0.5 }]}
+                >
+                  <Text style={styles.reportSubmitText}>{t("chat.report")}</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -376,6 +466,83 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#21262D",
     backgroundColor: Colors.night,
+  },
+  reportOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 20,
+    backgroundColor: "rgba(0,0,0,0.72)",
+  },
+  reportCard: {
+    gap: 10,
+    padding: 18,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.divider,
+    backgroundColor: Colors.ink,
+  },
+  reportHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 4,
+  },
+  reportTitle: {
+    color: Colors.bone,
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+  },
+  reportLabel: {
+    color: Colors.boneDim,
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+  },
+  reportReason: {
+    minHeight: 42,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: Colors.divider,
+    borderRadius: 12,
+    backgroundColor: Colors.night,
+  },
+  reportReasonSelected: {
+    borderColor: Colors.gold,
+    backgroundColor: "rgba(201,168,76,0.1)",
+  },
+  reportReasonText: {
+    color: Colors.boneDim,
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+  },
+  reportReasonTextSelected: {
+    color: Colors.gold,
+    fontFamily: "Inter_700Bold",
+  },
+  reportError: {
+    color: "#FF8A8A",
+    fontSize: 12,
+  },
+  reportSuccess: {
+    paddingVertical: 20,
+    color: Colors.bone,
+    textAlign: "center",
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  reportSubmit: {
+    alignItems: "center",
+    paddingVertical: 12,
+    marginTop: 4,
+    borderRadius: 12,
+    backgroundColor: "#EF4444",
+  },
+  reportSubmitText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
   },
   header: {
     paddingHorizontal: 14,

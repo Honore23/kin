@@ -15,6 +15,7 @@ export default function OnboardingLayout() {
       <Stack.Screen name="ur-registration" />
       <Stack.Screen name="invite" />
       <Stack.Screen name="waiting" />
+      <Stack.Screen name="appeal" />
     </Stack>
   );
 }

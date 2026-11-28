@@ -5,6 +5,7 @@ import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { broadcastToMatch } from "../lib/ws-manager.js";
 import { sendPushNotification } from "../lib/notifications.js";
 import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
 
@@ -184,6 +185,11 @@ router.post("/matches/:matchId/messages", requireAuth, async (req, res) => {
 
   if (content.length > 1000) {
     res.status(400).json({ error: "bad_request", message: "Message too long (max 1000 chars)" });
+    return;
+  }
+
+  if (containsExternalLink(content)) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
     return;
   }
 
@@ -408,6 +414,11 @@ router.patch("/messages/:messageId", requireAuth, async (req, res) => {
 
   if (content.length > 1000) {
     res.status(400).json({ error: "bad_request", message: "Message too long (max 1000 chars)" });
+    return;
+  }
+
+  if (containsExternalLink(content)) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
     return;
   }
 
@@ -670,6 +681,11 @@ router.post("/matches/:matchId/game/answer", requireAuth, async (req, res) => {
 
   if (!messageId || !answer || !answer.trim()) {
     res.status(400).json({ error: "bad_request", message: "messageId and answer are required" });
+    return;
+  }
+
+  if (containsExternalLink(answer)) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
     return;
   }
 

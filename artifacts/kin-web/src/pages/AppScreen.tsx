@@ -46,12 +46,12 @@ import {
   Lock,
 } from 'lucide-react';
 import { useTranslation, changeLanguage, getCurrentLanguage, type SupportedLanguage } from '@workspace/i18n';
+import { AccountAppealPage } from '@/components/AccountAppealPage';
 import { useAuth } from '@/contexts/AuthContext';
 import { getSupabaseClient } from '@/lib/supabase';
 import { encryptMessage, decryptMessage } from '@/lib/e2eeService';
 import { apiFetch, API_BASE } from '@/lib/api';
 const TrendingView = lazy(() => import('@/components/TrendingView').then((m) => ({ default: m.TrendingView })));
-const AdminDashboard = lazy(() => import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
 const RushModal = lazy(() => import('@/components/RushModal').then((m) => ({ default: m.RushModal })));
 const StoriesBar = lazy(() => import('@/components/StoriesBar').then((m) => ({ default: m.StoriesBar })));
 const SecretCrushCard = lazy(() => import('@/components/SecretCrushCard').then((m) => ({ default: m.SecretCrushCard })));
@@ -191,14 +191,14 @@ export default function AppScreen() {
   const { t } = useTranslation();
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(getCurrentLanguage());
 
-  const [activeTab, setActiveTab] = useState<'discover' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile' | 'admin'>('discover');
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [activeTab, setActiveTab] = useState<'discover' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile'>('discover');
   const [rushModalOpen, setRushModalOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
   const [admirers, setAdmirers] = useState<any[]>([]);
   const [admirersCount, setAdmirersCount] = useState(0);
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
+  const [accountStatus, setAccountStatus] = useState<string | null>(null);
   const [sentProposals, setSentProposals] = useState<any[]>([]);
   const [isAdmirersUnblurred, setIsAdmirersUnblurred] = useState(false);
   const [isUnblurringAdmirers, setIsUnblurringAdmirers] = useState(false);
@@ -269,10 +269,11 @@ export default function AppScreen() {
   // Part 2 state: replies, edits, reports, typing, read receipts
   const [replyingToMessage, setReplyingToMessage] = useState<WebChatMessage | null>(null);
   const [editingMessage, setEditingMessage] = useState<WebChatMessage | null>(null);
-  const [reportingMatch, setReportingMatch] = useState<{ reportedUserId: string; matchId: string } | null>(null);
-  const [reportReason, setReportReason] = useState<string>('harassment');
+  const [reportingTarget, setReportingTarget] = useState<{ reportedUserId: string; matchId?: string } | null>(null);
+  const [reportReason, setReportReason] = useState<string>('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const [reportSuccess, setReportSuccess] = useState(false);
+  const [reportError, setReportError] = useState('');
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const [readReceiptsEnabled, setReadReceiptsEnabled] = useState(false);
   const [hideFromPeople, setHideFromPeople] = useState(false);
@@ -289,25 +290,6 @@ export default function AppScreen() {
   const chatVoiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const [wingmanLoading, setWingmanLoading] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-
-  useEffect(() => {
-    if (!token) {
-      setIsAdmin(false);
-      return;
-    }
-    apiFetch('/api/admin/status', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`Admin status request failed (${response.status})`);
-        const data = await response.json();
-        setIsAdmin(Boolean(data.isAdmin));
-      })
-      .catch((error) => {
-        console.error('Failed to check admin status', error);
-        setIsAdmin(false);
-      });
-  }, [token]);
 
   useEffect(() => {
     if (!token) {
@@ -439,8 +421,9 @@ export default function AppScreen() {
   const [createPostError, setCreatePostError] = useState<string | null>(null);
   const [postActionTarget, setPostActionTarget] = useState<WebPostItem | null>(null);
   const [postReportOpen, setPostReportOpen] = useState(false);
-  const [postReportReason, setPostReportReason] = useState('post');
+  const [postReportReason, setPostReportReason] = useState('');
   const [isSubmittingPostReport, setIsSubmittingPostReport] = useState(false);
+  const [postReportError, setPostReportError] = useState('');
 
   function formatWebRelativeTime(isoDateStr: string): string {
     const d = new Date(isoDateStr);
@@ -707,8 +690,9 @@ export default function AppScreen() {
   };
 
   const handleReportPost = async () => {
-    if (!postActionTarget) return;
+    if (!postActionTarget || !postReportReason) return;
     setIsSubmittingPostReport(true);
+    setPostReportError('');
     try {
       const res = await apiFetch(`/api/posts/${postActionTarget.id}/report`, {
         method: 'POST',
@@ -718,12 +702,12 @@ export default function AppScreen() {
         },
         body: JSON.stringify({ reason: postReportReason }),
       });
-      if (res.ok) {
-        setPostReportOpen(false);
-        setPostActionTarget(null);
-      }
+      if (!res.ok) throw new Error('Post report submission failed');
+      setPostReportOpen(false);
+      setPostActionTarget(null);
+      setPostReportReason('');
     } catch {
-      // non-fatal
+      setPostReportError(t('chat.reportFailed'));
     } finally {
       setIsSubmittingPostReport(false);
     }
@@ -1102,28 +1086,32 @@ export default function AppScreen() {
   }
 
   async function handleSubmitReport() {
-    if (!reportingMatch) return;
+    if (!reportingTarget || !reportReason) return;
     setIsSubmittingReport(true);
+    setReportError('');
     try {
-      await apiFetch('/api/reports', {
+      const response = await apiFetch('/api/reports', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          reportedUserId: reportingMatch.reportedUserId,
-          matchId: reportingMatch.matchId,
+          reportedUserId: reportingTarget.reportedUserId,
+          ...(reportingTarget.matchId ? { matchId: reportingTarget.matchId } : {}),
           reason: reportReason,
         }),
       });
+      if (!response.ok) throw new Error('Report submission failed');
       setReportSuccess(true);
       setTimeout(() => {
-        setReportingMatch(null);
+        setReportingTarget(null);
+        setReportReason('');
         setReportSuccess(false);
         setIsSubmittingReport(false);
       }, 1500);
     } catch {
+      setReportError(t('chat.reportFailed'));
       setIsSubmittingReport(false);
     }
   }
@@ -1589,6 +1577,7 @@ export default function AppScreen() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) {
+          setAccountStatus(d.accountStatus ?? d.account_status ?? 'active');
           setIsSelfieVerified(Boolean(d.isVerified || d.verificationStatus === 'verified'));
           setIsIncognito(Boolean(d.isIncognito));
         }
@@ -2643,6 +2632,10 @@ export default function AppScreen() {
     setLocation('/');
   }
 
+  if (accountStatus === 'banned') {
+    return <AccountAppealPage token={token} onSignOut={() => void handleSignOut()} />;
+  }
+
   return (
     <div className="flex-1 flex flex-col justify-between bg-[#0D1117] text-[#F0EDE6] select-none relative overflow-hidden">
       {/* App Top Bar (hidden during active chat so chat header sits at top: 0) */}
@@ -2770,6 +2763,12 @@ export default function AppScreen() {
                 <DatingFeed
                   token={token}
                   onCompliment={() => setComplimentModalOpen(true)}
+                  onReport={(userId) => {
+                    setReportReason('');
+                    setReportError('');
+                    setReportSuccess(false);
+                    setReportingTarget({ reportedUserId: userId });
+                  }}
                   onMatched={(mId) => {
                     setActiveTab('matches');
                     if (mId) setSelectedMatch({ id: mId } as any);
@@ -2851,7 +2850,8 @@ export default function AppScreen() {
                                     <>
                                       <button
                                         onClick={() => {
-                                          setPostReportReason('post');
+                                          setPostReportReason('');
+                                          setPostReportError('');
                                           setPostReportOpen(true);
                                         }}
                                         className="w-full px-3 py-1.5 text-left text-xs text-[#F0EDE6] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
@@ -4191,7 +4191,7 @@ export default function AppScreen() {
                 )}
 
                 {/* Report User Modal */}
-                {reportingMatch && (
+                {reportingTarget && (
                   <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
                     <div className="bg-[#1A1A2E] border border-[#21262D] rounded-2xl p-5 max-w-sm w-full flex flex-col gap-4 shadow-xl">
                       <div className="flex items-center justify-between">
@@ -4201,7 +4201,7 @@ export default function AppScreen() {
                         </h3>
                         <button
                           type="button"
-                          onClick={() => setReportingMatch(null)}
+                          onClick={() => setReportingTarget(null)}
                           className="text-[#8B949E] hover:text-[#F0EDE6] cursor-pointer"
                         >
                           <X className="w-4 h-4" />
@@ -4226,7 +4226,10 @@ export default function AppScreen() {
                                 <button
                                   key={r}
                                   type="button"
-                                  onClick={() => setReportReason(r)}
+                                  onClick={() => {
+                                    setReportReason(r);
+                                    setReportError('');
+                                  }}
                                   className={`py-2 px-3 rounded-xl border text-left text-xs font-medium transition-colors cursor-pointer ${
                                     reportReason === r
                                       ? 'border-[#2563EB] bg-[#2563EB]/15 text-[#F0EDE6]'
@@ -4239,10 +4242,11 @@ export default function AppScreen() {
                             })}
                           </div>
 
+                          {reportError && <p role="alert" className="text-xs text-[#FF8A8A]">{reportError}</p>}
                           <div className="flex items-center gap-2 mt-2">
                             <button
                               type="button"
-                              onClick={() => setReportingMatch(null)}
+                              onClick={() => setReportingTarget(null)}
                               className="flex-1 py-2 px-3 border border-[#21262D] text-[#8B949E] hover:text-[#F0EDE6] rounded-xl text-xs font-semibold cursor-pointer"
                             >
                               {t('chat.cancel')}
@@ -4250,7 +4254,7 @@ export default function AppScreen() {
                             <button
                               type="button"
                               onClick={handleSubmitReport}
-                              disabled={isSubmittingReport}
+                              disabled={isSubmittingReport || !reportReason}
                               className="flex-1 py-2 px-3 bg-[#FF6B6B] hover:bg-[#FF5252] text-white rounded-xl text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
                             >
                               {isSubmittingReport && <Loader2 className="w-3 h-3 animate-spin" />}
@@ -4598,12 +4602,6 @@ export default function AppScreen() {
             <TrendingView token={token} onOpenMatch={handleOpenMatchById} />
           </Suspense>
         )}
-        {activeTab === 'admin' && isAdmin && (
-          <Suspense fallback={null}>
-            <AdminDashboard token={token} />
-          </Suspense>
-        )}
-
         {/* TAB 3: SERIOUS INTENT QUEUE */}
         {activeTab === 'serious' && (
           <div className="flex-1 flex flex-col p-5 gap-4">
@@ -5173,16 +5171,6 @@ export default function AppScreen() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => { setMainMenuOpen(false); setActiveTab('admin'); }}
-                className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#C9A84C] flex items-center gap-2.5 cursor-pointer"
-              >
-                <Shield className="w-4 h-4" />
-                <span>{t('admin.title')}</span>
-              </button>
-            )}
             <div className="flex-1 overflow-y-auto divide-y divide-[#21262D]">
               {admirers.length === 0 && photoCompliments.length === 0 && searchCount === 0 ? (
                 <p className="py-8 text-center text-xs text-[#8B949E]">{t('admirers.noAdmirers')}</p>
@@ -5391,7 +5379,13 @@ export default function AppScreen() {
                 type="button"
                 onClick={() => {
                   setChatMenuOpen(false);
-                  setReportingMatch({ reportedUserId: selectedMatch.otherUserId || selectedMatch.id, matchId: selectedMatch.id });
+                  setReportReason('');
+                  setReportError('');
+                  setReportSuccess(false);
+                  setReportingTarget({
+                    reportedUserId: selectedMatch.otherUserId || selectedMatch.id,
+                    matchId: selectedMatch.id,
+                  });
                 }}
                 className="py-2.5 px-3 rounded-xl bg-[#1A1A2E] text-xs font-bold text-[#A8A49E] cursor-pointer"
               >
@@ -5501,10 +5495,9 @@ export default function AppScreen() {
             <span className="font-bold text-sm text-[#F0EDE6] block">{t('posts.report')}</span>
             <div className="space-y-2">
               {[
-                { id: 'post', label: t('posts.report') },
                 { id: 'harassment', label: t('matches.reasonHarassment') },
-                { id: 'inappropriate', label: t('matches.reasonInappropriate') },
-                { id: 'fake', label: t('matches.reasonFake') },
+                { id: 'wrong_intent', label: t('matches.reasonInappropriate') },
+                { id: 'fake_profile', label: t('matches.reasonFake') },
                 { id: 'other', label: t('matches.reasonOther') },
               ].map((r) => (
                 <button
@@ -5522,6 +5515,7 @@ export default function AppScreen() {
               ))}
             </div>
 
+            {postReportError && <p role="alert" className="text-xs text-[#FF8A8A]">{postReportError}</p>}
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setPostReportOpen(false)}
@@ -5531,7 +5525,7 @@ export default function AppScreen() {
               </button>
               <button
                 onClick={handleReportPost}
-                disabled={isSubmittingPostReport}
+                disabled={isSubmittingPostReport || !postReportReason}
                 className="bg-[#C9A84C] text-[#0D1117] font-bold px-4 py-1.5 rounded-full text-xs hover:bg-[#C9A84C]/90 transition-colors cursor-pointer"
               >
                 {isSubmittingPostReport ? <Loader2 className="w-3 h-3 animate-spin" /> : t('matches.report')}

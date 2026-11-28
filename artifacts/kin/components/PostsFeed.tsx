@@ -84,7 +84,7 @@ export function PostsFeed({
   const [selectedPost, setSelectedPost] = useState<PostItem | null>(null);
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [reportReason, setReportReason] = useState("post");
+  const [reportReason, setReportReason] = useState("");
   const [isReporting, setIsReporting] = useState(false);
 
   // Fetch feed
@@ -242,7 +242,7 @@ export function PostsFeed({
 
   // Report Post
   const handleReportPost = async () => {
-    if (!token || !selectedPost) return;
+    if (!token || !selectedPost || !reportReason) return;
     setIsReporting(true);
     try {
       const res = await fetch(`${apiBaseUrl}/api/posts/${selectedPost.id}/report`, {
@@ -253,14 +253,14 @@ export function PostsFeed({
         },
         body: JSON.stringify({ reason: reportReason }),
       });
-      if (res.ok) {
-        setIsReportModalOpen(false);
-        setIsActionModalOpen(false);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        Alert.alert(t("posts.reported"));
-      }
+      if (!res.ok) throw new Error("REPORT_SUBMISSION_FAILED");
+      setIsReportModalOpen(false);
+      setIsActionModalOpen(false);
+      setReportReason("");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(t("posts.reported"));
     } catch {
-      // non-fatal
+      Alert.alert(t("chat.reportFailed"));
     } finally {
       setIsReporting(false);
     }
@@ -478,6 +478,7 @@ export function PostsFeed({
                   style={styles.actionRow}
                   onPress={() => {
                     setIsActionModalOpen(false);
+                    setReportReason("");
                     setIsReportModalOpen(true);
                   }}
                 >
@@ -521,10 +522,9 @@ export function PostsFeed({
             <Text style={styles.reportTitle}>{t("matches.report")}</Text>
             <View style={styles.reasonList}>
               {[
-                { id: "post", label: t("posts.report") },
                 { id: "harassment", label: t("matches.reasonHarassment") },
-                { id: "inappropriate", label: t("matches.reasonInappropriate") },
-                { id: "fake", label: t("matches.reasonFake") },
+                { id: "wrong_intent", label: t("matches.reasonInappropriate") },
+                { id: "fake_profile", label: t("matches.reasonFake") },
                 { id: "other", label: t("matches.reasonOther") },
               ].map((r) => (
                 <TouchableOpacity
@@ -555,7 +555,7 @@ export function PostsFeed({
               <TouchableOpacity
                 style={styles.reportSubmitBtn}
                 onPress={handleReportPost}
-                disabled={isReporting}
+                disabled={isReporting || !reportReason}
               >
                 {isReporting ? (
                   <ActivityIndicator size="small" color={Colors.night} />

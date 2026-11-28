@@ -10,6 +10,7 @@ import { verifyURRegistration } from "./urVerification.js";
 import { haversineKm } from "../lib/geo.js";
 import { isWithinRwanda, detectRwandaHub } from "../lib/location.js";
 import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
+import { containsContactInfo, containsExternalLink } from "../lib/contentPolicy.js";
 
 const VOUCH_THRESHOLD = 1000;
 
@@ -614,44 +615,6 @@ function checkAndIncrementRateLimit(userId: string): boolean {
   return true;
 }
 
-function containsContactInfo(text: string): boolean {
-  if (!text) return false;
-
-  // 1. Phone numbers:
-  // Rwandan patterns (07..., +250..., 250...) or 9+ digits with optional spaces/dots/dashes
-  const phonePattern = /(?:\+?250[\s.-]*)?0?7[2389][\s.-]*(?:\d[\s.-]*){7}/;
-  const genericDigitsPattern = /(?:\d[\s.-]*){9,}/;
-  if (phonePattern.test(text) || genericDigitsPattern.test(text)) {
-    return true;
-  }
-
-  // 2. Email addresses
-  const emailPattern = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-  if (emailPattern.test(text)) {
-    return true;
-  }
-
-  // 3. URLs, protocols or common domain extensions
-  const urlPattern = /(?:https?:\/\/|www\.|\b\S+\.(?:com|rw|org|net|io|me|app|info|co|xyz|gov|edu)\b)/i;
-  if (urlPattern.test(text)) {
-    return true;
-  }
-
-  // 4. Social handles: @username
-  const handlePattern = /@[\w.]{2,}/;
-  if (handlePattern.test(text)) {
-    return true;
-  }
-
-  // 5. Social / chat app keywords
-  const socialKeywordsPattern = /\b(?:whatsapp|telegram|instagram|insta|snapchat|snap|tiktok|facebook|fb|ig)\b/i;
-  if (socialKeywordsPattern.test(text)) {
-    return true;
-  }
-
-  return false;
-}
-
 // PATCH /me/profile-extras
 router.patch("/me/profile-extras", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
@@ -689,6 +652,14 @@ router.patch("/me/profile-extras", requireAuth, async (req, res) => {
           code: "BIO_TOO_LONG",
           error: "bad_request",
           message: "Bio must be 140 characters or fewer.",
+        });
+        return;
+      }
+      if (containsExternalLink(trimmedBio)) {
+        res.status(400).json({
+          code: "LINKS_NOT_ALLOWED",
+          error: "bad_request",
+          message: "Links are not allowed in profile text.",
         });
         return;
       }
@@ -937,6 +908,10 @@ router.patch("/me/privacy", requireAuth, async (req, res) => {
 router.patch("/me/free-tonight", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { isFreeTonight, note } = req.body as { isFreeTonight?: boolean; note?: string };
+  if (containsExternalLink(note ?? "")) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
+    return;
+  }
   const [updated] = await db
     .update(profilesTable)
     .set({

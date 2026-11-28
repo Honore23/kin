@@ -12,6 +12,7 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
 
@@ -40,7 +41,6 @@ function violatesLifestylePolicy(text: string): boolean {
   const phonePattern = /(?:\+?250[\s.-]*)?0?7[2389][\s.-]*(?:\d[\s.-]*){7}/;
   const genericDigitsPattern = /(?:\d[\s.-]*){9,}/;
   const emailPattern = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-  const urlPattern = /(?:https?:\/\/|www\.|\b\S+\.(?:com|rw|org|net|io|me|app|info|co|xyz)\b)/i;
   const handlePattern = /@[\w.]{2,}/;
   const adSpamPattern = /\b(?:whatsapp|telegram|instagram|insta|snapchat|tiktok|facebook|buy now|for sale|discount|promo|order now|dm for price|delivery available)\b/i;
 
@@ -48,7 +48,7 @@ function violatesLifestylePolicy(text: string): boolean {
     phonePattern.test(text) ||
     genericDigitsPattern.test(text) ||
     emailPattern.test(text) ||
-    urlPattern.test(text) ||
+    containsExternalLink(text) ||
     handlePattern.test(text) ||
     adSpamPattern.test(text)
   );
@@ -345,6 +345,11 @@ router.post("/feed/posts", requireAuth, async (req, res) => {
 
   if (!cleanCaption || cleanCaption.length > 200) {
     res.status(400).json({ error: "bad_request", message: "Caption must be between 1 and 200 characters" });
+    return;
+  }
+
+  if (containsExternalLink(cleanCaption) || containsExternalLink(locationName || "")) {
+    res.status(400).json({ error: "policy_violation", code: "LINKS_NOT_ALLOWED" });
     return;
   }
 

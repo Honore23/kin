@@ -14,6 +14,7 @@ import {
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
 import { logger } from "../lib/logger.js";
+import { containsContactInfo, containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
 
@@ -54,44 +55,6 @@ function calculateAge(dateOfBirth: string | null): number | null {
   const m = today.getMonth() - dob.getMonth();
   if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
   return age;
-}
-
-// Bio / Post Contact info filter (same rules as bio)
-function containsContactInfo(text: string): boolean {
-  if (!text) return false;
-
-  // 1. Phone numbers: Rwandan patterns (07..., +250..., 250...) or 9+ digits
-  const phonePattern = /(?:\+?250[\s.-]*)?0?7[2389][\s.-]*(?:\d[\s.-]*){7}/;
-  const genericDigitsPattern = /(?:\d[\s.-]*){9,}/;
-  if (phonePattern.test(text) || genericDigitsPattern.test(text)) {
-    return true;
-  }
-
-  // 2. Email addresses
-  const emailPattern = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-  if (emailPattern.test(text)) {
-    return true;
-  }
-
-  // 3. URLs, protocols or common domain extensions
-  const urlPattern = /(?:https?:\/\/|www\.|\b\S+\.(?:com|rw|org|net|io|me|app|info|co|xyz|gov|edu)\b)/i;
-  if (urlPattern.test(text)) {
-    return true;
-  }
-
-  // 4. Social handles: @username
-  const handlePattern = /@[\w.]{2,}/;
-  if (handlePattern.test(text)) {
-    return true;
-  }
-
-  // 5. Social / chat app keywords
-  const socialKeywordsPattern = /\b(?:whatsapp|telegram|instagram|insta|snapchat|snap|tiktok|facebook|fb|ig)\b/i;
-  if (socialKeywordsPattern.test(text)) {
-    return true;
-  }
-
-  return false;
 }
 
 // =============================================================================
@@ -258,6 +221,10 @@ router.post("/posts/:postId/comments", requireAuth, async (req, res) => {
 
   const { text } = req.body as { text?: string };
   const trimmedText = typeof text === "string" ? text.trim() : "";
+  if (containsExternalLink(trimmedText)) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
+    return;
+  }
   if (!trimmedText || trimmedText.length > 300 || containsContactInfo(trimmedText)) {
     res.status(400).json({ error: "bad_request", code: "INVALID_COMMENT" });
     return;
@@ -368,6 +335,10 @@ router.post("/posts", requireAuth, async (req, res) => {
     return;
   }
 
+  if (containsExternalLink(trimmedText)) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED", message: "Links are not allowed in posts" });
+    return;
+  }
   if (containsContactInfo(trimmedText)) {
     res.status(400).json({ error: "bad_request", code: "POST_CONTACT_INFO", message: "Contact information is not allowed in posts" });
     return;
@@ -859,14 +830,18 @@ router.post("/posts/:postId/report", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const postId = String(req.params.postId);
   const { reason, details } = req.body as { reason?: string; details?: string };
+  const validReasons = ["exploitation", "wrong_intent", "harassment", "fake_profile", "underage", "other"];
+
+  if (typeof reason !== "string" || !validReasons.includes(reason)) {
+    res.status(400).json({ error: "bad_request", code: "REPORT_REASON_REQUIRED" });
+    return;
+  }
 
   const [post] = await db.select().from(postsTable).where(eq(postsTable.id, postId)).limit(1);
   if (!post) {
     res.status(404).json({ error: "not_found", code: "POST_NOT_FOUND", message: "Post not found" });
     return;
   }
-
-  const reportReason = reason && typeof reason === "string" ? reason : "post";
 
   // Evidence preservation in private 'report-evidence' storage bucket
   const admin = getStorageAdmin();
@@ -878,7 +853,7 @@ router.post("/posts/:postId/report", requireAuth, async (req, res) => {
         text: post.text,
         photoPaths: post.photoPaths,
         reporterId: userId,
-        reason: reportReason,
+        reason,
         details: details ?? null,
         reportedAt: new Date().toISOString(),
       };
@@ -917,32 +892,10 @@ router.post("/posts/:postId/report", requireAuth, async (req, res) => {
     reporterId: userId,
     reportedId: post.authorId,
     postId: post.id,
-    reason: reportReason,
+    reason,
     details: details ?? "Post reported by member",
     status: "pending",
   });
-
-  // Check 3 distinct verified reports threshold
-  const postReports = await db
-    .select({
-      reporterId: reportsTable.reporterId,
-      isVerified: profilesTable.isVerified,
-      institutionVerified: profilesTable.institutionVerified,
-    })
-    .from(reportsTable)
-    .innerJoin(profilesTable, eq(reportsTable.reporterId, profilesTable.id))
-    .where(eq(reportsTable.postId, postId));
-
-  const verifiedReporters = new Set(
-    postReports
-      .filter((r) => r.isVerified || r.institutionVerified)
-      .map((r) => r.reporterId)
-  );
-
-  if (verifiedReporters.size >= 3) {
-    await db.update(postsTable).set({ hidden: true }).where(eq(postsTable.id, postId));
-    logger.info({ postId }, "Post hidden automatically after 3 verified reports");
-  }
 
   res.json({ reported: true });
 });

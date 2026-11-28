@@ -8,6 +8,7 @@ import {
   rushSessionsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
 
@@ -175,6 +176,11 @@ router.post("/rush/message", requireAuth, async (req, res) => {
   const { sessionId, text } = req.body as { sessionId?: string; text?: string };
   if (!sessionId || !text?.trim()) {
     res.status(400).json({ error: "invalid_message" });
+    return;
+  }
+
+  if (containsExternalLink(text)) {
+    res.status(400).json({ error: "invalid_message", code: "LINKS_NOT_ALLOWED" });
     return;
   }
 

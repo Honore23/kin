@@ -9,9 +9,9 @@ import {
   Fraunces_600SemiBold,
   Fraunces_700Bold,
 } from "@expo-google-fonts/fraunces";
-import { setBaseUrl } from "@workspace/api-client-react";
+import { setBaseUrl, useGetMe } from "@workspace/api-client-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { router, Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
 import { Platform } from "react-native";
@@ -122,6 +122,20 @@ function PushRegistrar() {
 
 
 function RootLayoutNav() {
+  const pathname = usePathname();
+  const { token } = useAuth();
+  const { data: currentProfile } = useGetMe({
+    query: { enabled: Boolean(token), retry: false } as any,
+  });
+
+  useEffect(() => {
+    const accountStatus =
+      (currentProfile as any)?.accountStatus ?? (currentProfile as any)?.account_status;
+    if (accountStatus === "banned" && !pathname.endsWith("/appeal")) {
+      router.replace("/(onboarding)/appeal");
+    }
+  }, [currentProfile, pathname]);
+
   useEffect(() => {
     async function loadSavedLanguage() {
       try {

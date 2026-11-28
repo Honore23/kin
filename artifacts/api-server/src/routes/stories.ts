@@ -9,6 +9,7 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
 
@@ -123,6 +124,11 @@ router.post("/stories", requireAuth, async (req, res) => {
     caption?: string;
     locationName?: string;
   };
+
+  if (containsExternalLink(caption ?? "") || containsExternalLink(locationName ?? "")) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
+    return;
+  }
 
   let resolvedUrl = mediaUrl?.trim();
   if (!resolvedUrl) {
@@ -266,6 +272,11 @@ router.post("/stories/:id/reply", requireAuth, async (req, res) => {
     messageText?: string;
     giftType?: "rose" | "none";
   };
+
+  if (containsExternalLink(messageText ?? "")) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
+    return;
+  }
 
   const [story] = await db
     .select()

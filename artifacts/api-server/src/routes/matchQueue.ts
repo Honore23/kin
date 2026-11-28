@@ -13,6 +13,7 @@ import {
   paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 import { normalizeRwandaPhone } from "./contacts.js";
 import { haversineKm } from "../lib/geo.js";
 
@@ -431,6 +432,10 @@ router.post("/deck/drink", requireAuth, async (req, res) => {
     drinkType?: "coffee" | "cocktail";
     note?: string;
   };
+  if (containsExternalLink(note ?? "")) {
+    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
+    return;
+  }
   if (!targetUserId) {
     res.status(400).json({ error: "missing_target" });
     return;

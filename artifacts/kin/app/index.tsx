@@ -32,6 +32,11 @@ export default function IndexScreen() {
       return;
     }
 
+    if ((profile as any)?.accountStatus === "banned" || (profile as any)?.account_status === "banned") {
+      router.replace("/(onboarding)/appeal");
+      return;
+    }
+
     // If profile request returns 401, the session is expired or invalid
     if (profileError) {
       const status = (profileError as any)?.status ?? (profileError as any)?.response?.status;

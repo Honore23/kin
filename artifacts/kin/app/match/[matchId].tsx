@@ -383,9 +383,10 @@ export default function MatchScreen() {
   const [editingMessage, setEditingMessage] = useState<MessageItem | null>(null);
   const [actionTargetMessage, setActionTargetMessage] = useState<MessageItem | null>(null);
   const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [reportReason, setReportReason] = useState<string>("harassment");
+  const [reportReason, setReportReason] = useState<string>("");
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const [reportSuccess, setReportSuccess] = useState(false);
+  const [reportError, setReportError] = useState("");
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const [giftTrayOpen, setGiftTrayOpen] = useState(false);
   const [activeGiftOverlay, setActiveGiftOverlay] = useState<string | null>(null);
@@ -921,8 +922,9 @@ export default function MatchScreen() {
   };
 
   const handleSubmitReport = async () => {
-    if (!match) return;
+    if (!match || !reportReason) return;
     setIsSubmittingReport(true);
+    setReportError("");
     const apiBaseUrl =
       process.env.EXPO_PUBLIC_API_URL ??
       process.env.VITE_API_URL ??
@@ -931,7 +933,7 @@ export default function MatchScreen() {
         : "https://kin-x81d.onrender.com");
 
     try {
-      await fetch(`${apiBaseUrl}/api/reports`, {
+      const response = await fetch(`${apiBaseUrl}/api/reports`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -943,14 +945,17 @@ export default function MatchScreen() {
           reason: reportReason,
         }),
       });
+      if (!response.ok) throw new Error("REPORT_SUBMISSION_FAILED");
       setReportSuccess(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => {
         setReportModalOpen(false);
+        setReportReason("");
         setReportSuccess(false);
         setIsSubmittingReport(false);
       }, 1500);
     } catch {
+      setReportError(t("chat.reportFailed"));
       setIsSubmittingReport(false);
     }
   };
@@ -1805,6 +1810,9 @@ export default function MatchScreen() {
               <TouchableOpacity
                 onPress={() => {
                   setChatMenuOpen(false);
+                  setReportReason("");
+                  setReportError("");
+                  setReportSuccess(false);
                   setReportModalOpen(true);
                 }}
                 style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.secondary }}
@@ -1907,6 +1915,9 @@ export default function MatchScreen() {
               style={[styles.actionSheetBtn, { borderBottomColor: colors.border }]}
               onPress={() => {
                 setActionTargetMessage(null);
+                setReportReason("");
+                setReportError("");
+                setReportSuccess(false);
                 setReportModalOpen(true);
               }}
             >
@@ -2031,7 +2042,10 @@ export default function MatchScreen() {
                     return (
                       <TouchableOpacity
                         key={r}
-                        onPress={() => setReportReason(r)}
+                        onPress={() => {
+                          setReportReason(r);
+                          setReportError("");
+                        }}
                         style={[
                           styles.reasonBtn,
                           {
@@ -2053,6 +2067,7 @@ export default function MatchScreen() {
                   })}
                 </View>
 
+                {reportError ? <Text style={{ color: "#EF4444", fontSize: 12 }}>{reportError}</Text> : null}
                 <View style={styles.reportModalActions}>
                   <TouchableOpacity
                     style={[styles.modalCancelBtn, { borderColor: colors.border }]}
@@ -2066,7 +2081,7 @@ export default function MatchScreen() {
                   <TouchableOpacity
                     style={[styles.modalSubmitBtn, { backgroundColor: "#EF4444" }]}
                     onPress={handleSubmitReport}
-                    disabled={isSubmittingReport}
+                    disabled={isSubmittingReport || !reportReason}
                   >
                     {isSubmittingReport ? (
                       <ActivityIndicator size="small" color="#FFFFFF" />
