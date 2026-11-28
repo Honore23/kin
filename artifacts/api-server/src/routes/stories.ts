@@ -8,7 +8,6 @@ import {
   photoCommentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
@@ -264,7 +263,7 @@ router.get("/stories/highlights", requireAuth, async (req, res) => {
   res.json({ albums });
 });
 
-// POST /stories/:id/reply — Reply to a story with optional 100 RWF Rose
+// POST /stories/:id/reply — Reply to a story for free
 router.post("/stories/:id/reply", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const storyId = String(req.params["id"] ?? "");
@@ -289,26 +288,16 @@ router.post("/stories/:id/reply", requireAuth, async (req, res) => {
     return;
   }
 
-  const isRose = giftType === "rose";
-  if (isRose) {
-    const request = await createMoMoPaymentRequest(userId, "story_rose", 100, {
-      storyId,
-      messageText: typeof messageText === "string" ? messageText.trim().slice(0, 140) : "",
-    });
-    res.status(202).json(request);
-    return;
-  }
-
   await db.insert(photoCommentsTable).values({
     senderId: userId,
     targetProfileId: story.userId,
     photoUrl: story.mediaUrl,
-    commentText: (messageText?.trim() || (isRose ? "🌹 Sent a Rose on your story!" : "🔥")).slice(0, 140),
-    giftType: isRose ? "rose" : "comment",
-    amountRwf: isRose ? 100 : 0,
+    commentText: (messageText?.trim() || "🔥").slice(0, 140),
+    giftType: "comment",
+    amountRwf: 0,
   } as any);
 
-  res.json({ success: true, giftType: isRose ? "rose" : "none" });
+  res.json({ success: true, giftType: "none" });
 });
 
 export default router;

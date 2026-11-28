@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { eq, and, or, sql, inArray, desc } from "drizzle-orm";
+import { eq, and, or, inArray, desc } from "drizzle-orm";
 import { db, interestsTable, matchesTable, passesTable, profilePhotosTable, profilesTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getSwipeStatus } from "../lib/swipes.js";
+import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
 
@@ -76,13 +77,13 @@ router.get("/interests/sent", requireAuth, async (req, res) => {
   }));
 });
 
-// POST /interests — Categorized 'Silent' Like & Golden Bid
+// POST /interests — Record a free like and optional introduction
 router.post("/interests", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const { toUserId, reactionType, isGoldenBid } = req.body as {
+  const { toUserId, reactionType, introduction } = req.body as {
     toUserId?: string;
     reactionType?: string;
-    isGoldenBid?: boolean;
+    introduction?: string;
     // Strictly forbid user-generated text comments
     comment?: unknown;
     text?: unknown;
@@ -108,6 +109,12 @@ router.post("/interests", requireAuth, async (req, res) => {
     return;
   }
 
+  const cleanIntroduction = typeof introduction === "string" ? introduction.trim() : "";
+  if (cleanIntroduction.length > 300 || containsExternalLink(cleanIntroduction)) {
+    res.status(400).json({ error: "bad_request", code: "INVALID_INTRODUCTION" });
+    return;
+  }
+
   const swipeStatus = await getSwipeStatus(userId);
   if (swipeStatus.remaining <= 0) {
     res.status(429).json({
@@ -122,32 +129,6 @@ router.post("/interests", requireAuth, async (req, res) => {
   const selectedReaction: ReactionType = VALID_REACTIONS.includes(reactionType as any)
     ? (reactionType as ReactionType)
     : "campus";
-
-  const goldenBidActive = Boolean(isGoldenBid);
-
-  // If Golden Bid is requested, verify consumable balance
-  if (goldenBidActive) {
-    const [userProfile] = await db
-      .select({ goldenBidsRemaining: profilesTable.goldenBidsRemaining })
-      .from(profilesTable)
-      .where(eq(profilesTable.id, userId))
-      .limit(1);
-
-    const bids = userProfile?.goldenBidsRemaining ?? 0;
-    if (bids <= 0) {
-      res.status(402).json({
-        error: "insufficient_golden_bids",
-        message: "You have no Golden Bids remaining. Refill your balance to boost your profile to the top.",
-      });
-      return;
-    }
-
-    // Deduct one Golden Bid
-    await db
-      .update(profilesTable)
-      .set({ goldenBidsRemaining: sql`GREATEST(0, COALESCE(${profilesTable.goldenBidsRemaining}, 0) - 1)` })
-      .where(eq(profilesTable.id, userId));
-  }
 
   // Check duplicate interest
   const existing = await db
@@ -165,7 +146,8 @@ router.post("/interests", requireAuth, async (req, res) => {
     fromUser: userId,
     toUser: toUserId,
     reactionType: selectedReaction,
-    isGoldenBid: goldenBidActive,
+    isGoldenBid: false,
+    introduction: cleanIntroduction || null,
   });
 
   // Check for mutual interest
@@ -181,7 +163,7 @@ router.post("/interests", requireAuth, async (req, res) => {
       matchCreated: false,
       matchId: null,
       reactionType: selectedReaction,
-      isGoldenBid: goldenBidActive,
+      isGoldenBid: false,
     });
     return;
   }
@@ -204,7 +186,7 @@ router.post("/interests", requireAuth, async (req, res) => {
       matchCreated: false,
       matchId: existingMatch[0]!.id,
       reactionType: selectedReaction,
-      isGoldenBid: goldenBidActive,
+      isGoldenBid: false,
     });
     return;
   }
@@ -227,7 +209,7 @@ router.post("/interests", requireAuth, async (req, res) => {
     matchCreated: true,
     matchId: match!.id,
     reactionType: selectedReaction,
-    isGoldenBid: goldenBidActive,
+    isGoldenBid: false,
   });
 });
 

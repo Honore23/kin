@@ -70,10 +70,6 @@ router.get("/requests/pending", requireAuth, async (req, res) => {
     return;
   }
 
-  const viewerIntent = viewer.intentClass ?? viewer.primaryIntent ?? "Serious";
-  const viewerTier = viewer.hiddenTier ?? 1;
-  const viewerCrossing = viewer.crossingFeePaid ?? false;
-
   // Visibility conditions for senders of pending requests:
   // - Request is pending and unexpired
   // - Sender is active & verified

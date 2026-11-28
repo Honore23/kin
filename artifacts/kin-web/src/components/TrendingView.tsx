@@ -35,7 +35,6 @@ export function TrendingView({
   const [rankings, setRankings] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
-  const [boosting, setBoosting] = useState(false);
   const [activeProfileIndex, setActiveProfileIndex] = useState(0);
   const [commentTarget, setCommentTarget] = useState<LeaderboardEntry | null>(null);
   const [commentText, setCommentText] = useState('');
@@ -121,14 +120,14 @@ export function TrendingView({
     }
   }
 
-  async function handleVote(targetUserId: string, voteType: 'free' | 'rose') {
+  async function handleVote(targetUserId: string) {
     if (!token) return;
     setVotingId(targetUserId);
     try {
       const res = await apiFetch('/api/leaderboard/vote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ targetUserId, voteType }),
+        body: JSON.stringify({ targetUserId }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -140,27 +139,6 @@ export function TrendingView({
       }
     } finally {
       setVotingId(null);
-    }
-  }
-
-  async function handleJoinSpotlight() {
-    if (!token) return;
-    setBoosting(true);
-    try {
-      const res = await apiFetch('/api/leaderboard/spotlight', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ussdDialerUrl) {
-          window.location.assign(data.ussdDialerUrl);
-          return;
-        }
-        await fetchBoard();
-      }
-    } finally {
-      setBoosting(false);
     }
   }
 
@@ -186,15 +164,6 @@ export function TrendingView({
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>{t('leaderboard.shareStatus')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleJoinSpotlight}
-            disabled={boosting}
-            className="px-2.5 py-1.5 rounded-xl bg-[#C9A84C] text-[#0D1117] text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('leaderboard.boostSpotlight')}</span>
           </button>
         </div>
       </div>
@@ -315,19 +284,11 @@ export function TrendingView({
                     <div className="flex gap-1 w-full">
                       <button
                         type="button"
-                        onClick={() => handleVote(p.id, 'free')}
+                        onClick={() => handleVote(p.id)}
                         disabled={votingId === p.id}
                         className="flex-1 py-1 rounded-lg bg-[#21262D] text-[#F0EDE6] text-[10px] font-bold cursor-pointer"
                       >
                         +1
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleVote(p.id, 'rose')}
-                        disabled={votingId === p.id}
-                        className="flex-1 py-1 rounded-lg bg-[#FF6B6B]/20 border border-[#FF6B6B]/40 text-[#FF6B6B] text-[10px] font-bold cursor-pointer"
-                      >
-                        🌹+5
                       </button>
                     </div>
                   </div>
@@ -356,20 +317,11 @@ export function TrendingView({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleVote(r.id, 'free')}
+                    onClick={() => handleVote(r.id)}
                     disabled={votingId === r.id}
                     className="px-2.5 py-1.5 rounded-xl bg-[#21262D] text-[#F0EDE6] text-[11px] font-bold cursor-pointer"
                   >
                     {t('leaderboard.voteFree')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleVote(r.id, 'rose')}
-                    disabled={votingId === r.id}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#FF6B6B]/20 border border-[#FF6B6B]/40 text-[#FF6B6B] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                  >
-                    <Flame className="w-3 h-3" />
-                    <span>🌹 100</span>
                   </button>
                 </div>
               </div>

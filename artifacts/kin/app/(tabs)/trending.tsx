@@ -51,7 +51,6 @@ export default function TrendingScreen() {
   const [rankings, setRankings] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
-  const [boosting, setBoosting] = useState(false);
   const [activeProfileIndex, setActiveProfileIndex] = useState(0);
   const [commentTarget, setCommentTarget] = useState<LeaderboardEntry | null>(null);
   const [commentText, setCommentText] = useState("");
@@ -159,7 +158,7 @@ export default function TrendingScreen() {
     }
   }
 
-  async function handleVote(targetUserId: string, voteType: "free" | "rose") {
+  async function handleVote(targetUserId: string) {
     if (!token) return;
     setVotingId(targetUserId);
     try {
@@ -169,7 +168,7 @@ export default function TrendingScreen() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ targetUserId, voteType }),
+        body: JSON.stringify({ targetUserId }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -182,28 +181,6 @@ export default function TrendingScreen() {
       }
     } finally {
       setVotingId(null);
-    }
-  }
-
-  async function handleJoinSpotlight() {
-    if (!token) return;
-    setBoosting(true);
-    try {
-      const res = await fetch(`${apiBaseUrl}/api/leaderboard/spotlight`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ussdDialerUrl) {
-          await Linking.openURL(data.ussdDialerUrl);
-          return;
-        }
-        Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
-        await fetchBoard();
-      }
-    } finally {
-      setBoosting(false);
     }
   }
 
@@ -225,14 +202,6 @@ export default function TrendingScreen() {
         <View style={{ flexDirection: "row", gap: 8 }}>
           <TouchableOpacity style={styles.shareBtn} onPress={handleShareStatus} activeOpacity={0.85}>
             <Feather name="share-2" size={14} color="#3FB950" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.spotlightBtn}
-            onPress={handleJoinSpotlight}
-            disabled={boosting}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.spotlightBtnText}>{t("leaderboard.boostSpotlight")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -366,17 +335,10 @@ export default function TrendingScreen() {
                     <View style={{ flexDirection: "row", gap: 4, width: "100%" }}>
                       <TouchableOpacity
                         style={styles.voteSmallBtn}
-                        onPress={() => handleVote(p.id, "free")}
+                        onPress={() => handleVote(p.id)}
                         disabled={votingId === p.id}
                       >
                         <Text style={styles.voteSmallText}>+1</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={styles.roseSmallBtn}
-                        onPress={() => handleVote(p.id, "rose")}
-                        disabled={votingId === p.id}
-                      >
-                        <Text style={styles.roseSmallText}>🌹+5</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -403,17 +365,10 @@ export default function TrendingScreen() {
               </View>
               <TouchableOpacity
                 style={styles.voteBtn}
-                onPress={() => handleVote(r.id, "free")}
+                onPress={() => handleVote(r.id)}
                 disabled={votingId === r.id}
               >
                 <Text style={styles.voteBtnText}>{t("leaderboard.voteFree")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.roseBtn}
-                onPress={() => handleVote(r.id, "rose")}
-                disabled={votingId === r.id}
-              >
-                <Text style={styles.roseBtnText}>🌹 100</Text>
               </TouchableOpacity>
             </View>
           ))}

@@ -10,7 +10,6 @@ import {
   vouchesTable,
   passesTable,
   blockedContactsTable,
-  paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { containsExternalLink } from "../lib/contentPolicy.js";
@@ -28,10 +27,16 @@ function calculateAge(dateOfBirth: string): number {
   return age;
 }
 
-// GET /match-queue — Intent-Gated Teaser Swipe Deck & Golden Bid Sorting
+function isMarriageIntent(intent: string | null | undefined): boolean {
+  const normalized = (intent ?? "").trim().toLowerCase().replace(/[_-]+/g, " ");
+  return normalized.includes("marriage");
+}
+
+// GET /match-queue — Preference-ranked swipe deck
 router.get("/match-queue", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const limit = Math.min(Number(req.query["limit"] ?? 20), 50);
+  const marriageOnly = req.query["room"] === "marriage";
 
   const me = await db.select().from(profilesTable).where(eq(profilesTable.id, userId)).limit(1);
   if (!me[0]) {
@@ -40,6 +45,18 @@ router.get("/match-queue", requireAuth, async (req, res) => {
   }
 
   const myProfile = me[0];
+  if (
+    marriageOnly &&
+    (!myProfile.marriageRoomUntil || myProfile.marriageRoomUntil.getTime() <= Date.now())
+  ) {
+    res.status(402).json({
+      error: "payment_required",
+      code: "MARRIAGE_ROOM_PAYMENT_REQUIRED",
+      amountRwf: 4000,
+      durationMonths: 2,
+    });
+    return;
+  }
 
   if (myProfile.selfieStatus !== "verified") {
     res.json({
@@ -141,7 +158,7 @@ router.get("/match-queue", requireAuth, async (req, res) => {
         )
       )
     )
-    .limit(limit * 3);
+    .limit(500);
 
   if (candidates.length === 0) {
     res.json([]);
@@ -164,7 +181,41 @@ router.get("/match-queue", requireAuth, async (req, res) => {
     : [];
   const blockedMeIds = new Set(blockedMeRows.map((r) => r.userId));
 
+  const viewerAge = myProfile.dateOfBirth ? calculateAge(String(myProfile.dateOfBirth)) : null;
   const visibleCandidates = candidates.filter((c) => {
+    const candidateIntent = c.intentClass ?? c.primaryIntent;
+    const viewerIntent = myProfile.intentClass ?? myProfile.primaryIntent;
+    if (marriageOnly && !isMarriageIntent(candidateIntent)) return false;
+
+    if (
+      myProfile.preferredGender !== "any" &&
+      myProfile.preferredGender !== c.gender
+    ) return false;
+    if (
+      c.preferredGender !== "any" &&
+      c.preferredGender !== myProfile.gender
+    ) return false;
+
+    const candidateAge = c.dateOfBirth ? calculateAge(String(c.dateOfBirth)) : null;
+    if (
+      candidateAge !== null &&
+      (candidateAge < myProfile.preferredMinAge || candidateAge > myProfile.preferredMaxAge)
+    ) return false;
+    if (
+      viewerAge !== null &&
+      (c.preferredMinAge > viewerAge || c.preferredMaxAge < viewerAge)
+    ) return false;
+
+    const distanceKm =
+      typeof myProfile.latitude === "number" &&
+      typeof myProfile.longitude === "number" &&
+      typeof c.latitude === "number" &&
+      typeof c.longitude === "number"
+        ? haversineKm(myProfile.latitude, myProfile.longitude, c.latitude, c.longitude)
+        : null;
+    if (distanceKm !== null && distanceKm > myProfile.preferredDistanceKm) return false;
+    if (distanceKm !== null && distanceKm > c.preferredDistanceKm) return false;
+
     if (blockedMeIds.has(c.id)) return false;
     if (c.phoneNumber && myBlockedPhones.has(normalizeRwandaPhone(c.phoneNumber))) return false;
     return true;
@@ -177,7 +228,7 @@ router.get("/match-queue", requireAuth, async (req, res) => {
 
   const candidateIds = visibleCandidates.map((c) => c.id);
 
-  // 3. Fetch incoming interests from candidates to current user (to detect Golden Bids & Reactions)
+  // 3. Fetch incoming interests from candidates to current user
   const incomingInterests = await db
     .select({
       fromUser: interestsTable.fromUser,
@@ -235,29 +286,40 @@ router.get("/match-queue", requireAuth, async (req, res) => {
     }
   }
 
-  // 6. Rank candidates with GOLDEN BID PRIORITY (+100000 boost to top of stack)
+  // 6. Rank by mutual intent, location, distance, and profile compatibility.
   const ranked = visibleCandidates
     .map((c) => {
       const incoming = incomingMap.get(c.id);
-      const isGoldenBid = Boolean(incoming?.isGoldenBid);
+      const viewerIntent = (myProfile.intentClass ?? myProfile.primaryIntent ?? "").toLowerCase();
+      const candidateIntent = (c.intentClass ?? c.primaryIntent ?? "").toLowerCase();
+      const distanceKm =
+        typeof myProfile.latitude === "number" &&
+        typeof myProfile.longitude === "number" &&
+        typeof c.latitude === "number" &&
+        typeof c.longitude === "number"
+          ? haversineKm(myProfile.latitude, myProfile.longitude, c.latitude, c.longitude)
+          : null;
+      const sameArea = Boolean(
+        (myProfile.neighborhoodName && myProfile.neighborhoodName === c.neighborhoodName) ||
+        (myProfile.district && myProfile.district === c.district) ||
+        (myProfile.city && myProfile.city === c.city) ||
+        (myProfile.campusName && myProfile.campusName === c.campusName)
+      );
+      const sharedTags = (myProfile.tags ?? []).filter((tag) => (c.tags ?? []).includes(tag)).length;
+      const activeRecently = Boolean(c.lastActive && c.lastActive > new Date(Date.now() - 24 * 60 * 60 * 1000));
+      const rank =
+        (viewerIntent === candidateIntent ? 100 : 0) +
+        (distanceKm === null ? (sameArea ? 30 : 0) : Math.max(0, 40 - distanceKm)) +
+        sharedTags * 5 +
+        (activeRecently ? 10 : 0);
 
-      let rank = 0;
-      // Golden Bids ALWAYS sort to the absolute top of the stack
-      if (isGoldenBid) {
-        rank += 100000;
-      }
-
-      const trustScore = c.trustScore ?? 1;
-      const activityBoost = c.lastActive && c.lastActive > new Date(Date.now() - 7 * 24 * 3600 * 1000) ? 20 : 0;
-      rank += trustScore * 0.5 + activityBoost;
-
-      return { c, isGoldenBid, incomingReaction: incoming?.reactionType ?? null, rank };
+      return { c, isGoldenBid: false, incomingReaction: incoming?.reactionType ?? null, rank, distanceKm };
     })
     .sort((a, b) => b.rank - a.rank)
     .slice(0, limit);
 
   // 7. Format Swipe Deck payload with rich profile metadata
-  const result = ranked.map(({ c, isGoldenBid, incomingReaction }) => {
+  const result = ranked.map(({ c, isGoldenBid, incomingReaction, distanceKm }) => {
     const rawName = c.fullName?.trim() ?? "kinn Member";
     const firstName = rawName.split(" ")[0] ?? "Member";
     const candidatePhotos = photoMap.get(c.id) ?? [];
@@ -270,14 +332,7 @@ router.get("/match-queue", requireAuth, async (req, res) => {
       (c.vouchCount ?? 0) >= 1
     );
     const location = (c as any).neighborhoodName || c.campusName || c.campus || c.city || c.district || "Kigali";
-    const myLat = (myProfile as any).latitude;
-    const myLon = (myProfile as any).longitude;
-    const cLat = (c as any).latitude;
-    const cLon = (c as any).longitude;
-    const distanceKm =
-      typeof myLat === "number" && typeof myLon === "number" && typeof cLat === "number" && typeof cLon === "number"
-        ? Math.round(haversineKm(myLat, myLon, cLat, cLon) * 10) / 10
-        : null;
+    const roundedDistanceKm = distanceKm === null ? null : Math.round(distanceKm * 10) / 10;
 
     return {
       id: c.id,
@@ -285,7 +340,7 @@ router.get("/match-queue", requireAuth, async (req, res) => {
       age: c.dateOfBirth ? calculateAge(String(c.dateOfBirth)) : null,
       location,
       areaName: (c as any).neighborhoodName ?? c.district ?? c.campusName ?? c.city ?? "Kigali",
-      distanceKm,
+      distanceKm: roundedDistanceKm,
       campusName: c.campusName ?? c.campus ?? null,
       city: c.city ?? null,
       district: c.district ?? null,
@@ -398,7 +453,7 @@ router.get("/deck/second-chance", requireAuth, async (req, res) => {
   );
 });
 
-// POST /deck/second-chance/revive — 100 RWF MoMo revive passed profile
+// POST /deck/second-chance/revive — Reopen a passed profile for free
 router.post("/deck/second-chance/revive", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { targetUserId } = req.body as { targetUserId?: string };
@@ -407,59 +462,15 @@ router.post("/deck/second-chance/revive", requireAuth, async (req, res) => {
     return;
   }
 
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "second_chance",
-    amountRwf: 100,
-    status: "pending",
-    fulfilled: false,
-    metadata: { targetUserId },
-  });
-
-  res.json({
-    success: true,
-    status: "pending",
-    amountRwf: 100,
-    ussdDialerUrl: "tel:*182*8*1*623507*100%23",
-  });
+  await db
+    .delete(passesTable)
+    .where(and(eq(passesTable.userId, userId), eq(passesTable.targetUserId, targetUserId)));
+  res.json({ success: true, status: "available" });
 });
 
-// POST /deck/drink — Send Coffee (100 RWF) or Cocktail (200 RWF) on Deck
+// Paid deck gifts are unavailable while core features remain free.
 router.post("/deck/drink", requireAuth, async (req, res) => {
-  const userId = (req as AuthedRequest).userId;
-  const { targetUserId, drinkType, note } = req.body as {
-    targetUserId?: string;
-    drinkType?: "coffee" | "cocktail";
-    note?: string;
-  };
-  if (containsExternalLink(note ?? "")) {
-    res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
-    return;
-  }
-  if (!targetUserId) {
-    res.status(400).json({ error: "missing_target" });
-    return;
-  }
-
-  const type = drinkType === "cocktail" ? "cocktail" : "coffee";
-  const amountRwf = type === "cocktail" ? 200 : 100;
-  const [payment] = await db.insert(paymentsTable).values({
-    userId,
-    productType: `deck_${type}`,
-    amountRwf,
-    status: "pending",
-    fulfilled: false,
-    metadata: { targetUserId, note: note?.trim().slice(0, 140) ?? "" },
-  }).returning();
-
-  res.json({
-    success: true,
-    status: "pending",
-    paymentId: payment!.id,
-    amountRwf,
-    giftType: type,
-    ussdDialerUrl: `tel:*182*8*1*623507*${amountRwf}%23`,
-  });
+  res.status(410).json({ error: "feature_unavailable", code: "PAID_GIFTS_DISABLED" });
 });
 
 export default router;

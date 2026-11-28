@@ -388,7 +388,6 @@ export default function MatchScreen() {
   const [reportSuccess, setReportSuccess] = useState(false);
   const [reportError, setReportError] = useState("");
   const [isOtherTyping, setIsOtherTyping] = useState(false);
-  const [giftTrayOpen, setGiftTrayOpen] = useState(false);
   const [activeGiftOverlay, setActiveGiftOverlay] = useState<string | null>(null);
   const [gameAnswersDraft, setGameAnswersDraft] = useState<Record<string, string>>({});
   const [unlockedReadTimes, setUnlockedReadTimes] = useState<Record<string, string | null>>({});
@@ -556,33 +555,6 @@ export default function MatchScreen() {
       });
       if (res.ok) {
         setGameAnswersDraft((prev) => ({ ...prev, [messageId]: "" }));
-        refetchMessages();
-      }
-    } catch {}
-  }
-
-  async function handleSendGift(giftType: "rose" | "champagne" | "crown") {
-    if (!token) return;
-    setGiftTrayOpen(false);
-    try {
-      const res = await fetch(`${mobileApiBaseUrl}/api/matches/${matchId}/gifts/send`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ giftType }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ussdDialerUrl) {
-          await Linking.openURL(data.ussdDialerUrl);
-          Alert.alert(t("payments.pendingReview"));
-          return;
-        }
-        Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
-        setActiveGiftOverlay(giftType);
-        setTimeout(() => setActiveGiftOverlay(null), 2500);
         refetchMessages();
       }
     } catch {}
@@ -1484,23 +1456,6 @@ export default function MatchScreen() {
           </View>
         )}
 
-        {/* Gift Tray */}
-        {giftTrayOpen && (
-          <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border }}>
-            {(["rose", "champagne", "crown"] as const).map((g) => (
-              <TouchableOpacity
-                key={g}
-                onPress={() => handleSendGift(g)}
-                style={{ flex: 1, backgroundColor: colors.secondary, paddingVertical: 10, borderRadius: 12, alignItems: "center" }}
-              >
-                <Text style={{ color: colors.foreground, fontSize: 11, fontFamily: "Inter_700Bold" }}>
-                  {g === "rose" ? t("playground.giftRose") : g === "champagne" ? t("playground.giftChampagne") : t("playground.giftCrown")}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
         <View
           style={[
             styles.inputBar,
@@ -1632,12 +1587,6 @@ export default function MatchScreen() {
                 returnKeyType="default"
               />
               <TouchableOpacity
-                onPress={() => setGiftTrayOpen((prev) => !prev)}
-                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}
-              >
-                <Feather name="gift" size={16} color="#C9A84C" />
-              </TouchableOpacity>
-              <TouchableOpacity
                 style={[
                   styles.sendBtn,
                   {
@@ -1756,18 +1705,6 @@ export default function MatchScreen() {
                 <Text style={{ fontSize: 16 }}>🎲</Text>
                 <Text style={{ color: colors.foreground, fontSize: 14, fontFamily: "Inter_600SemiBold" }}>
                   {t("playground.questionGame")}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  setChatMenuOpen(false);
-                  setGiftTrayOpen(true);
-                }}
-                style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.secondary }}
-              >
-                <Feather name="gift" size={18} color="#C9A84C" />
-                <Text style={{ color: colors.foreground, fontSize: 14, fontFamily: "Inter_600SemiBold" }}>
-                  {t("chatMenu.giftTray")}
                 </Text>
               </TouchableOpacity>
             </View>

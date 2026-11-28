@@ -465,32 +465,7 @@ export function DatingFeed({ token, onCompliment, onMatched, onReport }: DatingF
                       className="flex items-center gap-1 text-xs font-bold text-[#C9A84C] hover:opacity-85 cursor-pointer"
                     >
                       <MessageCircle className="w-5 h-5" />
-                      <span>200 RWF</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          const response = await apiFetch('/api/deck/drink', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                          body: JSON.stringify({ targetUserId: post.user.id, drinkType: 'coffee' }),
-                          });
-                          if (!response.ok) throw new Error('PAYMENT_REQUEST_FAILED');
-                          const payment = await response.json();
-                          if (payment.ussdDialerUrl) {
-                            window.alert(t('payments.pendingReview'));
-                            window.location.assign(payment.ussdDialerUrl);
-                          }
-                        } catch {
-                          window.alert(t('errors.generic'));
-                        }
-                      }}
-                      className="flex items-center gap-1 text-xs font-bold text-[#F0EDE6] hover:text-[#C9A84C] cursor-pointer"
-                    >
-                      <span className="text-base">☕</span>
-                      <span>100 RWF</span>
+                      <span>{t('compliment.title')}</span>
                     </button>
                   </div>
 

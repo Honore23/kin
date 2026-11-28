@@ -1024,7 +1024,7 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Weekend Travel Passport (200 RWF) */}
+          {/* Free weekend travel passport */}
           <View style={{ backgroundColor: Colors.inkRaised, borderRadius: 14, padding: 12, gap: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.06)" }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={{ color: Colors.bone, fontSize: 13, fontFamily: "Inter_600SemiBold" }}>{t('passport.title')}</Text>

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { MyProfileGender } from './myProfileGender';
+import type { MyProfilePreferredGender } from './myProfilePreferredGender';
 import type { MyProfilePrimaryIntent } from './myProfilePrimaryIntent';
 
 export interface MyProfile {
@@ -36,6 +37,23 @@ export interface MyProfile {
   voiceIntroDurationMs?: number | null;
   readReceiptsEnabled?: boolean;
   hideFromPeople?: boolean;
+  preferredGender?: MyProfilePreferredGender;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMinAge?: number;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMaxAge?: number;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  preferredDistanceKm?: number;
+  marriageRoomUntil?: Date | null;
   createdAt: Date;
   lastActive: Date;
 }

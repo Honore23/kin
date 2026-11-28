@@ -335,32 +335,7 @@ export function DatingFeed({
                     style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
                   >
                     <Feather name="message-circle" size={19} color={Colors.gold} />
-                    <Text style={{ color: Colors.gold, fontSize: 12, fontFamily: "Inter_700Bold" }}>200 RWF</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={async () => {
-                      try {
-                        const response = await fetch(`${apiBaseUrl}/api/deck/drink`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                        body: JSON.stringify({ targetUserId: item.user.id, drinkType: "coffee" }),
-                        });
-                        if (!response.ok) throw new Error("PAYMENT_REQUEST_FAILED");
-                        const payment = await response.json();
-                        if (payment.ussdDialerUrl) {
-                          await Linking.openURL(payment.ussdDialerUrl);
-                          Alert.alert(t("payments.pendingReview"));
-                        }
-                        Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
-                      } catch {
-                        Alert.alert(t("errors.generic"));
-                      }
-                    }}
-                    style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-                  >
-                    <Text style={{ fontSize: 16 }}>☕</Text>
-                    <Text style={{ color: Colors.bone, fontSize: 12, fontFamily: "Inter_700Bold" }}>100 RWF</Text>
+                    <Text style={{ color: Colors.gold, fontSize: 12, fontFamily: "Inter_700Bold" }}>{t("compliment.title")}</Text>
                   </TouchableOpacity>
                 </View>
 

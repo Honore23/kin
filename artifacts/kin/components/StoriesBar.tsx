@@ -153,12 +153,12 @@ export function StoriesBar() {
     }
   }
 
-  async function handleReply(giftType: "rose" | "none") {
+  async function handleReply() {
     if (!token || !activeGroup || !currentStory) return;
     const response = await fetch(`${apiBaseUrl}/api/stories/${currentStory.id}/reply`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ messageText: replyText.trim(), giftType }),
+      body: JSON.stringify({ messageText: replyText.trim(), giftType: "none" }),
     });
     if (!response.ok) return;
     const data = await response.json();
@@ -383,13 +383,7 @@ export function StoriesBar() {
                   style={{ flex: 1, backgroundColor: Colors.ink, color: Colors.bone, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13 }}
                 />
                 <TouchableOpacity
-                  onPress={() => handleReply("rose")}
-                  style={{ backgroundColor: "#FF6B6B", paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999 }}
-                >
-                  <Text style={{ color: "#FFF", fontSize: 12, fontFamily: "Inter_700Bold" }}>{t("stories.sendRose")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => handleReply("none")}
+                  onPress={() => handleReply()}
                   style={{ backgroundColor: Colors.trust, width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center" }}
                 >
                   <Feather name="send" size={16} color="#FFF" />

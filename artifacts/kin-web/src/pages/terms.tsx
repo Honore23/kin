@@ -143,14 +143,12 @@ export default function Terms() {
 
             <Section id="tos-7" number="7" title="Payments and Refunds">
               <p>
-                kinn offers optional paid features, including connection tokens, the crossing fee, profile
-                boosts, and (in future versions) a professional subscription tier. All payments are processed
-                through MTN Mobile Money.
+                The marriage room costs 4,000 RWF for two months. Access begins after payment is reviewed
+                and approved. Payments are processed through MTN Mobile Money.
               </p>
               <ul>
                 <li>Payments are non-refundable, except where a technical error on kinn's part resulted in a feature not being delivered after payment was confirmed. Such cases must be reported to <a href="mailto:support@kinn.ink" className="text-trust hover:underline">support@kinn.ink</a> within 7 days of the transaction.</li>
-                <li>kinn may change pricing for any feature with at least 14 days' notice communicated inside the app. Previously purchased tokens or features are not affected retroactively by a price change.</li>
-                <li>Subscription features, where offered, may be cancelled at any time; cancellation takes effect at the end of the current billing period.</li>
+                <li>Core dating features are free. The marriage room is the only paid feature currently offered.</li>
               </ul>
             </Section>
 

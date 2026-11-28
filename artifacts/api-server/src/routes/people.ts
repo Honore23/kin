@@ -75,10 +75,6 @@ router.get("/people", requireAuth, async (req, res) => {
 
   const PEOPLE_DAILY_LIMIT = Number(process.env.PEOPLE_DAILY_LIMIT ?? 30);
   const FEED_MAX_IMPRESSIONS = Number(process.env.FEED_MAX_IMPRESSIONS ?? 40);
-  const viewerIntent = viewer.intentClass ?? viewer.primaryIntent ?? "Serious";
-  const viewerTier = viewer.hiddenTier ?? 1;
-  const viewerCrossing = viewer.crossingFeePaid ?? false;
-
   // 1. Viewer daily impression cap: max 30 distinct profiles per day
   const todayImpressions = await db
     .select({ count: count() })

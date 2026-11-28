@@ -631,7 +631,7 @@ export function TeaserSwipeDeck({
               <Feather name="heart" size={22} color="#3FB950" />
             </TouchableOpacity>
 
-            {/* 💬 Compliment (200 RWF) */}
+            {/* Free photo compliment */}
             <TouchableOpacity
               onPress={() => {
                 setComplimentSent(false);
@@ -650,39 +650,6 @@ export function TeaserSwipeDeck({
               }}
             >
               <Feather name="message-circle" size={18} color={Colors.gold} />
-            </TouchableOpacity>
-
-            {/* ☕ Buy Coffee (100 RWF) */}
-            <TouchableOpacity
-              onPress={async () => {
-                if (!token || !currentCandidate) return;
-                try {
-                  const response = await fetch(`${apiBaseUrl}/api/deck/drink`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                  body: JSON.stringify({ targetUserId: currentCandidate.id, drinkType: "coffee" }),
-                  });
-                  if (!response.ok) throw new Error("PAYMENT_REQUEST_FAILED");
-                  const payment = await response.json();
-                  if (payment.ussdDialerUrl) await Linking.openURL(payment.ussdDialerUrl);
-                  Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
-                } catch {
-                  Alert.alert(t("errors.generic"));
-                }
-              }}
-              activeOpacity={0.85}
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                backgroundColor: "rgba(13,17,23,0.72)",
-                borderWidth: 1,
-                borderColor: "rgba(255,255,255,0.2)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 17 }}>☕</Text>
             </TouchableOpacity>
 
             {/* 🔗 Share with Bestie */}
@@ -763,7 +730,7 @@ export function TeaserSwipeDeck({
         </TouchableOpacity>
       </View>
 
-      {/* PHOTO COMPLIMENT MODAL (200 RWF) */}
+      {/* Free photo compliment modal */}
       <Modal
         visible={complimentModalVisible}
         transparent

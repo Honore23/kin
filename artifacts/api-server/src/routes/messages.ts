@@ -1,10 +1,9 @@
 import { Router } from "express";
 import { eq, and, or, desc, ne, isNull, inArray, sql } from "drizzle-orm";
-import { db, messagesTable, messageEditsTable, matchesTable, profilesTable, chatGiftsTable, paymentsTable } from "@workspace/db";
+import { db, messagesTable, messageEditsTable, matchesTable, profilesTable, chatGiftsTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { broadcastToMatch } from "../lib/ws-manager.js";
 import { sendPushNotification } from "../lib/notifications.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 import { containsExternalLink } from "../lib/contentPolicy.js";
 
 const router = Router();
@@ -721,45 +720,12 @@ router.post("/matches/:matchId/game/answer", requireAuth, async (req, res) => {
   res.json({ messageId, gameData: updatedGameData });
 });
 
-// POST /matches/:matchId/gifts/send — Send Digital Rose / Champagne / Crown (MoMo)
-const GIFT_PRICES: Record<string, { amountRwf: number; label: string }> = {
-  rose: { amountRwf: 100, label: "🌹" },
-  champagne: { amountRwf: 200, label: "🥂" },
-  crown: { amountRwf: 500, label: "👑" },
-};
-
+// Paid gifts are unavailable while core features remain free.
 router.post("/matches/:matchId/gifts/send", requireAuth, async (req, res) => {
-  const userId = (req as AuthedRequest).userId;
-  const { matchId } = req.params;
-  const { giftType } = req.body as { giftType?: string };
-
-  const giftInfo = giftType ? GIFT_PRICES[giftType] : undefined;
-  if (!giftType || !giftInfo) {
-    res.status(400).json({ error: "bad_request", message: "Invalid giftType" });
-    return;
-  }
-
-  const [match] = await db
-    .select()
-    .from(matchesTable)
-    .where(and(eq(matchesTable.id, String(matchId)), or(eq(matchesTable.userA, userId), eq(matchesTable.userB, userId))))
-    .limit(1);
-
-  if (!match) {
-    res.status(404).json({ error: "not_found", message: "Match not found" });
-    return;
-  }
-
-  const recipientId = match.userA === userId ? match.userB : match.userA;
-  const request = await createMoMoPaymentRequest(userId, `gift_${giftType}`, giftInfo.amountRwf, {
-    matchId: String(matchId),
-    giftType,
-    recipientId,
-  });
-  res.status(202).json(request);
+  res.status(410).json({ error: "feature_unavailable", code: "GIFTS_DISABLED" });
 });
 
-// POST /matches/:matchId/read-peek — 100 RWF Read Receipt Peek
+// POST /matches/:matchId/read-peek — Return the current user's read receipts for free
 router.post("/matches/:matchId/read-peek", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { matchId } = req.params;
@@ -780,25 +746,9 @@ router.post("/matches/:matchId/read-peek", requireAuth, async (req, res) => {
     .from(messagesTable)
     .where(and(eq(messagesTable.matchId, String(matchId)), eq(messagesTable.senderId, userId)));
 
-  const paidRequests = await db
-    .select({ metadata: paymentsTable.metadata })
-    .from(paymentsTable)
-    .where(and(
-      eq(paymentsTable.userId, userId),
-      eq(paymentsTable.productType, "read_peek"),
-      eq(paymentsTable.status, "completed"),
-      eq(paymentsTable.fulfilled, true),
-    ));
-  const alreadyPurchased = paidRequests.some((request) => request.metadata?.matchId === String(matchId));
-  if (!alreadyPurchased) {
-    const request = await createMoMoPaymentRequest(userId, "read_peek", 100, { matchId: String(matchId) });
-    res.status(202).json(request);
-    return;
-  }
-
   const readTimes: Record<string, string | null> = {};
   for (const r of rows) readTimes[r.id] = r.readAt ? r.readAt.toISOString() : null;
-  res.json({ unlocked: true, amountRwf: 100, readTimes });
+  res.json({ unlocked: true, readTimes });
 });
 
 export default router;

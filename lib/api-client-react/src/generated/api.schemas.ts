@@ -62,6 +62,15 @@ export const MyProfilePrimaryIntent = {
   Casual: 'Casual',
 } as const;
 
+export type MyProfilePreferredGender = typeof MyProfilePreferredGender[keyof typeof MyProfilePreferredGender];
+
+
+export const MyProfilePreferredGender = {
+  any: 'any',
+  Male: 'Male',
+  Female: 'Female',
+} as const;
+
 export interface MyProfile {
   id: string;
   phoneNumber: string;
@@ -90,6 +99,23 @@ export interface MyProfile {
   voiceIntroDurationMs?: number | null;
   readReceiptsEnabled?: boolean;
   hideFromPeople?: boolean;
+  preferredGender?: MyProfilePreferredGender;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMinAge?: number;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMaxAge?: number;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  preferredDistanceKm?: number;
+  marriageRoomUntil?: string | null;
   createdAt: string;
   lastActive: string;
 }
@@ -101,6 +127,15 @@ export const UpdateProfileRequestGender = {
   Male: 'Male',
   Female: 'Female',
   Prefer_not_to_say: 'Prefer not to say',
+} as const;
+
+export type UpdateProfileRequestPreferredGender = typeof UpdateProfileRequestPreferredGender[keyof typeof UpdateProfileRequestPreferredGender];
+
+
+export const UpdateProfileRequestPreferredGender = {
+  any: 'any',
+  Male: 'Male',
+  Female: 'Female',
 } as const;
 
 export interface UpdateProfileRequest {
@@ -116,6 +151,22 @@ export interface UpdateProfileRequest {
   proximityConsent?: boolean;
   readReceiptsEnabled?: boolean;
   hideFromPeople?: boolean;
+  preferredGender?: UpdateProfileRequestPreferredGender;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMinAge?: number;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMaxAge?: number;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  preferredDistanceKm?: number;
 }
 
 export interface UpdateProfileExtrasRequest {

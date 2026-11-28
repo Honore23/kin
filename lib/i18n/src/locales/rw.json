@@ -272,11 +272,11 @@
     "yourAnswer": "Igisubizo cyawe...",
     "submitAnswer": "Ohereza",
     "waitingPartnerAnswer": "Tegereza igisubizo cye",
-    "giftRose": "🌹 Iroza · 100 RWF",
-    "giftChampagne": "🥂 Champagne · 200 RWF",
-    "giftCrown": "👑 Ikamba · 500 RWF",
+    "giftRose": "🌹 Iroza",
+    "giftChampagne": "🥂 Champagne",
+    "giftCrown": "👑 Ikamba",
     "matchExpired": "Igihe cyarangiye",
-    "reviveMatch": "Ongera 72h · 200 RWF",
+    "reviveMatch": "Ongera igihe cyo kuganira",
     "peekReadTime": "Reba igihe yasomewe · 100 RWF",
     "seenAt": "Yasomwe {{time}}",
     "recordVoice": "Ijwi",
@@ -285,8 +285,8 @@
   "admirers": {
     "tabTitle": "Abagukunze",
     "secretAdmirer": "Ugukunda",
-    "unblurCta": "Fungura 24h · 300 RWF",
-    "momoPay": "MTN MoMo",
+    "unblurCta": "Reba abagusabye",
+    "momoPay": "Abagusabye",
     "matchInstantly": "Huza",
     "emptyTitle": "Nta ugukunda uraboneka",
     "unblurredBadge": "24h"
@@ -294,13 +294,13 @@
   "search": {
     "placeholder": "Shakisha izina...",
     "searchedYouCount": "{{count}} bashakishije izina ryawe",
-    "revealCta": "Reba · 300 RWF",
-    "anonymousShield": "Bihishwe · 100 RWF"
+    "revealCta": "Reba abashakishije",
+    "anonymousShield": "Shakisha utamenyekanye"
   },
   "compliment": {
-    "title": "Igitekerezo ku Ifoto · 200 RWF",
+    "title": "Igitekerezo ku Ifoto",
     "placeholder": "Andika ijambo...",
-    "send": "Ohereza · 200 RWF",
+    "send": "Ohereza",
     "sent": "Byoherejwe"
   },
   "trust": {
@@ -344,8 +344,8 @@
     "mostWanted": "Abakunzwe Cyane",
     "points": "amanota",
     "voteFree": "Tora",
-    "voteRose": "Urubuto · 100 RWF",
-    "boostSpotlight": "Spotlight · 300 RWF",
+    "voteRose": "Tora",
+    "boostSpotlight": "Spotlight",
     "shareStatus": "WhatsApp Status",
     "shareText": "Ntora kuri Kinn Trending! kinn.ink",
     "like": "Kunda",
@@ -371,17 +371,17 @@
     "itsAMatch": "Mwahuye! 🎉",
     "sayHi": "Andikira 💬",
     "keepSwiping": "Komeza 🎴",
-    "sendCoffee": "Ikawa · 100 RWF",
-    "sendCocktail": "Cocktail · 200 RWF",
+    "sendCoffee": "Ikawa",
+    "sendCocktail": "Cocktail",
     "shareProfile": "Sangiza",
     "topPicks": "🌟 Top 5",
     "freeTonight": "🍸 Uyu Mugoroba",
     "onlineNow": "Ari kuri murandasi",
-    "secondChance": "Amahirwe ya 2 · 100 RWF",
+    "secondChance": "Amahirwe ya kabiri",
     "copiedLink": "Link yakopiwe"
   },
   "passport": {
-    "title": "Passport ✈️ · 200 RWF",
+    "title": "Passport ✈️",
     "activeIn": "Ahantu: {{city}}"
   },
   "safety": {
@@ -427,8 +427,8 @@
   "stories": {
     "title": "Stories",
     "addStory": "Story Yawe",
-    "replyPlaceholder": "Subiza n'Urubuto 🌹 · 100 RWF",
-    "sendRose": "🌹 100 RWF",
+    "replyPlaceholder": "Subiza kuri story...",
+    "sendRose": "Ohereza igisubizo",
     "postCta": "Shyiraho Story"
   },
   "crush": {
@@ -436,7 +436,7 @@
     "addCrush": "Ongeraho",
     "slots": "{{count}} / 3",
     "matchedBanner": "Mwahuje mu Ibanga! 🎉",
-    "unlockSlots": "Fungura Izindi · 200 RWF",
+    "unlockSlots": "Ongeraho umukunzi",
     "inviteSecretly": "Tumira mu Ibanga"
   },
   "vibe": {
@@ -460,14 +460,31 @@
     "viewProfile": "Umwirondoro"
   },
   "serious": {
-    "tabTitle": "Abiyemeje",
-    "queueTitle": "Umurongo w'Abiyemeje",
-    "description": "Hagenewe gusa abafite intego yo gushyingirwa. Abari hano bahuzwa hashingiwe ku cyizere n'indangagaciro z'umuryango.",
-    "connectionTokens": "Amatike yo Guhura",
-    "buyTokens": "Gura amatike 3 ukoresheje MoMo",
-    "queueComingSoon": "Urutonde rw'abiyemeje ruzaza vuba",
-    "tokensRemaining": "amatike asigaye",
-    "tokenExplainer": "Buri guhura kwizewe muri uyu murongo kuguha amahirwe y'umubano urambye."
+    "tabTitle": "Gushyingirwa"
+  },
+  "marriage": {
+    "title": "Gushyingirwa",
+    "membershipTitle": "Icyumba cy'abashaka gushyingirwa",
+    "price": "4,000 RWF",
+    "duration": "Amezi 2",
+    "join": "Injira",
+    "activeUntil": "Kizakora kugeza {{date}}",
+    "preferences": "Ibyo ushaka",
+    "gender": {
+      "any": "Bose",
+      "Female": "Abagore",
+      "Male": "Abagabo"
+    },
+    "minAge": "Imyaka mike",
+    "maxAge": "Imyaka myinshi",
+    "maxDistance": "Intera (km)",
+    "invalidPreferences": "Reba ibyo wahisemo",
+    "noRecommendations": "Nta bo twagusabira ubu",
+    "introductionPlaceholder": "Ubutumwa bwo gutangiza (si ngombwa)",
+    "paymentPending": "Ubwishyu burimo kugenzurwa",
+    "refreshStatus": "Reba uko bihagaze",
+    "pass": "Reka",
+    "introduce": "Tanga intangiriro"
   },
   "profile": {
     "tabTitle": "Umwirondoro",
@@ -599,6 +616,7 @@
     "reviewFailed": "Ntibyashobotse kubika icyemezo",
     "approve": "Emeza",
     "reject": "Hakana",
+    "disabledPayment": "Ubwishyu butari ubw'icyumba cyo gushyingirwa ntibukora",
     "transactionPrompt": "Kode y'ubwishyu ya MoMo",
     "selfieAlt": "Ifoto yo kwemeza",
     "profilePhotoAlt": "Ifoto y'umwirondoro",

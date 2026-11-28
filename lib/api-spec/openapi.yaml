@@ -1369,6 +1369,25 @@ components:
           type: boolean
         hideFromPeople:
           type: boolean
+        preferredGender:
+          type: string
+          enum: [any, Male, Female]
+        preferredMinAge:
+          type: integer
+          minimum: 18
+          maximum: 99
+        preferredMaxAge:
+          type: integer
+          minimum: 18
+          maximum: 99
+        preferredDistanceKm:
+          type: integer
+          minimum: 1
+          maximum: 500
+        marriageRoomUntil:
+          type: string
+          format: date-time
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -1419,6 +1438,21 @@ components:
           type: boolean
         hideFromPeople:
           type: boolean
+        preferredGender:
+          type: string
+          enum: [any, Male, Female]
+        preferredMinAge:
+          type: integer
+          minimum: 18
+          maximum: 99
+        preferredMaxAge:
+          type: integer
+          minimum: 18
+          maximum: 99
+        preferredDistanceKm:
+          type: integer
+          minimum: 1
+          maximum: 500
 
     UpdateProfileExtrasRequest:
       type: object

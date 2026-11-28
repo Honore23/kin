@@ -683,7 +683,11 @@ function ReviewCard({
           <p className="mt-1 text-sm text-white/55">{item.phoneNumber} · {item.productType} · {item.amountRwf} RWF</p>
           {item.metadata && <pre className="mt-3 overflow-auto rounded-xl bg-black/20 p-3 text-xs text-white/50">{JSON.stringify(item.metadata, null, 2)}</pre>}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" disabled={busy} onClick={onApprovePayment} className={approveClass}><Check className="h-4 w-4" />{t("admin.approve")}</button>
+            {item.productType === "marriage_room_access" ? (
+              <button type="button" disabled={busy} onClick={onApprovePayment} className={approveClass}><Check className="h-4 w-4" />{t("admin.approve")}</button>
+            ) : (
+              <span className="self-center text-xs text-white/45">{t("admin.disabledPayment")}</span>
+            )}
             <button type="button" disabled={busy} onClick={() => onReview(`/api/admin/payments/${item.id}/reject`, {})} className={neutralClass}><X className="h-4 w-4" />{t("admin.reject")}</button>
           </div>
         </>

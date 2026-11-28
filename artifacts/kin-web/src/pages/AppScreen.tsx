@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import { useTranslation, changeLanguage, getCurrentLanguage, type SupportedLanguage } from '@workspace/i18n';
 import { AccountAppealPage } from '@/components/AccountAppealPage';
+import { MarriageRoom } from '@/components/MarriageRoom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getSupabaseClient } from '@/lib/supabase';
 import { encryptMessage, decryptMessage } from '@/lib/e2eeService';
@@ -199,6 +200,7 @@ export default function AppScreen() {
   const [admirersCount, setAdmirersCount] = useState(0);
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
   const [accountStatus, setAccountStatus] = useState<string | null>(null);
+  const [marriageProfile, setMarriageProfile] = useState<any>(null);
   const [sentProposals, setSentProposals] = useState<any[]>([]);
   const [isAdmirersUnblurred, setIsAdmirersUnblurred] = useState(false);
   const [isUnblurringAdmirers, setIsUnblurringAdmirers] = useState(false);
@@ -279,7 +281,6 @@ export default function AppScreen() {
   const [hideFromPeople, setHideFromPeople] = useState(false);
 
   // Chat Playground state: gifts, question game, read peek, voice notes
-  const [giftTrayOpen, setGiftTrayOpen] = useState(false);
   const [activeGiftOverlay, setActiveGiftOverlay] = useState<string | null>(null);
   const [gameAnswersDraft, setGameAnswersDraft] = useState<Record<string, string>>({});
   const [unlockedReadTimes, setUnlockedReadTimes] = useState<Record<string, string | null>>({});
@@ -290,6 +291,19 @@ export default function AppScreen() {
   const chatVoiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const [wingmanLoading, setWingmanLoading] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+
+  const refreshMarriageProfile = useCallback(async () => {
+    if (!token) return;
+    const response = await apiFetch('/api/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error('PROFILE_FETCH_FAILED');
+    const data = await response.json();
+    setMarriageProfile(data);
+    setAccountStatus(data.accountStatus ?? data.account_status ?? 'active');
+    setIsSelfieVerified(Boolean(data.isVerified || data.verificationStatus === 'verified'));
+    setIsIncognito(Boolean(data.isIncognito));
+  }, [token]);
 
   useEffect(() => {
     if (!token) {
@@ -1296,34 +1310,6 @@ export default function AppScreen() {
     } catch {}
   }
 
-  async function handleSendGift(giftType: 'rose' | 'champagne' | 'crown') {
-    if (!selectedMatch?.id || !token) return;
-    setGiftTrayOpen(false);
-    try {
-      const res = await apiFetch(`/api/matches/${selectedMatch.id}/gifts/send`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ giftType }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ussdDialerUrl) {
-          window.alert(t('payments.pendingReview'));
-          window.location.assign(data.ussdDialerUrl);
-          return;
-        }
-        setActiveGiftOverlay(giftType);
-        setTimeout(() => setActiveGiftOverlay(null), 2500);
-        if (data.message) {
-          setChatMessages((prev) => (prev.some((m) => m.id === data.message.id) ? prev : [...prev, { ...data.message, status: 'sent' }]));
-        }
-      }
-    } catch {}
-  }
-
   async function handleReviveMatch() {
     if (!selectedMatch?.id || !token) return;
     try {
@@ -1571,19 +1557,9 @@ export default function AppScreen() {
       })
       .catch(() => {});
 
-    apiFetch('/api/me', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d) {
-          setAccountStatus(d.accountStatus ?? d.account_status ?? 'active');
-          setIsSelfieVerified(Boolean(d.isVerified || d.verificationStatus === 'verified'));
-          setIsIncognito(Boolean(d.isIncognito));
-        }
-      })
+    refreshMarriageProfile()
       .catch(() => {});
-  }, [token]);
+  }, [token, refreshMarriageProfile]);
 
   async function handleSearchName(q: string) {
     setSearchQuery(q);
@@ -3349,7 +3325,7 @@ export default function AppScreen() {
                             <Heart className="w-6 h-6 fill-current" />
                           </button>
 
-                          {/* 💬 Compliment (200 RWF) */}
+                          {/* Free photo compliment */}
                           <button
                             type="button"
                             onClick={() => setComplimentModalOpen(true)}
@@ -3358,30 +3334,6 @@ export default function AppScreen() {
                             className="w-10 h-10 rounded-full bg-[#0D1117]/75 backdrop-blur-md border border-[#C9A84C]/60 text-[#C9A84C] flex items-center justify-center hover:border-[#C9A84C] active:scale-95 transition-all shadow-md cursor-pointer"
                           >
                             <MessageCircle className="w-4 h-4" />
-                          </button>
-
-                          {/* ☕ Buy Coffee (100 RWF) */}
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (!token || !currentProfile) return;
-                              try {
-                                const response = await apiFetch('/api/deck/drink', {
-                                  method: 'POST',
-                                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                                  body: JSON.stringify({ targetUserId: currentProfile.id, drinkType: 'coffee' }),
-                                });
-                                if (!response.ok) throw new Error('PAYMENT_REQUEST_FAILED');
-                                const payment = await response.json();
-                                if (payment.ussdDialerUrl) window.location.assign(payment.ussdDialerUrl);
-                              } catch {
-                                window.alert(t('errors.generic'));
-                              }
-                            }}
-                            title={t('deck.sendCoffee')}
-                            className="w-10 h-10 rounded-full bg-[#0D1117]/75 backdrop-blur-md border border-white/20 text-base flex items-center justify-center hover:border-[#C9A84C] active:scale-95 transition-all shadow-md cursor-pointer"
-                          >
-                            ☕
                           </button>
 
                           {/* 🔗 Share with Bestie */}
@@ -4048,33 +4000,6 @@ export default function AppScreen() {
                   </div>
                 )}
 
-                {/* Gift Tray */}
-                {giftTrayOpen && (
-                  <div className="flex items-center justify-around gap-2 p-2 mb-2 rounded-2xl bg-[#161B22] border border-[#C9A84C]/40">
-                    <button
-                      type="button"
-                      onClick={() => handleSendGift('rose')}
-                      className="flex-1 py-2 px-2 rounded-xl bg-[#1A1A2E] hover:bg-[#2563EB]/20 text-xs font-bold text-[#F0EDE6] cursor-pointer"
-                    >
-                      {t('playground.giftRose')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSendGift('champagne')}
-                      className="flex-1 py-2 px-2 rounded-xl bg-[#1A1A2E] hover:bg-[#2563EB]/20 text-xs font-bold text-[#F0EDE6] cursor-pointer"
-                    >
-                      {t('playground.giftChampagne')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSendGift('crown')}
-                      className="flex-1 py-2 px-2 rounded-xl bg-[#1A1A2E] hover:bg-[#2563EB]/20 text-xs font-bold text-[#F0EDE6] cursor-pointer"
-                    >
-                      {t('playground.giftCrown')}
-                    </button>
-                  </div>
-                )}
-
                 {/* Gift Celebration Overlay */}
                 {activeGiftOverlay && (
                   <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
@@ -4170,14 +4095,6 @@ export default function AppScreen() {
                       }}
                       className="flex-1 bg-[#1A1A2E] border border-[#21262D] focus:border-[#2563EB] rounded-2xl px-3.5 py-2 text-sm text-[#F0EDE6] placeholder-[#4A4742] outline-none resize-none max-h-[120px] leading-relaxed"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setGiftTrayOpen((prev) => !prev)}
-                      className="w-9 h-9 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#C9A84C] flex items-center justify-center hover:border-[#C9A84C] transition-colors cursor-pointer shrink-0 mb-0.5"
-                      title={t('playground.giftRose')}
-                    >
-                      <Gift className="w-4 h-4" />
-                    </button>
                     <button
                       type="button"
                       onClick={() => handleSendMessage()}
@@ -4468,7 +4385,7 @@ export default function AppScreen() {
               </div>
             )}
 
-            {/* Name Search & Who Searched Your Name (300 RWF) */}
+            {/* Free name search and search visibility */}
             {(activityFilter === 'all' || activityFilter === 'searches') && (
               <div className="flex flex-col gap-2">
                 <input
@@ -4564,6 +4481,7 @@ export default function AppScreen() {
                         {adm.isVerified && <BadgeCheck className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />}
                       </div>
                       <span className="text-[10px] text-[#8B949E] truncate">{adm.campus}</span>
+                      {adm.introduction && <p className="line-clamp-3 text-[11px] leading-4 text-[#F0EDE6]">{adm.introduction}</p>}
                       {isAdmirersUnblurred && (
                         <button
                           type="button"
@@ -4602,32 +4520,12 @@ export default function AppScreen() {
             <TrendingView token={token} onOpenMatch={handleOpenMatchById} />
           </Suspense>
         )}
-        {/* TAB 3: SERIOUS INTENT QUEUE */}
         {activeTab === 'serious' && (
-          <div className="flex-1 flex flex-col p-5 gap-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#C9A84C]" />
-              <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">
-                {t('serious.queueTitle')}
-              </h2>
-            </div>
-            <p className="text-xs text-[#A8A49E] leading-relaxed">
-              {t('serious.description')}
-            </p>
-
-            <div className="p-4 bg-[#1A1A2E] border border-[#C9A84C]/30 rounded-2xl flex flex-col gap-3 mt-2">
-              <span className="text-xs font-semibold text-[#C9A84C] uppercase tracking-wider">
-                {t('serious.connectionTokens')}
-              </span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-mono font-bold text-[#F0EDE6]">3</span>
-                <span className="text-xs text-[#A8A49E]">{t('serious.tokensRemaining')}</span>
-              </div>
-              <p className="text-[11px] text-[#A8A49E]">
-                {t('serious.tokenExplainer')}
-              </p>
-            </div>
-          </div>
+          <MarriageRoom
+            token={token}
+            profile={marriageProfile}
+            onProfileRefresh={refreshMarriageProfile}
+          />
         )}
 
         {/* TAB 4: PROFILE & SETTINGS */}
@@ -4756,7 +4654,7 @@ export default function AppScreen() {
                 </button>
               </div>
 
-              {/* Weekend Travel Passport (200 RWF) */}
+              {/* Free weekend travel passport */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#F0EDE6]">{t('passport.title')}</span>
@@ -5232,6 +5130,14 @@ export default function AppScreen() {
             </button>
             <button
               type="button"
+              onClick={() => { setMainMenuOpen(false); setActiveTab('serious'); }}
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+            >
+              <span>💍</span>
+              <span>{t('marriage.title')}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('profile'); }}
               className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
             >
@@ -5336,13 +5242,6 @@ export default function AppScreen() {
                 className="py-2.5 px-3 rounded-xl bg-[#1A1A2E] text-xs font-bold text-[#F0EDE6] cursor-pointer"
               >
                 🎲 {t('playground.questionGame')}
-              </button>
-              <button
-                type="button"
-                onClick={() => { setChatMenuOpen(false); setGiftTrayOpen(true); }}
-                className="py-2.5 px-3 rounded-xl bg-[#1A1A2E] text-xs font-bold text-[#C9A84C] cursor-pointer"
-              >
-                🎁 {t('chatMenu.giftTray')}
               </button>
             </div>
 
@@ -5542,7 +5441,7 @@ export default function AppScreen() {
         </div>
       )}
 
-      {/* Photo Compliment Modal (200 RWF) */}
+      {/* Free photo compliment modal */}
       {complimentModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl">

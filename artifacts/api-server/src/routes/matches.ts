@@ -3,7 +3,6 @@ import { eq, and, or, inArray, asc, desc, ne, isNull, count } from "drizzle-orm"
 import { db, matchesTable, profilesTable, messagesTable, profilePhotosTable, exitSurveysTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -260,7 +259,7 @@ router.post("/matches/:matchId/survey", requireAuth, async (req, res) => {
   res.json({ message: "Survey submitted. Thank you." });
 });
 
-// POST /matches/:matchId/revive — 72-Hour Match Revive (300 RWF via MoMo)
+// POST /matches/:matchId/revive — Revive a match for free
 router.post("/matches/:matchId/revive", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { matchId } = req.params;
@@ -291,8 +290,12 @@ router.post("/matches/:matchId/revive", requireAuth, async (req, res) => {
     return;
   }
 
-  const request = await createMoMoPaymentRequest(userId, "match_revive", 200, { matchId: String(matchId) });
-  res.status(202).json(request);
+  const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000);
+  await db
+    .update(matchesTable)
+    .set({ expiresAt, isRevived: true, status: "active" })
+    .where(eq(matchesTable.id, String(matchId)));
+  res.json({ revived: true, matchId: match.id, expiresAt: expiresAt.toISOString(), isRevived: true });
 });
 
 // POST /matches/:matchId/nudge — Send gentle nudge for dormant match

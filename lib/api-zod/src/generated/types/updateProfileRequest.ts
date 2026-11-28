@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { UpdateProfileRequestGender } from './updateProfileRequestGender';
+import type { UpdateProfileRequestPreferredGender } from './updateProfileRequestPreferredGender';
 
 export interface UpdateProfileRequest {
   fullName?: string;
@@ -20,4 +21,20 @@ export interface UpdateProfileRequest {
   proximityConsent?: boolean;
   readReceiptsEnabled?: boolean;
   hideFromPeople?: boolean;
+  preferredGender?: UpdateProfileRequestPreferredGender;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMinAge?: number;
+  /**
+     * @minimum 18
+     * @maximum 99
+     */
+  preferredMaxAge?: number;
+  /**
+     * @minimum 1
+     * @maximum 500
+     */
+  preferredDistanceKm?: number;
 }

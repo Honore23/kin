@@ -6,18 +6,16 @@ import {
   secretCrushesTable,
   matchesTable,
   messagesTable,
-  paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { normalizeRwandaPhone } from "./contacts.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
 // GET /crush — List user's secret crush slots
 router.get("/crush", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const [rows, unlocks] = await Promise.all([db
+  const rows = await db
     .select({
       id: secretCrushesTable.id,
       targetPhone: secretCrushesTable.targetPhone,
@@ -27,20 +25,12 @@ router.get("/crush", requireAuth, async (req, res) => {
     })
     .from(secretCrushesTable)
     .where(eq(secretCrushesTable.userId, userId))
-    .orderBy(desc(secretCrushesTable.createdAt)), db
-    .select({ id: paymentsTable.id })
-    .from(paymentsTable)
-    .where(and(
-      eq(paymentsTable.userId, userId),
-      eq(paymentsTable.productType, "secret_crush_slots"),
-      eq(paymentsTable.status, "completed"),
-      eq(paymentsTable.fulfilled, true),
-    ))]);
+    .orderBy(desc(secretCrushesTable.createdAt));
 
   res.json({
     crushes: rows,
     slotsUsed: rows.length,
-    maxFreeSlots: 3 + unlocks.length * 3,
+    maxFreeSlots: null,
   });
 });
 
@@ -62,20 +52,6 @@ router.post("/crush/add", requireAuth, async (req, res) => {
 
   if (existing.some((c) => c.targetPhone === normalized)) {
     res.json({ matched: false, alreadyAdded: true });
-    return;
-  }
-
-  const unlocks = await db
-    .select({ id: paymentsTable.id })
-    .from(paymentsTable)
-    .where(and(
-      eq(paymentsTable.userId, userId),
-      eq(paymentsTable.productType, "secret_crush_slots"),
-      eq(paymentsTable.status, "completed"),
-      eq(paymentsTable.fulfilled, true),
-    ));
-  if (existing.length >= 3 + unlocks.length * 3) {
-    res.status(402).json({ error: "SLOTS_FULL", message: "Unlock more crush slots" });
     return;
   }
 
@@ -184,11 +160,9 @@ router.post("/crush/add", requireAuth, async (req, res) => {
   });
 });
 
-// POST /crush/unlock — 200 RWF unlock extra crush slots
+// POST /crush/unlock — Unlock additional free crush slots
 router.post("/crush/unlock", requireAuth, async (req, res) => {
-  const userId = (req as AuthedRequest).userId;
-  const request = await createMoMoPaymentRequest(userId, "secret_crush_slots", 200);
-  res.status(202).json(request);
+  res.json({ unlocked: true, unlimited: true });
 });
 
 export default router;

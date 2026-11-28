@@ -457,8 +457,6 @@ router.get("/posts", requireAuth, async (req, res) => {
 
   const FEED_MAX_IMPRESSIONS = Number(process.env.FEED_MAX_IMPRESSIONS ?? 40);
   const viewerIntent = viewer.intentClass ?? viewer.primaryIntent ?? "Serious";
-  const viewerTier = viewer.hiddenTier ?? 1;
-  const viewerCrossing = viewer.crossingFeePaid ?? false;
 
   // 1. Viewer daily impression cap: max 30 distinct posts per day
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -506,17 +504,6 @@ router.get("/posts", requireAuth, async (req, res) => {
 
     // Intent Gating: STRICTLY identical intent
     eq(sql`COALESCE(${profilesTable.intentClass}, ${profilesTable.primaryIntent})`, viewerIntent),
-
-    // Hidden Tier & Crossing Rules
-    sql`(
-      ${profilesTable.hiddenTier} = ${viewerTier}
-      OR (
-        (${viewerCrossing} = TRUE OR ${profilesTable.crossingFeePaid} = TRUE)
-        AND ${viewerIntent} IN ('Marriage', 'Serious Marriage')
-        AND ${profilesTable.hiddenTier} IN (1, 2)
-        AND ${viewerTier} IN (1, 2)
-      )
-    )`,
 
     // Neither has reported or blocked the other
     notExists(

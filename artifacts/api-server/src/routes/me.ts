@@ -9,7 +9,6 @@ import { generateInviteCode } from "../lib/inviteCode.js";
 import { verifyURRegistration } from "./urVerification.js";
 import { haversineKm } from "../lib/geo.js";
 import { isWithinRwanda, detectRwandaHub } from "../lib/location.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 import { containsContactInfo, containsExternalLink } from "../lib/contentPolicy.js";
 
 const VOUCH_THRESHOLD = 1000;
@@ -70,6 +69,11 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
     proximityConsent: p.proximityConsent ?? false,
     readReceiptsEnabled: Boolean(p.readReceiptsEnabled ?? false),
     hideFromPeople: Boolean(p.hideFromPeople ?? false),
+    preferredGender: p.preferredGender ?? "any",
+    preferredMinAge: p.preferredMinAge ?? 18,
+    preferredMaxAge: p.preferredMaxAge ?? 99,
+    preferredDistanceKm: p.preferredDistanceKm ?? 100,
+    marriageRoomUntil: p.marriageRoomUntil?.toISOString() ?? null,
     language: (p as any).language ?? "en",
     bio: p.bio ?? null,
     tags: (p.tags as string[]) ?? [],
@@ -276,10 +280,46 @@ router.patch("/me", requireAuth, async (req, res) => {
   const userName = authed.userName;
   const body = req.body as Record<string, unknown>;
 
-  const allowed = ["fullName", "phoneNumber", "gender", "dateOfBirth", "campusName", "campusZone", "faculty", "yearOfStudy", "hostelName", "city", "district", "proximityConsent", "language", "primaryIntent", "readReceiptsEnabled", "hideFromPeople", "onboardingComplete"];
+  const allowed = ["fullName", "phoneNumber", "gender", "dateOfBirth", "campusName", "campusZone", "faculty", "yearOfStudy", "hostelName", "city", "district", "proximityConsent", "language", "primaryIntent", "readReceiptsEnabled", "hideFromPeople", "onboardingComplete", "preferredGender", "preferredMinAge", "preferredMaxAge", "preferredDistanceKm"];
   const updates: Record<string, unknown> = {};
   for (const key of allowed) {
     if (key in body) updates[key] = body[key];
+  }
+
+  if (
+    updates.preferredGender !== undefined ||
+    updates.preferredMinAge !== undefined ||
+    updates.preferredMaxAge !== undefined ||
+    updates.preferredDistanceKm !== undefined
+  ) {
+    const [currentPreferences] = await db
+      .select({
+        preferredGender: profilesTable.preferredGender,
+        preferredMinAge: profilesTable.preferredMinAge,
+        preferredMaxAge: profilesTable.preferredMaxAge,
+        preferredDistanceKm: profilesTable.preferredDistanceKm,
+      })
+      .from(profilesTable)
+      .where(eq(profilesTable.id, userId))
+      .limit(1);
+    const preferredGender = updates.preferredGender ?? currentPreferences?.preferredGender ?? "any";
+    const minAge = Number(updates.preferredMinAge ?? currentPreferences?.preferredMinAge ?? 18);
+    const maxAge = Number(updates.preferredMaxAge ?? currentPreferences?.preferredMaxAge ?? 99);
+    const distanceKm = Number(updates.preferredDistanceKm ?? currentPreferences?.preferredDistanceKm ?? 100);
+    if (
+      !["any", "Male", "Female"].includes(String(preferredGender)) ||
+      !Number.isInteger(minAge) ||
+      !Number.isInteger(maxAge) ||
+      minAge < 18 ||
+      maxAge > 99 ||
+      minAge > maxAge ||
+      !Number.isInteger(distanceKm) ||
+      distanceKm < 1 ||
+      distanceKm > 500
+    ) {
+      res.status(400).json({ error: "bad_request", code: "INVALID_MATCH_PREFERENCES" });
+      return;
+    }
   }
 
   if (typeof updates.phoneNumber === "string") {
@@ -927,7 +967,7 @@ router.patch("/me/free-tonight", requireAuth, async (req, res) => {
   res.json({ success: true, profile: mapProfile(updated) });
 });
 
-// POST /me/passport — 200 RWF Weekend Travel Passport (48h)
+// POST /me/passport — Set a free 48-hour travel passport
 router.post("/me/passport", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { city } = req.body as { city?: string };
@@ -936,8 +976,12 @@ router.post("/me/passport", requireAuth, async (req, res) => {
     res.status(400).json({ error: "bad_request", message: "Invalid city" });
     return;
   }
-  const request = await createMoMoPaymentRequest(userId, "weekend_passport", 200, { city: cleanCity });
-  res.status(202).json(request);
+  const [updated] = await db
+    .update(profilesTable)
+    .set({ passportCity: cleanCity, passportUntil: new Date(Date.now() + 48 * 60 * 60 * 1000) })
+    .where(eq(profilesTable.id, userId))
+    .returning();
+  res.json({ success: true, passportCity: updated?.passportCity, passportUntil: updated?.passportUntil?.toISOString() ?? null });
 });
 
 // POST /me/voice-bio — Save 15s voice bio URL

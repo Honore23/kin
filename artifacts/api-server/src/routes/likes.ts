@@ -7,7 +7,6 @@ import {
   interestsTable,
   passesTable,
   matchesTable,
-  paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 
@@ -27,15 +26,7 @@ function calculateAge(dateOfBirth: string | Date): number {
 router.get("/likes/received", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
 
-  const [me] = await db
-    .select({ unblurredLikesUntil: profilesTable.unblurredLikesUntil })
-    .from(profilesTable)
-    .where(eq(profilesTable.id, userId))
-    .limit(1);
-
-  const isUnblurred = Boolean(
-    me?.unblurredLikesUntil && new Date(me.unblurredLikesUntil).getTime() > Date.now()
-  );
+  const isUnblurred = true;
 
   // Incoming interests where current user hasn't liked, passed, or matched yet
   const incoming = await db
@@ -44,6 +35,7 @@ router.get("/likes/received", requireAuth, async (req, res) => {
       reactionType: interestsTable.reactionType,
       isGoldenBid: interestsTable.isGoldenBid,
       createdAt: interestsTable.createdAt,
+      introduction: interestsTable.introduction,
     })
     .from(interestsTable)
     .where(
@@ -114,7 +106,7 @@ router.get("/likes/received", requireAuth, async (req, res) => {
   if (filteredIncoming.length === 0) {
     res.json({
       isUnblurred,
-      unblurredUntil: me?.unblurredLikesUntil?.toISOString() ?? null,
+      unblurredUntil: null,
       count: 0,
       admirers: [],
     });
@@ -153,46 +145,30 @@ router.get("/likes/received", requireAuth, async (req, res) => {
       const firstName = p.fullName?.trim().split(" ")[0] ?? null;
       return {
         id: p.id,
-        displayName: isUnblurred ? firstName : null,
+        displayName: firstName,
         age: p.dateOfBirth ? calculateAge(p.dateOfBirth) : null,
         photoUrl: photoMap.get(p.id) ?? null,
         primaryIntent: p.intentClass ?? p.primaryIntent ?? "Serious",
-        occupation: isUnblurred ? p.faculty ?? null : null,
+        occupation: p.faculty ?? null,
         campus: p.campusName ?? p.campus ?? p.city ?? "Kigali",
         isVerified: Boolean(p.isVerified || p.institutionVerified),
         isGoldenBid: Boolean(inc.isGoldenBid),
+        introduction: inc.introduction ?? null,
       };
     })
     .filter(Boolean);
 
   res.json({
     isUnblurred,
-    unblurredUntil: me?.unblurredLikesUntil?.toISOString() ?? null,
+    unblurredUntil: null,
     count: admirers.length,
     admirers,
   });
 });
 
-// POST /likes/unblur — Request manual MoMo payment review to unblur for 24 hours.
+// Admirers are available without payment.
 router.post("/likes/unblur", requireAuth, async (req, res) => {
-  const userId = (req as AuthedRequest).userId;
-
-  const [payment] = await db.insert(paymentsTable).values({
-    userId,
-    productType: "unblur_likes",
-    amountRwf: 300,
-    status: "pending",
-    fulfilled: false,
-  }).returning();
-
-  res.json({
-    success: true,
-    paymentId: payment!.id,
-    status: "pending",
-    amountRwf: 300,
-    momoCode: "623507",
-    ussdDialerUrl: "tel:*182*8*1*623507*300%23",
-  });
+  res.json({ success: true, isUnblurred: true });
 });
 
 // POST /likes/instant-match — Match immediately with an admirer

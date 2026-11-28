@@ -9,7 +9,6 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { containsExternalLink } from "../lib/contentPolicy.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -106,12 +105,11 @@ router.get("/leaderboard", requireAuth, async (req, res) => {
   });
 });
 
-// POST /leaderboard/vote — Free Daily (+1 pt) or 100 RWF Rose (+5 pts)
+// POST /leaderboard/vote — Free daily vote
 router.post("/leaderboard/vote", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const { targetUserId, voteType } = req.body as {
+  const { targetUserId } = req.body as {
     targetUserId?: string;
-    voteType?: "free" | "rose";
   };
 
   if (!targetUserId) {
@@ -119,73 +117,24 @@ router.post("/leaderboard/vote", requireAuth, async (req, res) => {
     return;
   }
 
-  const type = voteType === "rose" ? "rose" : "free";
-  const points = type === "rose" ? 5 : 1;
+  const points = 1;
 
-  if (type === "free") {
-    const startOfDay = new Date();
-    startOfDay.setUTCHours(0, 0, 0, 0);
-    const existingToday = await db
-      .select({ id: popularityVotesTable.id })
-      .from(popularityVotesTable)
-      .where(
-        and(
-          eq(popularityVotesTable.voterId, userId),
-          eq(popularityVotesTable.points, 1),
-          gte(popularityVotesTable.createdAt, startOfDay)
-        )
+  const startOfDay = new Date();
+  startOfDay.setUTCHours(0, 0, 0, 0);
+  const existingToday = await db
+    .select({ id: popularityVotesTable.id })
+    .from(popularityVotesTable)
+    .where(
+      and(
+        eq(popularityVotesTable.voterId, userId),
+        gte(popularityVotesTable.createdAt, startOfDay)
       )
-      .limit(1);
+    )
+    .limit(1);
 
-    if (existingToday.length > 0) {
-      res.status(429).json({ error: "daily_vote_used", message: "Daily free vote already used" });
-      return;
-    }
-  } else {
-    const request = await createMoMoPaymentRequest(userId, "leaderboard_rose", 100, { targetUserId });
-    res.status(202).json(request);
+  if (existingToday.length > 0) {
+    res.status(429).json({ error: "daily_vote_used", message: "Daily vote already used" });
     return;
-
-    router.post("/leaderboard/comment", requireAuth, async (req, res) => {
-      const userId = (req as AuthedRequest).userId;
-      const { targetUserId, commentText } = req.body as { targetUserId?: string; commentText?: string };
-      const text = typeof commentText === "string" ? commentText.trim() : "";
-      if (!targetUserId || targetUserId === userId || !text || text.length > 200) {
-        res.status(400).json({ error: "bad_request", message: "A target and a comment of up to 200 characters are required" });
-        return;
-      }
-      if (containsExternalLink(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?250)?\s*0?7\d{7,}/i.test(text)) {
-        res.status(400).json({ error: "invalid_comment", message: "Contact details and links are not allowed" });
-        return;
-      }
-
-      const [target] = await db
-        .select({ id: profilesTable.id })
-        .from(profilesTable)
-        .where(and(
-          eq(profilesTable.id, targetUserId),
-          eq(profilesTable.profileActive, true),
-          eq(profilesTable.selfieStatus, "verified"),
-        ))
-        .limit(1);
-      if (!target) {
-        res.status(404).json({ error: "not_found" });
-        return;
-      }
-
-      const [comment] = await db
-        .insert(photoCommentsTable)
-        .values({
-          senderId: userId,
-          targetProfileId: targetUserId,
-          commentText: text,
-          amountRwf: 0,
-          giftType: "comment",
-        })
-        .returning({ id: photoCommentsTable.id, createdAt: photoCommentsTable.createdAt });
-
-      res.status(201).json({ id: comment!.id, createdAt: comment!.createdAt?.toISOString() ?? null });
-    });
   }
 
   await db.insert(popularityVotesTable).values({
@@ -208,11 +157,49 @@ router.post("/leaderboard/vote", requireAuth, async (req, res) => {
   });
 });
 
-// POST /leaderboard/spotlight — 300 RWF VIP Spotlight (2 hours)
-router.post("/leaderboard/spotlight", requireAuth, async (req, res) => {
+router.post("/leaderboard/comment", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const request = await createMoMoPaymentRequest(userId, "leaderboard_spotlight", 300);
-  res.status(202).json(request);
+  const { targetUserId, commentText } = req.body as { targetUserId?: string; commentText?: string };
+  const text = typeof commentText === "string" ? commentText.trim() : "";
+  if (!targetUserId || targetUserId === userId || !text || text.length > 200) {
+    res.status(400).json({ error: "bad_request", message: "A target and a comment of up to 200 characters are required" });
+    return;
+  }
+  if (containsExternalLink(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?250)?\s*0?7\d{7,}/i.test(text)) {
+    res.status(400).json({ error: "invalid_comment", message: "Contact details and links are not allowed" });
+    return;
+  }
+
+  const [target] = await db
+    .select({ id: profilesTable.id })
+    .from(profilesTable)
+    .where(and(
+      eq(profilesTable.id, targetUserId),
+      eq(profilesTable.profileActive, true),
+      eq(profilesTable.selfieStatus, "verified"),
+    ))
+    .limit(1);
+  if (!target) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+
+  const [comment] = await db
+    .insert(photoCommentsTable)
+    .values({
+      senderId: userId,
+      targetProfileId: targetUserId,
+      commentText: text,
+      amountRwf: 0,
+      giftType: "comment",
+    })
+    .returning({ id: photoCommentsTable.id, createdAt: photoCommentsTable.createdAt });
+  res.status(201).json({ id: comment!.id, createdAt: comment!.createdAt?.toISOString() ?? null });
+});
+
+// Paid spotlight is unavailable while core features remain free.
+router.post("/leaderboard/spotlight", requireAuth, async (req, res) => {
+  res.status(410).json({ error: "feature_unavailable", code: "PAID_SPOTLIGHT_DISABLED" });
 });
 
 export default router;

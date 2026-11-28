@@ -79,8 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="serious"
         options={{
-          href: null,
-          title: t('serious.tabTitle'),
+          title: t('marriage.title'),
           tabBarIcon: ({ color, size }) => (
             <TabIcon name="star" color={color} size={size} />
           ),

@@ -91,6 +91,11 @@ export const profilesTable = pgTable("profiles", {
   language: text("language").$type<"en" | "rw">().default("en"),
   readReceiptsEnabled: boolean("read_receipts_enabled").default(false),
   hideFromPeople: boolean("hide_from_people").default(false),
+  preferredGender: text("preferred_gender").default("any").notNull(),
+  preferredMinAge: smallint("preferred_min_age").default(18).notNull(),
+  preferredMaxAge: smallint("preferred_max_age").default(99).notNull(),
+  preferredDistanceKm: integer("preferred_distance_km").default(100).notNull(),
+  marriageRoomUntil: timestamp("marriage_room_until", { withTimezone: true }),
 
   // Profile extras (optional)
   bio: text("bio"),

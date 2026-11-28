@@ -9,7 +9,6 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { containsExternalLink } from "../lib/contentPolicy.js";
-import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -47,18 +46,6 @@ router.get("/people/search", requireAuth, async (req, res) => {
     .limit(15);
 
   if (matched.length > 0) {
-    if (isAnonymous) {
-      const [credit] = await db
-        .update(profilesTable)
-        .set({ anonymousSearchCredits: sql`GREATEST(0, ${profilesTable.anonymousSearchCredits} - 1)` })
-        .where(and(eq(profilesTable.id, userId), gt(profilesTable.anonymousSearchCredits, 0)))
-        .returning({ id: profilesTable.id });
-      if (!credit) {
-        res.status(402).json({ error: "payment_required", productType: "anonymous_search", amountRwf: 100 });
-        return;
-      }
-    }
-
     await db.insert(nameSearchesTable).values(
       matched.map((m) => ({
         searcherId: userId,
@@ -159,21 +146,27 @@ router.get("/notifications/searches", requireAuth, async (req, res) => {
   });
 });
 
-// POST /notifications/searches/reveal — 300 RWF MoMo reveal
+// POST /notifications/searches/reveal — Reveal searches for free
 router.post("/notifications/searches/reveal", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const request = await createMoMoPaymentRequest(userId, "reveal_searches", 300);
-  res.status(202).json(request);
+  await db
+    .update(nameSearchesTable)
+    .set({ isUnmasked: true })
+    .where(and(eq(nameSearchesTable.targetProfileId, userId), eq(nameSearchesTable.isAnonymous, false)));
+  res.json({ success: true, isUnmasked: true });
 });
 
-// POST /people/search/anonymous — 100 RWF anonymous shield
+// POST /people/search/anonymous — Enable anonymous search for free
 router.post("/people/search/anonymous", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const request = await createMoMoPaymentRequest(userId, "anonymous_search", 100, { mode: "mask_history" });
-  res.status(202).json(request);
+  await db
+    .update(nameSearchesTable)
+    .set({ isAnonymous: true })
+    .where(eq(nameSearchesTable.searcherId, userId));
+  res.json({ success: true, isAnonymous: true });
 });
 
-// POST /photos/compliment — 200 RWF Photo Compliment ("Sell Comments")
+// POST /photos/compliment — Send a free photo compliment
 router.post("/photos/compliment", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { targetProfileId, photoUrl, commentText } = req.body as {
@@ -200,12 +193,18 @@ router.post("/photos/compliment", requireAuth, async (req, res) => {
     res.status(400).json({ error: "bad_request", code: "LINKS_NOT_ALLOWED" });
     return;
   }
-  const request = await createMoMoPaymentRequest(userId, "photo_compliment", 200, {
-    targetProfileId,
-    photoUrl: typeof photoUrl === "string" ? photoUrl.slice(0, 500) : "",
-    commentText: commentText.trim().slice(0, 100),
-  });
-  res.status(202).json(request);
+  const [comment] = await db
+    .insert(photoCommentsTable)
+    .values({
+      senderId: userId,
+      targetProfileId,
+      photoUrl: typeof photoUrl === "string" ? photoUrl.slice(0, 500) : null,
+      commentText: commentText.trim().slice(0, 100),
+      giftType: "comment",
+      amountRwf: 0,
+    })
+    .returning({ id: photoCommentsTable.id });
+  res.status(201).json({ success: true, id: comment!.id });
 });
 
 // GET /photos/compliments — Received photo compliments

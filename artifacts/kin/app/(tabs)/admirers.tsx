@@ -29,6 +29,7 @@ type AdmirerItem = {
   occupation: string | null;
   campus: string;
   isVerified: boolean;
+  introduction?: string | null;
 };
 
 type PostActivityItem = {
@@ -528,6 +529,7 @@ export default function AdmirersScreen() {
                 <Text style={styles.campusText} numberOfLines={1}>
                   {item.campus}
                 </Text>
+                {item.introduction ? <Text style={styles.introductionText} numberOfLines={3}>{item.introduction}</Text> : null}
                 {isUnblurred && (
                   <TouchableOpacity
                     style={styles.matchBtn}
@@ -635,6 +637,7 @@ const styles = StyleSheet.create({
   cardBody: { padding: 10, gap: 4 },
   nameText: { color: Colors.bone, fontSize: 13, fontFamily: "Inter_700Bold", flexShrink: 1 },
   campusText: { color: Colors.boneDim, fontSize: 11 },
+  introductionText: { color: Colors.bone, fontSize: 11, lineHeight: 15, marginTop: 4 },
   matchBtn: {
     marginTop: 6,
     backgroundColor: "#3FB950",

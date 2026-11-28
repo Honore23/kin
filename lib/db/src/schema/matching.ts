@@ -7,6 +7,7 @@ export const interestsTable = pgTable("interests", {
   toUser: uuid("to_user").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
   reactionType: text("reaction_type").$type<"campus" | "coffee" | "serious" | null>(),
   isGoldenBid: boolean("is_golden_bid").default(false),
+  introduction: text("introduction"),
   seenAt: timestamp("seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 }, (table) => [

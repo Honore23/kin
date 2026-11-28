@@ -10,7 +10,6 @@ import {
   Mic,
   EyeOff,
   Sparkles,
-  CheckCircle2,
   ChevronDown,
   ArrowUpRight,
   Lock,
@@ -34,10 +33,10 @@ const FAQS = [
     aRw: "kinn igenzura aho uherereye mu Rwanda ukoresheje GPS ya nyayo, igahita yanga konti zose ziva hanze y'igihugu cyangwa zikoresha amayeri.",
   },
   {
-    qEn: "How do MTN MoMo payments (100 / 200 / 300 RWF) work?",
-    aEn: "There are no expensive monthly subscriptions. Unlock secret admirers, send a virtual coffee or rose, or boost your profile anytime via MTN MoMo.",
-    qRw: "Kwishyura na MTN MoMo (100 / 200 / 300 RWF) bikora bite?",
-    aRw: "Nta fatabuguzi ry'ukwezi rihanitse rihari. Fungura abakunzi bawe cyangwa wohereze impano ukoresheje MTN MoMo igihe ubishakiye.",
+    qEn: "How does the marriage room work?",
+    aEn: "The marriage room costs 4,000 RWF for two months. Access is activated after payment review.",
+    qRw: "Icyumba cy'abashaka gushyingirwa gikora gite?",
+    aRw: "Icyumba cy'abashaka gushyingirwa kigura 4,000 RWF mu mezi abiri. Gufungurirwa bibaho nyuma yo kugenzura ubwishyu.",
   },
   {
     qEn: "Can I hide my profile from friends, coworkers, or exes?",
@@ -111,8 +110,8 @@ export default function Home() {
             style={{ textShadow: "0 1px 16px rgba(0,0,0,0.95)" }}
           >
             {isRw
-              ? "Urubuga rwizewe ruhuza abantu nyabo mu Rwanda — bemejwe na GPS ya nyayo, umutekano usesuye, n'uburyo bworoshye bwa MTN MoMo."
-              : "Rwanda's verified dating & connection platform. Built with strict Rwanda-only GPS anti-bot protection, live date safety monitoring, and instant MTN MoMo micro-unlocks."}
+              ? "Urubuga rwo guhura n'abantu bemejwe mu Rwanda."
+              : "A verified dating platform for people across Rwanda."}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
@@ -178,9 +177,9 @@ export default function Home() {
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-night/50 border border-divider/60">
-              <div className="text-2xl md:text-3xl font-serif font-bold text-bone mb-1">100 RWF</div>
+              <div className="text-2xl md:text-3xl font-serif font-bold text-bone mb-1">4,000 RWF</div>
               <div className="text-xs font-semibold uppercase tracking-wider text-bone-dim">
-                {isRw ? "MTN MoMo" : "MTN MoMo Sachet Economy"}
+                {isRw ? "Icyumba cyo gushyingirwa" : "Marriage Room · 2 months"}
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-night/50 border border-divider/60">
@@ -216,8 +215,8 @@ export default function Home() {
               badge="Discovery"
               title={isRw ? "Ikarita & Voice Bio 15s" : "Interactive Deck & 15s Voice Bio"}
               desc={isRw
-                ? "Kanda ku ifoto urebe izindi, wumve ijwi rye mu masegonda 15, cyangwa umwoherereze ikawa (100 RWF)."
-                : "Story-style photo tapping, 15-second voice bios, Free Tonight status, Weekend Passport, and Virtual Coffee (100 RWF)."}
+                ? "Kanda ku mafoto urebe umwirondoro wuzuye n'amajwi magufi."
+                : "Browse profile photos, listen to short voice bios, and check availability."}
             />
             <FeatureCard
               icon={<Flame className="w-5 h-5 text-[#FF6B6B]" />}
@@ -232,8 +231,8 @@ export default function Home() {
               badge="Leaderboard"
               title={isRw ? "Abakunzwe muri Kaminuza n'Umujyi" : "Most Wanted Campus & City Podium"}
               desc={isRw
-                ? "Tora buri munsi cyangwa wohereze Urubuto (100 RWF) utere inkunga inshuti zawe muri Kigali na Huye."
-                : "Weekly rankings across UR Huye, Gikondo, and Kigali with 100 RWF Rose votes and VIP Spotlight."}
+                ? "Tora buri munsi utere inkunga abantu ukunda."
+                : "Daily votes and community rankings across Kigali, Huye, and other cities."}
             />
             <FeatureCard
               icon={<Mic className="w-5 h-5 text-sky-400" />}
@@ -248,8 +247,8 @@ export default function Home() {
               badge="Admirers"
               title={isRw ? "Menya uwagukunze n'uwagushakishije" : "Secret Admirers & Name Search Reveal"}
               desc={isRw
-                ? "Fungura abagukunze cyangwa abashakishije izina ryawe na 300 RWF gusa kuri MTN MoMo."
-                : "See everyone who liked your profile or searched your exact name in Kigali for just 300 RWF."}
+                ? "Reba abagukunze n'abashakishije izina ryawe."
+                : "See people who liked your profile or searched your name."}
             />
             <FeatureCard
               icon={<MapPin className="w-5 h-5 text-emerald-400" />}
@@ -341,57 +340,29 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SACHET PRICING MATRIX (100 / 200 / 300 RWF) */}
+      {/* Marriage room membership */}
       <section id="pricing" className="py-24 bg-night">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
           <div className="text-center mb-14">
             <span className="inline-block px-3.5 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-bold uppercase tracking-widest mb-4">
-              MTN MoMo
+              {isRw ? "Gushyingirwa" : "Marriage"}
             </span>
             <h2 className="font-serif text-4xl md:text-5xl font-bold text-bone mb-4">
-              {isRw ? "Ibiciro byoroheye buri wese." : "Pay only for what you use."}
+              {isRw ? "Icyumba cy'abashaka gushyingirwa" : "Marriage room"}
             </h2>
             <p className="text-bone-dim text-base">
               {isRw
-                ? "Nta fatabuguzi rihenze. Koresha 100, 200, cyangwa 300 RWF kuri MTN MoMo."
-                : "No expensive monthly subscriptions. Instant micro-unlocks via MTN MoMo."}
+                ? "4,000 RWF mu mezi abiri."
+                : "4,000 RWF for two months."}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <PricingTier
-              price="100 RWF"
-              name={isRw ? "Micro-Coins" : "Micro-Impulse"}
-              items={[
-                isRw ? "Gusubiza inyuma ikarita (Rewind)" : "Instant Swipe Rewind",
-                isRw ? "Urubuto mu kiganiro 🌹" : "Digital Rose in Chat 🌹",
-                isRw ? "Ikawa ku ikarita ☕" : "Virtual Coffee on Deck ☕",
-                isRw ? "Gushakisha mu ibanga" : "Anonymous Search Shield",
-                isRw ? "Amahirwe ya 2 (Second Chance)" : "Second Chance Card Revive",
-              ]}
-            />
-            <PricingTier
-              price="200 RWF"
-              name={isRw ? "Active Dater" : "Pocket Change"}
-              featured
-              items={[
-                isRw ? "Swipes 25 z'inyongera" : "25 Swipes Refill",
-                isRw ? "Igitekerezo ku ifoto 💬" : "Pinned Photo Compliment 💬",
-                isRw ? "Cocktail ku ikarita 🍸" : "Virtual Cocktail on Deck 🍸",
-                isRw ? "Gukangura ikiganiro cyarangiye" : "72-Hour Match Revive",
-                isRw ? "Passport (Rubavu / Musanze) ✈️" : "Weekend Travel Passport ✈️",
-              ]}
-            />
-            <PricingTier
-              price="300 RWF"
-              name={isRw ? "Curiosity & Status" : "Curiosity & VIP"}
-              items={[
-                isRw ? "Reba abagukunze bose (24h)" : "Unblur Secret Admirers (24h)",
-                isRw ? "Menya abashakishije izina ryawe" : "Who Searched Your Name 🔎",
-                isRw ? "VIP Spotlight (Amasaha 2) 🌟" : "2-Hour VIP Spotlight 🌟",
-                isRw ? "Kwiyongera kugaragara 10x ⚡" : "30-Min 10x Profile Boost ⚡",
-              ]}
-            />
+          <div className="mx-auto max-w-md rounded-3xl border border-gold/40 bg-ink p-8 text-center">
+            <div className="font-serif text-4xl font-bold text-bone">4,000 RWF</div>
+            <p className="mt-2 text-sm text-bone-dim">{isRw ? "Amezi 2" : "2 months"}</p>
+            <a href="https://app.kinn.ink" className="mt-6 inline-flex rounded-full bg-gold px-7 py-3 text-sm font-bold text-night">
+              {isRw ? "Fungura kinn" : "Open kinn"}
+            </a>
           </div>
         </div>
       </section>
@@ -507,47 +478,6 @@ function SafetyRow({ icon, title, desc }: { icon: React.ReactNode; title: string
         <div className="text-sm font-bold text-bone">{title}</div>
         <div className="text-xs text-bone-dim mt-0.5">{desc}</div>
       </div>
-    </div>
-  );
-}
-
-function PricingTier({
-  price,
-  name,
-  items,
-  featured,
-}: {
-  price: string;
-  name: string;
-  items: string[];
-  featured?: boolean;
-}) {
-  return (
-    <div
-      className={`p-7 rounded-3xl border flex flex-col gap-4 ${
-        featured ? "bg-ink border-gold shadow-xl shadow-gold/10" : "bg-ink border-divider"
-      }`}
-    >
-      <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-gold">{name}</span>
-        <div className="font-serif text-3xl font-bold text-bone mt-1">{price}</div>
-      </div>
-      <ul className="space-y-2.5 flex-1">
-        {items.map((item) => (
-          <li key={item} className="flex items-start gap-2 text-sm text-bone-dim">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-      <a
-        href="https://app.kinn.ink"
-        className={`w-full py-2.5 rounded-full text-center text-xs font-bold transition-colors ${
-          featured ? "bg-gold text-night hover:bg-gold/90" : "bg-night border border-divider text-bone hover:border-gold/50"
-        }`}
-      >
-        MTN MoMo
-      </a>
     </div>
   );
 }

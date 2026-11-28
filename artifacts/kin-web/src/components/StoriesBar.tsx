@@ -132,12 +132,12 @@ export function StoriesBar({ token }: { token: string | null }) {
     }
   }
 
-  async function handleReply(giftType: 'rose' | 'none') {
+  async function handleReply() {
     if (!token || !activeGroup || !currentStory) return;
     const res = await apiFetch(`/api/stories/${currentStory.id}/reply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ messageText: replyText.trim(), giftType }),
+      body: JSON.stringify({ messageText: replyText.trim(), giftType: 'none' }),
     }).catch(() => null);
     if (!res?.ok) return;
     const data = await res.json();
@@ -334,14 +334,7 @@ export function StoriesBar({ token }: { token: string | null }) {
               />
               <button
                 type="button"
-                onClick={() => handleReply('rose')}
-                className="px-3.5 py-2.5 rounded-full bg-[#FF6B6B] text-white text-xs font-bold shrink-0 cursor-pointer"
-              >
-                {t('stories.sendRose')}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleReply('none')}
+                onClick={() => handleReply()}
                 className="p-2.5 rounded-full bg-[#2563EB] text-white shrink-0 cursor-pointer"
               >
                 <Send className="w-4 h-4" />

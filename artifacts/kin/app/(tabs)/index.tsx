@@ -707,6 +707,19 @@ export default function DiscoverScreen() {
             <TouchableOpacity
               onPress={() => {
                 setMainMenuOpen(false);
+                router.push("/(tabs)/serious");
+              }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: Colors.inkRaised }}
+            >
+              <Feather name="heart" size={18} color={Colors.gold} />
+              <Text style={{ color: Colors.bone, fontSize: 14, fontFamily: "Inter_600SemiBold" }}>
+                {t("marriage.title")}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setMainMenuOpen(false);
                 router.push("/(tabs)/profile");
               }}
               style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: Colors.inkRaised }}

@@ -53,6 +53,16 @@ export const VerifyOtpResponse = zod.object({
 /**
  * @summary Get current user profile
  */
+export const getMeResponsePreferredMinAgeMin = 18;
+export const getMeResponsePreferredMinAgeMax = 99;
+
+export const getMeResponsePreferredMaxAgeMin = 18;
+export const getMeResponsePreferredMaxAgeMax = 99;
+
+export const getMeResponsePreferredDistanceKmMax = 500;
+
+
+
 export const GetMeResponse = zod.object({
   "id": zod.string(),
   "phoneNumber": zod.string(),
@@ -81,6 +91,11 @@ export const GetMeResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(getMeResponsePreferredMinAgeMin).max(getMeResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(getMeResponsePreferredMaxAgeMin).max(getMeResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(getMeResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
@@ -89,6 +104,16 @@ export const GetMeResponse = zod.object({
 /**
  * @summary Update current user profile
  */
+export const updateMeBodyPreferredMinAgeMin = 18;
+export const updateMeBodyPreferredMinAgeMax = 99;
+
+export const updateMeBodyPreferredMaxAgeMin = 18;
+export const updateMeBodyPreferredMaxAgeMax = 99;
+
+export const updateMeBodyPreferredDistanceKmMax = 500;
+
+
+
 export const UpdateMeBody = zod.object({
   "fullName": zod.string().optional(),
   "gender": zod.enum(['Male', 'Female', 'Prefer not to say']).optional(),
@@ -101,8 +126,22 @@ export const UpdateMeBody = zod.object({
   "district": zod.string().optional(),
   "proximityConsent": zod.boolean().optional(),
   "readReceiptsEnabled": zod.boolean().optional(),
-  "hideFromPeople": zod.boolean().optional()
+  "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(updateMeBodyPreferredMinAgeMin).max(updateMeBodyPreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(updateMeBodyPreferredMaxAgeMin).max(updateMeBodyPreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(updateMeBodyPreferredDistanceKmMax).optional()
 })
+
+export const updateMeResponsePreferredMinAgeMin = 18;
+export const updateMeResponsePreferredMinAgeMax = 99;
+
+export const updateMeResponsePreferredMaxAgeMin = 18;
+export const updateMeResponsePreferredMaxAgeMax = 99;
+
+export const updateMeResponsePreferredDistanceKmMax = 500;
+
+
 
 export const UpdateMeResponse = zod.object({
   "id": zod.string(),
@@ -132,6 +171,11 @@ export const UpdateMeResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(updateMeResponsePreferredMinAgeMin).max(updateMeResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(updateMeResponsePreferredMaxAgeMin).max(updateMeResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(updateMeResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
@@ -149,6 +193,16 @@ export const CompleteOnboardingBody = zod.object({
   "gender": zod.enum(['Male', 'Female', 'Prefer not to say']),
   "dateOfBirth": zod.coerce.date()
 })
+
+export const completeOnboardingResponsePreferredMinAgeMin = 18;
+export const completeOnboardingResponsePreferredMinAgeMax = 99;
+
+export const completeOnboardingResponsePreferredMaxAgeMin = 18;
+export const completeOnboardingResponsePreferredMaxAgeMax = 99;
+
+export const completeOnboardingResponsePreferredDistanceKmMax = 500;
+
+
 
 export const CompleteOnboardingResponse = zod.object({
   "id": zod.string(),
@@ -178,6 +232,11 @@ export const CompleteOnboardingResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(completeOnboardingResponsePreferredMinAgeMin).max(completeOnboardingResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(completeOnboardingResponsePreferredMaxAgeMin).max(completeOnboardingResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(completeOnboardingResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
@@ -198,6 +257,16 @@ export const UpdateProfileExtrasBody = zod.object({
   "voiceIntroPath": zod.string().nullish(),
   "voiceIntroDurationMs": zod.number().nullish()
 })
+
+export const updateProfileExtrasResponsePreferredMinAgeMin = 18;
+export const updateProfileExtrasResponsePreferredMinAgeMax = 99;
+
+export const updateProfileExtrasResponsePreferredMaxAgeMin = 18;
+export const updateProfileExtrasResponsePreferredMaxAgeMax = 99;
+
+export const updateProfileExtrasResponsePreferredDistanceKmMax = 500;
+
+
 
 export const UpdateProfileExtrasResponse = zod.object({
   "id": zod.string(),
@@ -227,6 +296,11 @@ export const UpdateProfileExtrasResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(updateProfileExtrasResponsePreferredMinAgeMin).max(updateProfileExtrasResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(updateProfileExtrasResponsePreferredMaxAgeMin).max(updateProfileExtrasResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(updateProfileExtrasResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
@@ -244,6 +318,16 @@ export const UploadVoiceIntroBody = zod.object({
   "storagePath": zod.string(),
   "durationMs": zod.number().min(uploadVoiceIntroBodyDurationMsMin).max(uploadVoiceIntroBodyDurationMsMax)
 })
+
+export const uploadVoiceIntroResponsePreferredMinAgeMin = 18;
+export const uploadVoiceIntroResponsePreferredMinAgeMax = 99;
+
+export const uploadVoiceIntroResponsePreferredMaxAgeMin = 18;
+export const uploadVoiceIntroResponsePreferredMaxAgeMax = 99;
+
+export const uploadVoiceIntroResponsePreferredDistanceKmMax = 500;
+
+
 
 export const UploadVoiceIntroResponse = zod.object({
   "id": zod.string(),
@@ -273,6 +357,11 @@ export const UploadVoiceIntroResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(uploadVoiceIntroResponsePreferredMinAgeMin).max(uploadVoiceIntroResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(uploadVoiceIntroResponsePreferredMaxAgeMin).max(uploadVoiceIntroResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(uploadVoiceIntroResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
@@ -281,6 +370,16 @@ export const UploadVoiceIntroResponse = zod.object({
 /**
  * @summary Delete voice intro
  */
+export const deleteVoiceIntroResponsePreferredMinAgeMin = 18;
+export const deleteVoiceIntroResponsePreferredMinAgeMax = 99;
+
+export const deleteVoiceIntroResponsePreferredMaxAgeMin = 18;
+export const deleteVoiceIntroResponsePreferredMaxAgeMax = 99;
+
+export const deleteVoiceIntroResponsePreferredDistanceKmMax = 500;
+
+
+
 export const DeleteVoiceIntroResponse = zod.object({
   "id": zod.string(),
   "phoneNumber": zod.string(),
@@ -309,6 +408,11 @@ export const DeleteVoiceIntroResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(deleteVoiceIntroResponsePreferredMinAgeMin).max(deleteVoiceIntroResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(deleteVoiceIntroResponsePreferredMaxAgeMin).max(deleteVoiceIntroResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(deleteVoiceIntroResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
@@ -336,6 +440,16 @@ export const VerifyURRegistrationResponse = zod.object({
 export const PauseProfileBody = zod.object({
   "paused": zod.boolean()
 })
+
+export const pauseProfileResponsePreferredMinAgeMin = 18;
+export const pauseProfileResponsePreferredMinAgeMax = 99;
+
+export const pauseProfileResponsePreferredMaxAgeMin = 18;
+export const pauseProfileResponsePreferredMaxAgeMax = 99;
+
+export const pauseProfileResponsePreferredDistanceKmMax = 500;
+
+
 
 export const PauseProfileResponse = zod.object({
   "id": zod.string(),
@@ -365,6 +479,11 @@ export const PauseProfileResponse = zod.object({
   "voiceIntroDurationMs": zod.number().nullish(),
   "readReceiptsEnabled": zod.boolean().optional(),
   "hideFromPeople": zod.boolean().optional(),
+  "preferredGender": zod.enum(['any', 'Male', 'Female']).optional(),
+  "preferredMinAge": zod.number().min(pauseProfileResponsePreferredMinAgeMin).max(pauseProfileResponsePreferredMinAgeMax).optional(),
+  "preferredMaxAge": zod.number().min(pauseProfileResponsePreferredMaxAgeMin).max(pauseProfileResponsePreferredMaxAgeMax).optional(),
+  "preferredDistanceKm": zod.number().min(1).max(pauseProfileResponsePreferredDistanceKmMax).optional(),
+  "marriageRoomUntil": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date(),
   "lastActive": zod.coerce.date()
 })
