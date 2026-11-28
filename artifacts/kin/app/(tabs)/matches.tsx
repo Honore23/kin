@@ -26,7 +26,7 @@ export default function MatchesScreen() {
   const { data: matches = [], isLoading } = useGetMatches({ query: { refetchInterval: 15000 } as any });
 
   const tabBarHeight = Platform.OS === "web" ? 84 : (Platform.OS === "ios" ? 90 : 70);
-  const paddingTop = isWeb ? 67 : insets.top + 16;
+  const paddingTop = isWeb ? 12 : insets.top + 8;
   const paddingBottom = tabBarHeight + (isWeb ? 0 : insets.bottom);
 
   if (isLoading) {
@@ -113,7 +113,7 @@ export default function MatchesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  header: { paddingBottom: 16 },
+  header: { paddingBottom: 8 },
   headerTitle: { fontFamily: "Inter_700Bold", fontSize: 28, letterSpacing: -0.5 },
   vouchBanner: {
     flexDirection: "row",

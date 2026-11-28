@@ -187,6 +187,9 @@
     "superLike": "Super Like",
     "fullProfile": "Profile Details",
     "feed": "Feed",
+    "requestsTab": "Requests",
+    "forYouTab": "For You",
+    "swipeTab": "Swipe",
     "selfieRequired": "Selfie verification required",
     "completeProfile": "Open profile",
     "views": "{{count}} views",
@@ -489,6 +492,7 @@
   "profile": {
     "tabTitle": "Profile",
     "myProfile": "My Profile",
+    "editDetails": "Edit details",
     "readReceipts": "Read receipts",
     "hideFromPeople": "Hide from People list",
     "language": "Language",

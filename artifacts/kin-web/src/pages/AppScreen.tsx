@@ -390,15 +390,12 @@ export default function AppScreen() {
     likeCount?: number | null;
   };
 
-  const isFeedEnabled =
-    import.meta.env.VITE_FEED_ENABLED === 'true' ||
-    import.meta.env.FEED_ENABLED === 'true';
   const isPeopleEnabled =
     import.meta.env.VITE_PEOPLE_ENABLED === 'true' ||
     import.meta.env.PEOPLE_ENABLED === 'true';
   const isRequestsEnabled =
-    import.meta.env.VITE_REQUESTS_ENABLED === 'true' ||
-    import.meta.env.REQUESTS_ENABLED === 'true';
+    import.meta.env.VITE_REQUESTS_ENABLED !== 'false' &&
+    import.meta.env.REQUESTS_ENABLED !== 'false';
 
   // Discover Part C state: Wants to talk requests
   type WebTalkRequestItem = {
@@ -423,7 +420,9 @@ export default function AppScreen() {
   const [isDecliningRequest, setIsDecliningRequest] = useState(false);
   const [sentRequestIds, setSentRequestIds] = useState<Set<string>>(new Set());
 
-  const [discoverSegment, setDiscoverSegment] = useState<'deck' | 'feed' | 'posts' | 'people'>('deck');
+  const [discoverSegment, setDiscoverSegment] = useState<
+    'requests' | 'forYou' | 'swipe' | 'deck' | 'feed' | 'posts' | 'people'
+  >('forYou');
   const [posts, setPosts] = useState<WebPostItem[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
   const [, setPostsCursor] = useState<string | null>(null);
@@ -474,7 +473,7 @@ export default function AppScreen() {
   }, [token]);
 
   useEffect(() => {
-    if (activeTab === 'discover' && discoverSegment === 'posts') {
+    if (activeTab === 'discover' && (discoverSegment === 'forYou' || discoverSegment === 'posts')) {
       fetchWebPosts();
     }
   }, [activeTab, discoverSegment, fetchWebPosts]);
@@ -565,7 +564,7 @@ export default function AppScreen() {
   }, [token, isRequestsEnabled]);
 
   useEffect(() => {
-    if (activeTab === 'discover' && discoverSegment === 'deck') {
+    if (activeTab === 'discover' && (discoverSegment === 'requests' || discoverSegment === 'deck')) {
       fetchWebPendingRequests();
     }
   }, [activeTab, discoverSegment, fetchWebPendingRequests]);
@@ -2683,58 +2682,50 @@ export default function AppScreen() {
                 </div>
               </div>
             )}
-            <Suspense fallback={null}>
-              <StoriesBar token={token} />
-            </Suspense>
+            {discoverSegment === 'forYou' && (
+              <Suspense fallback={null}>
+                <StoriesBar token={token} />
+              </Suspense>
+            )}
             {/* Segmented Control */}
             <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
               <button
-                onClick={() => setDiscoverSegment('deck')}
-                className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                  discoverSegment === 'deck'
+                onClick={() => setDiscoverSegment('requests')}
+                className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
+                  discoverSegment === 'requests'
                     ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
                     : 'text-[#A8A49E] hover:text-[#F0EDE6]'
                 }`}
               >
-                {t('posts.deck')}
+                {t('discover.requestsTab')}
               </button>
               <button
-                onClick={() => setDiscoverSegment('feed')}
-                className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                  discoverSegment === 'feed'
+                onClick={() => setDiscoverSegment('forYou')}
+                className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
+                  discoverSegment === 'forYou'
                     ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
                     : 'text-[#A8A49E] hover:text-[#F0EDE6]'
                 }`}
               >
-                📸 {t('discover.feed')}
+                {t('discover.forYouTab')}
               </button>
-              {isFeedEnabled && (
-                <button
-                  onClick={() => setDiscoverSegment('posts')}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                    discoverSegment === 'posts'
-                      ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
-                      : 'text-[#A8A49E] hover:text-[#F0EDE6]'
-                  }`}
-                >
-                  {t('posts.title')}
-                </button>
-              )}
-              {isPeopleEnabled && (
-                <button
-                  onClick={() => setDiscoverSegment('people')}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                    discoverSegment === 'people'
-                      ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
-                      : 'text-[#A8A49E] hover:text-[#F0EDE6]'
-                  }`}
-                >
-                  {t('posts.people')}
-                </button>
-              )}
+              <button
+                onClick={() => setDiscoverSegment('swipe')}
+                className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
+                  discoverSegment === 'swipe'
+                    ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
+                    : 'text-[#A8A49E] hover:text-[#F0EDE6]'
+                }`}
+              >
+                {t('discover.swipeTab')}
+              </button>
             </div>
 
-            {discoverSegment === 'feed' ? (
+            {discoverSegment === 'requests' && isLoadingRequests ? (
+              <div className="flex-1 flex justify-center items-center">
+                <Loader2 className="w-6 h-6 animate-spin text-[#C9A84C]" />
+              </div>
+            ) : discoverSegment === 'feed' ? (
               <Suspense fallback={null}>
                 <DatingFeed
                   token={token}
@@ -2751,7 +2742,7 @@ export default function AppScreen() {
                   }}
                 />
               </Suspense>
-            ) : discoverSegment === 'posts' && isFeedEnabled ? (
+            ) : (discoverSegment === 'forYou' || discoverSegment === 'posts') ? (
               <div className="flex-1 flex flex-col overflow-hidden">
                 {/* Notice bar & Create Post button */}
                 <div className="px-4 py-2 bg-[#161B22] border-b border-[#21262D] flex items-center justify-between text-xs text-[#A8A49E] shrink-0">
@@ -3045,7 +3036,7 @@ export default function AppScreen() {
                   )}
                 </div>
               </div>
-            ) : isRequestsEnabled && pendingRequests.length > 0 ? (
+            ) : discoverSegment === 'requests' && isRequestsEnabled && pendingRequests.length > 0 ? (
               <div className="flex-1 flex flex-col px-4 py-3 justify-between relative">
                 {/* Match Toast Notification */}
                 {matchAlert && (
@@ -3151,6 +3142,18 @@ export default function AppScreen() {
                     </div>
                   </div>
                 </div>
+              </div>
+            ) : discoverSegment === 'requests' ? (
+              <div className="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
+                <MessageCircle className="w-9 h-9 text-[#8B949E]" />
+                <p className="text-sm font-semibold text-[#A8A49E]">{t('requests.emptyTitle')}</p>
+                <button
+                  type="button"
+                  onClick={() => setDiscoverSegment('swipe')}
+                  className="px-4 py-2 rounded-full bg-[#1A1A2E] border border-[#C9A84C]/50 text-xs font-bold text-[#C9A84C] cursor-pointer"
+                >
+                  {t('discover.swipeTab')}
+                </button>
               </div>
             ) : (
               <div className="flex-1 flex flex-col px-4 py-3 justify-between relative">
@@ -3508,7 +3511,7 @@ export default function AppScreen() {
 
         {/* TAB 2: MATCHES & 3-PHASE CHAT */}
         {activeTab === 'matches' && (
-          <div className={selectedMatch ? 'flex-1 flex flex-col min-h-0' : 'flex-1 flex flex-col p-4 gap-3'}>
+          <div className={selectedMatch ? 'flex-1 flex flex-col min-h-0' : 'flex-1 flex flex-col px-4 pt-2 pb-4 gap-3'}>
             {selectedMatch ? (
               /* Active Conversation View */
               <div className="flex-1 flex flex-col min-h-0 relative">
@@ -4536,6 +4539,24 @@ export default function AppScreen() {
                 {t('profile.myProfile')}
               </h2>
 
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="/onboarding/personal?edit=1"
+                  className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2"
+                >
+                  <User className="w-4 h-4 text-[#38BDF8]" />
+                  {t('profile.editDetails')}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('serious')}
+                  className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Heart className="w-4 h-4 text-[#C9A84C]" />
+                  {t('marriage.title')}
+                </button>
+              </div>
+
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center gap-3.5">
                 <div className="w-14 h-14 rounded-full bg-[#2563EB]/20 border border-[#2563EB] flex items-center justify-center text-[#2563EB] text-xl font-bold font-serif">
                   {user?.email?.charAt(0).toUpperCase() || 'K'}
@@ -5012,7 +5033,7 @@ export default function AppScreen() {
       </div>
 
       {/* Bottom Tab Bar */}
-      <div className="h-16 px-6 bg-[#0D1117] border-t border-[#21262D] flex items-center justify-around z-20">
+      <div className="h-16 px-3 bg-[#0D1117] border-t border-[#21262D] flex items-center justify-around z-20">
         <button
           onClick={() => setActiveTab('discover')}
           className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
@@ -5021,21 +5042,6 @@ export default function AppScreen() {
         >
           <Flame className="w-5 h-5" />
           <span>{t('discover.tabTitle')}</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('admirers')}
-          className={`relative flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'admirers' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'
-          }`}
-        >
-          <Sparkles className="w-5 h-5" />
-          {unreadActivityCount > 0 && (
-            <span className="absolute -top-1 -right-2 px-1.5 py-0.2 rounded-full bg-[#FF6B6B] text-white text-[9px] font-bold">
-              {unreadActivityCount > 99 ? '99+' : unreadActivityCount}
-            </span>
-          )}
-          <span>{t('activity.title')}</span>
         </button>
 
         <button
@@ -5056,6 +5062,26 @@ export default function AppScreen() {
         >
           <MessageCircle className="w-5 h-5" />
           <span>{t('matches.tabTitle')}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('serious')}
+          className={`flex flex-col items-center gap-1 text-[9px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'serious' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'
+          }`}
+        >
+          <Heart className="w-5 h-5" />
+          <span className="whitespace-nowrap">{t('marriage.title')}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
+            activeTab === 'profile' ? 'text-[#2563EB]' : 'text-[#A8A49E]'
+          }`}
+        >
+          <User className="w-5 h-5" />
+          <span>{t('profile.tabTitle')}</span>
         </button>
       </div>
 
@@ -5213,6 +5239,15 @@ export default function AppScreen() {
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => { setChatMenuOpen(false); setActiveTab('serious'); }}
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#C9A84C] flex items-center gap-2.5 cursor-pointer"
+            >
+              <Heart className="w-4 h-4" />
+              <span>{t('marriage.title')}</span>
+            </button>
 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">{t('chatMenu.dates')}</span>
             <button

@@ -1640,6 +1640,19 @@ export default function MatchScreen() {
               </TouchableOpacity>
             </View>
 
+            <TouchableOpacity
+              onPress={() => {
+                setChatMenuOpen(false);
+                router.push("/(tabs)/serious");
+              }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.secondary }}
+            >
+              <Feather name="heart" size={18} color={colors.accent} />
+              <Text style={{ color: colors.foreground, fontSize: 14, fontFamily: "Inter_600SemiBold" }}>
+                {t("marriage.title")}
+              </Text>
+            </TouchableOpacity>
+
             {/* Dates & Connection */}
             <View style={{ gap: 8 }}>
               <Text style={{ fontSize: 11, fontFamily: "Inter_700Bold", color: colors.mutedForeground, textTransform: "uppercase" }}>

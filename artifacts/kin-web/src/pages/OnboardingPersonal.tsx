@@ -26,6 +26,7 @@ export default function OnboardingPersonal() {
   const { t } = useTranslation();
   const { token } = useAuth();
   const isRw = getCurrentLanguage() === 'rw';
+  const isEditMode = new URLSearchParams(window.location.search).get('edit') === '1';
 
   const [fullName, setFullName] = useState('');
   const [day, setDay] = useState('');
@@ -200,7 +201,7 @@ export default function OnboardingPersonal() {
         return;
       }
 
-      setLocation('/onboarding/occupation');
+      setLocation(isEditMode ? '/app' : '/onboarding/occupation');
     } catch (err: any) {
       setError(err?.message || t('onboarding.personal.saveFailed'));
     } finally {

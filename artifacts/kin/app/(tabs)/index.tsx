@@ -25,10 +25,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KLogo } from "@/components/KLogo";
 import { TeaserCandidate, TeaserSwipeDeck } from "@/components/TeaserSwipeDeck";
 import { PostsFeed } from "@/components/PostsFeed";
-import { PeopleList } from "@/components/PeopleList";
 import { PendingRequestCard, type PendingRequestItem } from "@/components/PendingRequestCard";
 import { StoriesBar } from "@/components/StoriesBar";
-import { DatingFeed } from "@/components/DatingFeed";
 import { Colors } from "@/constants/colors";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation, changeLanguage, getCurrentLanguage } from "@workspace/i18n";
@@ -39,21 +37,10 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { token, userId } = useAuth();
   const { t } = useTranslation();
-  const [selectedSegment, setSelectedSegment] = useState<"deck" | "feed" | "posts" | "people">("posts");
+  const [selectedSegment, setSelectedSegment] = useState<"requests" | "forYou" | "swipe">("forYou");
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
-
-  const isFeedEnabled =
-    process.env.EXPO_PUBLIC_FEED_ENABLED !== "false" &&
-    process.env.FEED_ENABLED !== "false" &&
-    process.env.VITE_FEED_ENABLED !== "false";
-  const isPeopleEnabled =
-    process.env.EXPO_PUBLIC_PEOPLE_ENABLED === "true" ||
-    process.env.PEOPLE_ENABLED === "true";
-  const isRequestsEnabled =
-    process.env.EXPO_PUBLIC_REQUESTS_ENABLED === "true" ||
-    process.env.REQUESTS_ENABLED === "true";
 
   const apiBaseUrl =
     process.env.EXPO_PUBLIC_API_URL ??
@@ -102,10 +89,11 @@ export default function DiscoverScreen() {
   const {
     data: pendingRequests = [],
     refetch: refetchRequests,
+    isLoading: isLoadingRequests,
   } = useGetPendingRequests(
     {
       query: {
-        enabled: isRequestsEnabled && Boolean(token),
+        enabled: Boolean(token),
         staleTime: 30_000,
         refetchOnMount: true,
       } as any,
@@ -116,7 +104,7 @@ export default function DiscoverScreen() {
   const { mutate: declineRequest, isPending: isDecliningRequest } = useDeclineTalkRequest();
 
   const currentPendingRequest =
-    isRequestsEnabled && Array.isArray(pendingRequests) && pendingRequests.length > 0
+    Array.isArray(pendingRequests) && pendingRequests.length > 0
       ? (pendingRequests[0] as PendingRequestItem)
       : null;
 
@@ -441,65 +429,43 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      {/* Segmented Control (Deck, Feed, Posts, People) */}
+      {/* Discover modes */}
       <View style={styles.segmentContainer}>
         <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "deck" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("deck")}
+          style={[styles.segmentBtn, selectedSegment === "requests" && styles.segmentBtnActive]}
+          onPress={() => setSelectedSegment("requests")}
           activeOpacity={0.8}
         >
           <Text
-            style={[styles.segmentBtnText, selectedSegment === "deck" && styles.segmentBtnTextActive]}
+            style={[styles.segmentBtnText, selectedSegment === "requests" && styles.segmentBtnTextActive]}
           >
-            {t("posts.deck")}
+            {t("discover.requestsTab")}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "feed" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("feed")}
+          style={[styles.segmentBtn, selectedSegment === "forYou" && styles.segmentBtnActive]}
+          onPress={() => setSelectedSegment("forYou")}
           activeOpacity={0.8}
         >
           <Text
-            style={[styles.segmentBtnText, selectedSegment === "feed" && styles.segmentBtnTextActive]}
+            style={[styles.segmentBtnText, selectedSegment === "forYou" && styles.segmentBtnTextActive]}
           >
-            📸 {t("discover.feed")}
+            {t("discover.forYouTab")}
           </Text>
         </TouchableOpacity>
 
-        {isFeedEnabled && (
-          <TouchableOpacity
-            style={[styles.segmentBtn, selectedSegment === "posts" && styles.segmentBtnActive]}
-            onPress={() => setSelectedSegment("posts")}
-            activeOpacity={0.8}
+        <TouchableOpacity
+          style={[styles.segmentBtn, selectedSegment === "swipe" && styles.segmentBtnActive]}
+          onPress={() => setSelectedSegment("swipe")}
+          activeOpacity={0.8}
+        >
+          <Text
+            style={[styles.segmentBtnText, selectedSegment === "swipe" && styles.segmentBtnTextActive]}
           >
-            <Text
-              style={[
-                styles.segmentBtnText,
-                selectedSegment === "posts" && styles.segmentBtnTextActive,
-              ]}
-            >
-              {t("posts.title")}
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {isPeopleEnabled && (
-          <TouchableOpacity
-            style={[styles.segmentBtn, selectedSegment === "people" && styles.segmentBtnActive]}
-            onPress={() => setSelectedSegment("people")}
-            activeOpacity={0.8}
-          >
-            <Text
-              style={[
-                styles.segmentBtnText,
-                selectedSegment === "people" && styles.segmentBtnTextActive,
-              ]}
-            >
-              {t("posts.people")}
-            </Text>
-          </TouchableOpacity>
-        )}
+            {t("discover.swipeTab")}
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* MATCH NOTIFICATION OVERLAY */}
@@ -525,20 +491,7 @@ export default function DiscoverScreen() {
             </Text>
           </TouchableOpacity>
         </View>
-      ) : selectedSegment === "feed" ? (
-        <DatingFeed
-          apiBaseUrl={apiBaseUrl}
-          token={token}
-          onMatched={(mId) => router.push(`/match/${mId}` as any)}
-        />
-      ) : selectedSegment === "posts" && isFeedEnabled ? (
-        <View style={{ flex: 1 }}>
-          <StoriesBar />
-          <PostsFeed apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
-        </View>
-      ) : selectedSegment === "people" && isPeopleEnabled ? (
-        <PeopleList apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
-      ) : currentPendingRequest ? (
+      ) : selectedSegment === "requests" ? currentPendingRequest ? (
         <PendingRequestCard
           request={currentPendingRequest}
           onAccept={handleAcceptRequest}
@@ -546,6 +499,31 @@ export default function DiscoverScreen() {
           isAccepting={isAcceptingRequest}
           isDeclining={isDecliningRequest}
         />
+      ) : isLoadingRequests ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={Colors.trust} size="large" />
+        </View>
+      ) : (
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 32 }}>
+          <Feather name="message-circle" size={36} color={Colors.boneDim} />
+          <Text style={{ color: Colors.boneDim, fontFamily: "Inter_500Medium", fontSize: 14, textAlign: "center" }}>
+            {t("requests.emptyTitle")}
+          </Text>
+          <TouchableOpacity
+            onPress={() => setSelectedSegment("swipe")}
+            style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: Colors.inkRaised, borderWidth: 1, borderColor: Colors.goldDim }}
+            activeOpacity={0.8}
+          >
+            <Text style={{ color: Colors.gold, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+              {t("discover.swipeTab")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : selectedSegment === "forYou" ? (
+        <View style={{ flex: 1 }}>
+          <StoriesBar />
+          <PostsFeed apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
+        </View>
       ) : isLoading ? (
         <View style={styles.center}>
           <ActivityIndicator color={Colors.trust} size="large" />

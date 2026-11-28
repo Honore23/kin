@@ -187,6 +187,9 @@
     "superLike": "Super Like",
     "fullProfile": "Amakuru Arambuye",
     "feed": "Ibishya",
+    "requestsTab": "Ubusabe",
+    "forYouTab": "Ibyo ugenewe",
+    "swipeTab": "Hitamo",
     "selfieRequired": "Ugomba kwemeza ifoto yawe",
     "completeProfile": "Fungura umwirondoro",
     "views": "Yarebwe {{count}}",
@@ -489,6 +492,7 @@
   "profile": {
     "tabTitle": "Umwirondoro",
     "myProfile": "Umwirondoro Wange",
+    "editDetails": "Hindura amakuru",
     "readReceipts": "Kumenya ko byasomwe",
     "hideFromPeople": "Hisha ku rutonde rw'abanyamuryango",
     "language": "Ururimi",

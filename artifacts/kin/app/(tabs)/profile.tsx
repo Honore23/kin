@@ -737,6 +737,51 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.content}>
+        <View style={{ flexDirection: "row", gap: 10, marginBottom: 18 }}>
+          <TouchableOpacity
+            onPress={() => router.push("/(onboarding)/personal")}
+            style={{
+              flex: 1,
+              minHeight: 46,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              borderRadius: 14,
+              backgroundColor: Colors.inkRaised,
+              borderWidth: 1,
+              borderColor: Colors.divider,
+            }}
+            activeOpacity={0.8}
+          >
+            <Feather name="edit-2" size={16} color={Colors.trust} />
+            <Text style={{ color: Colors.bone, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+              {t("profile.editDetails")}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/serious")}
+            style={{
+              flex: 1,
+              minHeight: 46,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              borderRadius: 14,
+              backgroundColor: Colors.inkRaised,
+              borderWidth: 1,
+              borderColor: Colors.divider,
+            }}
+            activeOpacity={0.8}
+          >
+            <Feather name="heart" size={16} color={Colors.gold} />
+            <Text style={{ color: Colors.bone, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+              {t("marriage.title")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Avatar + identity */}
         <View style={styles.identityCard}>
           <AvatarUpload
