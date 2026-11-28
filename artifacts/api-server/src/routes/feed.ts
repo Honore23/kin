@@ -91,6 +91,7 @@ router.get("/feed", requireAuth, async (req, res) => {
     .where(
       and(
         eq(postsTable.hidden, false),
+        inArray(postsTable.moderationStatus, ["pending", "approved"]),
         eq(profilesTable.accountStatus, "active"),
         ne(postsTable.authorId, userId),
       ),
@@ -371,8 +372,9 @@ router.post("/feed/posts", requireAuth, async (req, res) => {
       photoPaths: cleanPhotos,
       expiresAt,
       hidden: false,
+      moderationStatus: "pending",
       likeCount: 0,
-      impressions: 1,
+      impressions: 0,
     })
     .returning();
 
@@ -389,7 +391,8 @@ router.post("/feed/posts", requireAuth, async (req, res) => {
     locationName: cleanLocation,
     tags: cleanTags,
     musicTitle: cleanMusic,
-    viewsCount: 1,
+    viewsCount: 0,
+    moderationStatus: "pending",
   });
 });
 

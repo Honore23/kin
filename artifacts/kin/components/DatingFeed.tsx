@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Dimensions,
   FlatList,
+  Linking,
   ScrollView,
   Share,
   StyleSheet,
@@ -299,12 +301,23 @@ export function DatingFeed({
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    onPress={() => {
-                      fetch(`${apiBaseUrl}/api/deck/drink`, {
+                    onPress={async () => {
+                      try {
+                        const response = await fetch(`${apiBaseUrl}/api/deck/drink`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
                         body: JSON.stringify({ targetUserId: item.user.id, drinkType: "coffee" }),
-                      }).then(() => Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+                        });
+                        if (!response.ok) throw new Error("PAYMENT_REQUEST_FAILED");
+                        const payment = await response.json();
+                        if (payment.ussdDialerUrl) {
+                          await Linking.openURL(payment.ussdDialerUrl);
+                          Alert.alert(t("payments.pendingReview"));
+                        }
+                        Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
+                      } catch {
+                        Alert.alert(t("errors.generic"));
+                      }
                     }}
                     style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
                   >

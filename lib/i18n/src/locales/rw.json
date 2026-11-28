@@ -187,6 +187,8 @@
     "superLike": "Super Like",
     "fullProfile": "Amakuru Arambuye",
     "feed": "Ibishya",
+    "selfieRequired": "Ugomba kwemeza ifoto yawe",
+    "completeProfile": "Fungura umwirondoro",
     "views": "Yarebwe {{count}}",
     "policyBlocked": "Kwamamaza, link, cyangwa nimero za telefone ntibyemewe",
     "swipesLeft": "Hasigaye {{count}}",
@@ -291,8 +293,9 @@
   "trust": {
     "getVerified": "Emeza Umwirondoro",
     "verified": "✓ Yemejwe",
-    "smileCamera": "Seka imbere ya kamera",
-    "verifyNow": "Emeza",
+    "smileCamera": "Fata ifoto yawe",
+    "verifyNow": "Fata ifoto",
+    "verificationPending": "Irimo gusuzumwa",
     "incognito": "Incognito Mode"
   },
   "dates": {
@@ -331,7 +334,14 @@
     "voteRose": "Urubuto · 100 RWF",
     "boostSpotlight": "Spotlight · 300 RWF",
     "shareStatus": "WhatsApp Status",
-    "shareText": "Ntora kuri Kinn Trending! kinn.ink"
+    "shareText": "Ntora kuri Kinn Trending! kinn.ink",
+    "like": "Kunda",
+    "comment": "Tanga igitekerezo",
+    "pass": "Simbuka",
+    "commentPlaceholder": "Andika igitekerezo",
+    "sendComment": "Ohereza",
+    "commentSent": "Igitekerezo cyoherejwe",
+    "noMoreProfiles": "Nta bandi bantu"
   },
   "rush": {
     "title": "8 PM Rush 🔥",
@@ -389,8 +399,17 @@
     "likes": "❤️ Abakunze",
     "compliments": "💬 Ibitekerezo",
     "searches": "🔎 Abashakishije",
+    "posts": "Ubutumwa",
+    "postLike": "{{name}} yakunze ubutumwa bwawe",
+    "postComment": "{{name}} yatanze igitekerezo: {{comment}}",
     "matchReply": "Huza & Subiza",
-    "gift": "Impano"
+    "gift": "Impano",
+    "sentProposals": "Abo wakunze",
+    "proposalUnseen": "Ntibirarebwa",
+    "proposalSeen": "Byarebwe",
+    "proposalRejected": "Byanzwe",
+    "proposalInactive": "Ntabwo amaze iminsi agaragara",
+    "proposalMatched": "Mwahuye"
   },
   "stories": {
     "title": "Stories",
@@ -432,6 +451,8 @@
     "queueTitle": "Umurongo w'Abiyemeje",
     "description": "Hagenewe gusa abafite intego yo gushyingirwa. Abari hano bahuzwa hashingiwe ku cyizere n'indangagaciro z'umuryango.",
     "connectionTokens": "Amatike yo Guhura",
+    "buyTokens": "Gura amatike 3 ukoresheje MoMo",
+    "queueComingSoon": "Urutonde rw'abiyemeje ruzaza vuba",
     "tokensRemaining": "amatike asigaye",
     "tokenExplainer": "Buri guhura kwizewe muri uyu murongo kuguha amahirwe y'umubano urambye."
   },
@@ -526,6 +547,37 @@
     "shareIntentions": "Sangiza Intego Zawe",
     "curatedMatches": "Guhuzwa Kwizewe"
   },
+  "payments": {
+    "pendingReview": "Ubwishyu burategereje kwemezwa"
+  },
+  "admin": {
+    "title": "Igenzura ry'abayobozi",
+    "payments": "Kwishyura",
+    "selfies": "Amafoto yo kwemeza",
+    "posts": "Ibyashyizweho",
+    "reports": "Raporo",
+    "appeals": "Ubujurire",
+    "refresh": "Kuvugurura",
+    "loading": "Birimo gutegurwa",
+    "empty": "Nta kintu cyo gusuzuma",
+    "loadFailed": "Ntibyashobotse kubona ibi bisabwa",
+    "reviewFailed": "Ntibyashobotse kubika icyemezo",
+    "approve": "Emeza",
+    "reject": "Hakana",
+    "transactionPrompt": "Kode y'ubwishyu ya MoMo",
+    "selfieAlt": "Ifoto yo kwemeza",
+    "profilePhotoAlt": "Ifoto y'umwirondoro",
+    "reportPhotoAlt": "Ifoto yatangiwe raporo",
+    "postPhotoAlt": "Ishusho yoherejwe ngo isuzumwe",
+    "approvePost": "Emeza inyandiko",
+    "rejectPost": "Hakana inyandiko",
+    "rejectAndBan": "Hakana uhagarike konti",
+    "confirmAndHide": "Emeza uhishe",
+    "confirmAndBan": "Emeza uhagarike konti",
+    "dismiss": "Hakana raporo",
+    "reinstate": "Subiza konti",
+    "uphold": "Komeza guhagarika"
+  },
   "errors": {
     "generic": "Hari ikitagenze neza. Ongera ugerageze.",
     "urRegistrationInvalid": "Nimero yo kwiyandikisha igomba kuba imibare 9",
@@ -569,12 +621,17 @@
   },
   "posts": {
     "title": "Ubutumwa",
+    "comments": "Ibitekerezo",
+    "noComments": "Nta bitekerezo bihari",
+    "commentPlaceholder": "Andika igitekerezo",
+    "sendComment": "Ohereza",
     "deck": "Guhitamo",
     "people": "Abanyamuryango",
     "createPost": "Kora ubutumwa",
     "newPost": "Ubutumwa bushya",
     "textPlaceholder": "Sangiza icyo utekereza...",
     "publish": "Tangaza",
+    "pendingReview": "Ubutumwa buragaragara kandi burategereje gusuzumwa",
     "noPosts": "Nta butumwa buraboneka",
     "hideAuthor": "Hisha umwanditsi",
     "report": "Kurega",

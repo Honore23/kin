@@ -9,6 +9,9 @@ import {
 } from "@workspace/api-client-react";
 import { router } from "expo-router";
 import React, { useState, useEffect } from "react";
+import * as ImagePicker from "expo-image-picker";
+import * as ImageManipulator from "expo-image-manipulator";
+import * as FileSystem from "expo-file-system";
 import {
   useAudioRecorder,
   useAudioRecorderState,
@@ -20,6 +23,8 @@ import {
 import { uploadVoiceIntroFile, resolveAudioUrl, getVoiceSignedUrl } from "@/services/voiceIntroService";
 import {
   ActivityIndicator,
+  Linking,
+  Alert,
   FlatList,
   Modal,
   Platform,
@@ -421,7 +426,13 @@ export default function ProfileScreen() {
       body: JSON.stringify({ city }),
     });
     if (res.ok) {
-      setPassportCity(city);
+      const data = await res.json();
+      if (data.ussdDialerUrl) {
+        await Linking.openURL(data.ussdDialerUrl);
+        Alert.alert(t("payments.pendingReview"));
+      } else {
+        setPassportCity(city);
+      }
     }
   };
 
@@ -483,7 +494,7 @@ export default function ProfileScreen() {
       setReadReceiptsEnabled(Boolean((profile as any).readReceiptsEnabled));
       setHideFromPeople(Boolean((profile as any).hideFromPeople));
       setIsIncognito(Boolean((profile as any).isIncognito));
-      setVerificationStatus((profile as any).verificationStatus ?? ((profile as any).isVerified ? "verified" : "unverified"));
+      setVerificationStatus((profile as any).selfieStatus ?? "none");
     }
   }, [profile]);
 
@@ -514,19 +525,55 @@ export default function ProfileScreen() {
     if (!token) return;
     setVerifyingSelfie(true);
     try {
-      const res = await fetch(`${apiBaseUrl}/api/me/verify-selfie`, {
+      const capture = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
+        cameraType: ImagePicker.CameraType.front,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+        exif: false,
+      });
+      if (capture.canceled || !capture.assets?.[0]?.uri) return;
+
+      const compressed = await ImageManipulator.manipulateAsync(
+        capture.assets[0].uri,
+        [{ resize: { width: 800, height: 800 } }],
+        { compress: 0.72, format: ImageManipulator.SaveFormat.JPEG, base64: false },
+      );
+      const uploadUrlRes = await fetch(`${apiBaseUrl}/api/me/verify-selfie/upload-url`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ selfieUrl: primaryPhotoUrl ?? "selfie_verified" }),
+        body: JSON.stringify({}),
       });
-      if (res.ok) {
-        setVerificationStatus("verified");
-        setVerifyModalOpen(false);
-        refetch();
-      }
+      if (!uploadUrlRes.ok) throw new Error("SELFIE_UPLOAD_URL_FAILED");
+      const { uploadUrl, path } = await uploadUrlRes.json();
+      const base64 = await FileSystem.readAsStringAsync(compressed.uri, { encoding: "base64" });
+      const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+      const uploadRes = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": "image/jpeg" },
+        body: bytes,
+      });
+      if (!uploadRes.ok) throw new Error("SELFIE_UPLOAD_FAILED");
+
+      const submitRes = await fetch(`${apiBaseUrl}/api/me/verify-selfie`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ path }),
+      });
+      if (!submitRes.ok) throw new Error("SELFIE_SUBMISSION_FAILED");
+
+      setVerificationStatus("pending");
+      setVerifyModalOpen(false);
+      await refetch();
+    } catch {
+      Alert.alert(t("errors.generic"));
     } finally {
       setVerifyingSelfie(false);
     }
@@ -1025,16 +1072,20 @@ export default function ProfileScreen() {
           <TouchableOpacity
             style={styles.actionRow}
             onPress={() => {
-              if (verificationStatus !== "verified") {
+              if (verificationStatus !== "verified" && verificationStatus !== "pending") {
                 setVerifyModalOpen(true);
               }
             }}
-            disabled={verificationStatus === "verified"}
+            disabled={verificationStatus === "verified" || verificationStatus === "pending"}
             activeOpacity={0.8}
           >
             <Feather name="check-square" size={18} color={verificationStatus === "verified" ? "#38BDF8" : Colors.bone} />
             <Text style={[styles.actionText, verificationStatus === "verified" && { color: "#38BDF8" }]}>
-              {verificationStatus === "verified" ? t('trust.verified') : t('trust.getVerified')}
+              {verificationStatus === "verified"
+                ? t("trust.verified")
+                : verificationStatus === "pending"
+                  ? t("trust.verificationPending")
+                  : t("trust.getVerified")}
             </Text>
           </TouchableOpacity>
 
@@ -1059,7 +1110,7 @@ export default function ProfileScreen() {
                     <Feather name="camera" size={32} color="#38BDF8" />
                   </View>
                   <Text style={{ color: Colors.boneDim, fontSize: 14, fontFamily: "Inter_500Medium" }}>
-                    {t('trust.smileCamera')}
+                    {t("trust.smileCamera")}
                   </Text>
                 </View>
                 <TouchableOpacity

@@ -1,14 +1,14 @@
 import { Router } from "express";
-import { eq, and, ne, ilike, desc, inArray, asc } from "drizzle-orm";
+import { eq, and, ne, ilike, desc, inArray, asc, gt, sql } from "drizzle-orm";
 import {
   db,
   profilesTable,
   profilePhotosTable,
   nameSearchesTable,
   photoCommentsTable,
-  paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -47,14 +47,15 @@ router.get("/people/search", requireAuth, async (req, res) => {
 
   if (matched.length > 0) {
     if (isAnonymous) {
-      await db.insert(paymentsTable).values({
-        userId,
-        productType: "anonymous_search",
-        amountRwf: 100,
-        status: "completed",
-        fulfilled: true,
-        completedAt: new Date(),
-      });
+      const [credit] = await db
+        .update(profilesTable)
+        .set({ anonymousSearchCredits: sql`GREATEST(0, ${profilesTable.anonymousSearchCredits} - 1)` })
+        .where(and(eq(profilesTable.id, userId), gt(profilesTable.anonymousSearchCredits, 0)))
+        .returning({ id: profilesTable.id });
+      if (!credit) {
+        res.status(402).json({ error: "payment_required", productType: "anonymous_search", amountRwf: 100 });
+        return;
+      }
     }
 
     await db.insert(nameSearchesTable).values(
@@ -160,79 +161,15 @@ router.get("/notifications/searches", requireAuth, async (req, res) => {
 // POST /notifications/searches/reveal — 300 RWF MoMo reveal
 router.post("/notifications/searches/reveal", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "reveal_searches",
-    amountRwf: 300,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-
-  await db
-    .update(nameSearchesTable)
-    .set({ isUnmasked: true })
-    .where(
-      and(
-        eq(nameSearchesTable.targetProfileId, userId),
-        eq(nameSearchesTable.isAnonymous, false)
-      )
-    );
-
-  const rows = await db
-    .select({ searcherId: nameSearchesTable.searcherId })
-    .from(nameSearchesTable)
-    .where(
-      and(
-        eq(nameSearchesTable.targetProfileId, userId),
-        eq(nameSearchesTable.isAnonymous, false)
-      )
-    );
-
-  const uniqueIds = Array.from(new Set(rows.map((r) => r.searcherId)));
-  const profiles = uniqueIds.length
-    ? await db
-        .select({
-          id: profilesTable.id,
-          fullName: profilesTable.fullName,
-          campusName: profilesTable.campusName,
-          city: profilesTable.city,
-        })
-        .from(profilesTable)
-        .where(inArray(profilesTable.id, uniqueIds))
-    : [];
-
-  res.json({
-    revealed: true,
-    amountRwf: 300,
-    searchers: profiles.map((p) => ({
-      id: p.id,
-      firstName: p.fullName?.trim().split(" ")[0] ?? "kinn Member",
-      campus: p.campusName ?? p.city ?? "Kigali",
-    })),
-  });
+  const request = await createMoMoPaymentRequest(userId, "reveal_searches", 300);
+  res.status(202).json(request);
 });
 
 // POST /people/search/anonymous — 100 RWF anonymous shield
 router.post("/people/search/anonymous", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "anonymous_search",
-    amountRwf: 100,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-
-  await db
-    .update(nameSearchesTable)
-    .set({ isAnonymous: true })
-    .where(eq(nameSearchesTable.searcherId, userId));
-
-  res.json({ anonymous: true, amountRwf: 100 });
+  const request = await createMoMoPaymentRequest(userId, "anonymous_search", 100, { mode: "mask_history" });
+  res.status(202).json(request);
 });
 
 // POST /photos/compliment — 200 RWF Photo Compliment ("Sell Comments")
@@ -249,31 +186,16 @@ router.post("/photos/compliment", requireAuth, async (req, res) => {
     return;
   }
 
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "photo_compliment",
-    amountRwf: 200,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
+  if (targetProfileId === userId || commentText.trim().length > 100) {
+    res.status(400).json({ error: "bad_request", message: "Invalid target or comment" });
+    return;
+  }
+  const request = await createMoMoPaymentRequest(userId, "photo_compliment", 200, {
+    targetProfileId,
+    photoUrl: typeof photoUrl === "string" ? photoUrl.slice(0, 500) : "",
+    commentText: commentText.trim().slice(0, 100),
   });
-
-  const [created] = await db
-    .insert(photoCommentsTable)
-    .values({
-      senderId: userId,
-      targetProfileId,
-      photoUrl: photoUrl || "",
-      commentText: commentText.trim().slice(0, 100),
-      amountRwf: 200,
-    })
-    .returning();
-
-  res.status(201).json({
-    id: created!.id,
-    amountRwf: 200,
-    commentText: created!.commentText,
-  });
+  res.status(202).json(request);
 });
 
 // GET /photos/compliments — Received photo compliments

@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { randomUUID } from "crypto";
-import { eq, and, or, sql, notExists, desc, lt, count, inArray } from "drizzle-orm";
+import { eq, and, or, ne, sql, notExists, asc, desc, lt, count, inArray } from "drizzle-orm";
 import {
   db,
   profilesTable,
   reportsTable,
   postsTable,
   postLikesTable,
+  postCommentsTable,
   postHidesTable,
   postImpressionsTable,
 } from "@workspace/db";
@@ -18,7 +19,7 @@ const router = Router();
 
 // Flag check
 function isFeedEnabled(): boolean {
-  return process.env.FEED_ENABLED === "true";
+  return process.env.FEED_ENABLED !== "false";
 }
 
 // Verification and active status helper
@@ -27,11 +28,13 @@ function isMemberVerified(profile: {
   profileActive?: boolean | null;
   profilePaused?: boolean | null;
   institutionVerified?: boolean | null;
+  selfieStatus?: string | null;
   isVerified?: boolean | null;
   invitedByProfile?: string | null;
   vouchCount?: number | null;
 }): boolean {
   if (profile.accountStatus !== "active") return false;
+  if (profile.selfieStatus !== "verified") return false;
   if (profile.profileActive === false || profile.profilePaused === true) return false;
   return (
     Boolean(profile.institutionVerified) ||
@@ -191,6 +194,152 @@ router.post("/posts/media/confirm", requireAuth, async (req, res) => {
 // POSTS CRUD ENDPOINTS
 // =============================================================================
 
+router.get("/posts/:postId/comments", requireAuth, async (req, res) => {
+  if (!isFeedEnabled()) {
+    res.status(404).json({ error: "not_found", code: "FEATURE_DISABLED" });
+    return;
+  }
+
+  const userId = (req as AuthedRequest).userId;
+  const [viewer] = await db.select().from(profilesTable).where(eq(profilesTable.id, userId)).limit(1);
+  if (!viewer || !isMemberVerified(viewer)) {
+    res.status(403).json({ error: "forbidden", code: "USER_NOT_ELIGIBLE" });
+    return;
+  }
+
+  const postId = String(req.params.postId);
+  const [post] = await db
+    .select({ id: postsTable.id })
+    .from(postsTable)
+    .where(and(
+      eq(postsTable.id, postId),
+      eq(postsTable.hidden, false),
+      inArray(postsTable.moderationStatus, ["pending", "approved"]),
+      sql`${postsTable.expiresAt} > now()`,
+    ))
+    .limit(1);
+  if (!post) {
+    res.status(404).json({ error: "not_found", code: "POST_NOT_FOUND" });
+    return;
+  }
+
+  const comments = await db
+    .select({
+      id: postCommentsTable.id,
+      authorId: postCommentsTable.authorId,
+      firstName: profilesTable.fullName,
+      text: postCommentsTable.text,
+      createdAt: postCommentsTable.createdAt,
+    })
+    .from(postCommentsTable)
+    .innerJoin(profilesTable, eq(postCommentsTable.authorId, profilesTable.id))
+    .where(eq(postCommentsTable.postId, postId))
+    .orderBy(asc(postCommentsTable.createdAt))
+    .limit(100);
+
+  res.json(comments.map((comment) => ({
+    ...comment,
+    firstName: comment.firstName?.trim().split(" ")[0] ?? "Member",
+  })));
+});
+
+router.post("/posts/:postId/comments", requireAuth, async (req, res) => {
+  if (!isFeedEnabled()) {
+    res.status(404).json({ error: "not_found", code: "FEATURE_DISABLED" });
+    return;
+  }
+
+  const userId = (req as AuthedRequest).userId;
+  const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, userId)).limit(1);
+  if (!profile || !isMemberVerified(profile)) {
+    res.status(403).json({ error: "forbidden", code: "USER_NOT_ELIGIBLE" });
+    return;
+  }
+
+  const { text } = req.body as { text?: string };
+  const trimmedText = typeof text === "string" ? text.trim() : "";
+  if (!trimmedText || trimmedText.length > 300 || containsContactInfo(trimmedText)) {
+    res.status(400).json({ error: "bad_request", code: "INVALID_COMMENT" });
+    return;
+  }
+
+  const postId = String(req.params.postId);
+  const [post] = await db
+    .select({ id: postsTable.id })
+    .from(postsTable)
+    .where(and(
+      eq(postsTable.id, postId),
+      eq(postsTable.hidden, false),
+      inArray(postsTable.moderationStatus, ["pending", "approved"]),
+      sql`${postsTable.expiresAt} > now()`,
+    ))
+    .limit(1);
+  if (!post) {
+    res.status(404).json({ error: "not_found", code: "POST_NOT_FOUND" });
+    return;
+  }
+
+  const [comment] = await db
+    .insert(postCommentsTable)
+    .values({ postId, authorId: userId, text: trimmedText })
+    .returning();
+
+  res.status(201).json({
+    id: comment!.id,
+    authorId: userId,
+    firstName: profile.fullName?.trim().split(" ")[0] ?? "Member",
+    text: comment!.text,
+    createdAt: comment!.createdAt.toISOString(),
+  });
+});
+
+router.get("/posts/notifications", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const [likes, comments] = await Promise.all([
+    db
+      .select({
+        postId: postsTable.id,
+        actorId: postLikesTable.userId,
+        actorName: profilesTable.fullName,
+        createdAt: postLikesTable.createdAt,
+      })
+      .from(postLikesTable)
+      .innerJoin(postsTable, eq(postLikesTable.postId, postsTable.id))
+      .innerJoin(profilesTable, eq(postLikesTable.userId, profilesTable.id))
+      .where(and(eq(postsTable.authorId, userId), ne(postLikesTable.userId, userId)))
+      .orderBy(desc(postLikesTable.createdAt))
+      .limit(50),
+    db
+      .select({
+        id: postCommentsTable.id,
+        postId: postCommentsTable.postId,
+        actorId: postCommentsTable.authorId,
+        actorName: profilesTable.fullName,
+        createdAt: postCommentsTable.createdAt,
+        text: postCommentsTable.text,
+      })
+      .from(postCommentsTable)
+      .innerJoin(postsTable, eq(postCommentsTable.postId, postsTable.id))
+      .innerJoin(profilesTable, eq(postCommentsTable.authorId, profilesTable.id))
+      .where(and(eq(postsTable.authorId, userId), ne(postCommentsTable.authorId, userId)))
+      .orderBy(desc(postCommentsTable.createdAt))
+      .limit(50),
+  ]);
+
+  res.json(
+    [
+      ...likes.map((item) => ({ ...item, id: `${item.postId}:${item.actorId}`, type: "like" as const })),
+      ...comments.map((item) => ({ ...item, type: "comment" as const })),
+    ]
+      .map((item) => ({
+        ...item,
+        actorName: item.actorName?.trim().split(" ")[0] ?? "Member",
+      }))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 100),
+  );
+});
+
 // POST /posts — Create a new post
 router.post("/posts", requireAuth, async (req, res) => {
   if (!isFeedEnabled()) {
@@ -238,6 +387,11 @@ router.post("/posts", requireAuth, async (req, res) => {
     }
   }
 
+  if (safePhotoPaths.length === 0) {
+    res.status(400).json({ error: "bad_request", code: "PHOTO_REQUIRED", message: "At least one photo is required" });
+    return;
+  }
+
   // 1. Max 1 post per day
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const recentPosts = await db
@@ -255,7 +409,11 @@ router.post("/posts", requireAuth, async (req, res) => {
   const activePosts = await db
     .select({ id: postsTable.id })
     .from(postsTable)
-    .where(and(eq(postsTable.authorId, userId), eq(postsTable.hidden, false), sql`${postsTable.expiresAt} > now()`));
+    .where(and(
+      eq(postsTable.authorId, userId),
+      inArray(postsTable.moderationStatus, ["pending", "approved"]),
+      sql`${postsTable.expiresAt} > now()`,
+    ));
 
   if (activePosts.length >= 3) {
     res.status(400).json({ error: "limit_reached", code: "MAX_ACTIVE_POSTS", message: "Maximum 3 live posts" });
@@ -273,6 +431,7 @@ router.post("/posts", requireAuth, async (req, res) => {
       photoPaths: safePhotoPaths,
       expiresAt,
       hidden: false,
+      moderationStatus: "pending",
       likeCount: 0,
       impressions: 0,
     })
@@ -305,6 +464,7 @@ router.post("/posts", requireAuth, async (req, res) => {
     createdAt: newPost!.createdAt.toISOString(),
     isLiked: false,
     isOwn: true,
+    moderationStatus: "pending",
     likeCount: null, // author sees count only when > 0
   });
 });
@@ -363,6 +523,7 @@ router.get("/posts", requireAuth, async (req, res) => {
   // - Exposure cap: impressions < FEED_MAX_IMPRESSIONS OR viewer has already viewed it
   const baseConditions = [
     eq(postsTable.hidden, false),
+    inArray(postsTable.moderationStatus, ["pending", "approved"]),
     sql`${postsTable.expiresAt} > now()`,
     cursorDate && !isNaN(cursorDate.getTime()) ? lt(postsTable.createdAt, cursorDate) : undefined,
 

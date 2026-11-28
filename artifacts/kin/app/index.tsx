@@ -54,6 +54,11 @@ export default function IndexScreen() {
       return;
     }
 
+    if ((profile as any)?.selfieStatus !== "verified") {
+      router.replace("/(tabs)/profile");
+      return;
+    }
+
     const hasOccupation = Boolean(
       profile?.faculty?.trim() &&
       profile?.primaryIntent?.trim()

@@ -10,7 +10,6 @@ import {
   vouchesTable,
   passesTable,
   blockedContactsTable,
-  photoCommentsTable,
   paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
@@ -41,6 +40,14 @@ router.get("/match-queue", requireAuth, async (req, res) => {
 
   const myProfile = me[0];
 
+  if (myProfile.selfieStatus !== "verified") {
+    res.json({
+      status: "selfie_verification_required",
+      matches: [],
+    });
+    return;
+  }
+
   if (!myProfile.onboardingComplete) {
     res.json({
       status: "onboarding_incomplete",
@@ -63,6 +70,7 @@ router.get("/match-queue", requireAuth, async (req, res) => {
         ne(profilesTable.id, userId),
         eq(profilesTable.profileActive, true),
         eq(profilesTable.onboardingComplete, true),
+        eq(profilesTable.selfieStatus, "verified"),
         or(
           eq(profilesTable.isIncognito, false),
           exists(
@@ -300,7 +308,6 @@ router.get("/match-queue", requireAuth, async (req, res) => {
       zodiacSign: (c as any).zodiacSign ?? null,
       isFreeTonight: Boolean((c as any).isFreeTonight),
       freeTonightNote: (c as any).freeTonightNote ?? null,
-      isOnline: Boolean(c.lastActive && c.lastActive > new Date(Date.now() - 15 * 60 * 1000)),
       facultyFlair: (c as any).facultyFlair ?? null,
       isVoiceVerified: Boolean((c as any).isVoiceVerified),
       vibeScore:
@@ -322,7 +329,14 @@ router.get("/deck/top-picks", requireAuth, async (req, res) => {
   const rows = await db
     .select()
     .from(profilesTable)
-    .where(and(ne(profilesTable.id, userId), eq(profilesTable.profileActive, true), eq(profilesTable.onboardingComplete, true)))
+    .where(
+      and(
+        ne(profilesTable.id, userId),
+        eq(profilesTable.profileActive, true),
+        eq(profilesTable.onboardingComplete, true),
+        eq(profilesTable.selfieStatus, "verified"),
+      ),
+    )
     .limit(5);
 
   const ids = rows.map((r) => r.id);
@@ -396,16 +410,17 @@ router.post("/deck/second-chance/revive", requireAuth, async (req, res) => {
     userId,
     productType: "second_chance",
     amountRwf: 100,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
+    status: "pending",
+    fulfilled: false,
+    metadata: { targetUserId },
   });
 
-  await db
-    .delete(passesTable)
-    .where(and(eq(passesTable.userId, userId), eq(passesTable.targetUserId, targetUserId)));
-
-  res.json({ success: true });
+  res.json({
+    success: true,
+    status: "pending",
+    amountRwf: 100,
+    ussdDialerUrl: "tel:*182*8*1*623507*100%23",
+  });
 });
 
 // POST /deck/drink — Send Coffee (100 RWF) or Cocktail (200 RWF) on Deck
@@ -423,27 +438,23 @@ router.post("/deck/drink", requireAuth, async (req, res) => {
 
   const type = drinkType === "cocktail" ? "cocktail" : "coffee";
   const amountRwf = type === "cocktail" ? 200 : 100;
-  const defaultNote = type === "cocktail" ? "🍸 Sent you a Cocktail!" : "☕ Sent you a Coffee!";
-
-  await db.insert(paymentsTable).values({
+  const [payment] = await db.insert(paymentsTable).values({
     userId,
     productType: `deck_${type}`,
     amountRwf,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
+    status: "pending",
+    fulfilled: false,
+    metadata: { targetUserId, note: note?.trim().slice(0, 140) ?? "" },
+  }).returning();
 
-  await db.insert(photoCommentsTable).values({
-    senderId: userId,
-    targetProfileId: targetUserId,
-    photoUrl: null,
-    commentText: (note?.trim() || defaultNote).slice(0, 140),
-    giftType: type,
+  res.json({
+    success: true,
+    status: "pending",
+    paymentId: payment!.id,
     amountRwf,
-  } as any);
-
-  res.json({ success: true, amountRwf, giftType: type });
+    giftType: type,
+    ussdDialerUrl: `tel:*182*8*1*623507*${amountRwf}%23`,
+  });
 });
 
 export default router;

@@ -1,9 +1,13 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
+  Linking,
+  Modal,
+  TextInput,
   ScrollView,
   Share,
   StyleSheet,
@@ -11,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "@workspace/i18n";
 
@@ -47,6 +52,12 @@ export default function TrendingScreen() {
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
   const [boosting, setBoosting] = useState(false);
+  const [activeProfileIndex, setActiveProfileIndex] = useState(0);
+  const [commentTarget, setCommentTarget] = useState<LeaderboardEntry | null>(null);
+  const [commentText, setCommentText] = useState("");
+  const [commenting, setCommenting] = useState(false);
+  const [swiping, setSwiping] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const apiBaseUrl =
     process.env.EXPO_PUBLIC_API_URL ??
@@ -80,6 +91,74 @@ export default function TrendingScreen() {
     fetchBoard();
   }, [fetchBoard]);
 
+  const swipeProfiles = [...spotlight, ...topPodium, ...rankings].filter(
+    (profile, index, list) => list.findIndex((candidate) => candidate.id === profile.id) === index,
+  );
+  const activeProfile = swipeProfiles[activeProfileIndex];
+
+  function advanceSwipe() {
+    setActiveProfileIndex((index) => index + 1);
+  }
+
+  async function handleSwipe(action: "like" | "pass") {
+    if (!token || !activeProfile || swiping) return;
+    setSwiping(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/${action === "like" ? "interests" : "passes"}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(
+          action === "like"
+            ? { toUserId: activeProfile.id, reactionType: "serious" }
+            : { targetUserId: activeProfile.id, action: "soft_pass" },
+        ),
+      });
+      if (!response.ok) {
+        Alert.alert(t("errors.generic"));
+        return;
+      }
+      const result = await response.json();
+      Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
+      if (result.matchId) {
+        router.push(`/match/${result.matchId}`);
+      }
+      advanceSwipe();
+    } catch {
+      Alert.alert(t("errors.generic"));
+    } finally {
+      setSwiping(false);
+    }
+  }
+
+  async function sendProfileComment() {
+    if (!token || !commentTarget || !commentText.trim() || commenting) return;
+    setCommenting(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/leaderboard/comment`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ targetUserId: commentTarget.id, commentText }),
+      });
+      if (!response.ok) {
+        Alert.alert(t("errors.generic"));
+        return;
+      }
+      setCommentText("");
+      setCommentTarget(null);
+      Alert.alert(t("leaderboard.commentSent"));
+    } catch {
+      Alert.alert(t("errors.generic"));
+    } finally {
+      setCommenting(false);
+    }
+  }
+
   async function handleVote(targetUserId: string, voteType: "free" | "rose") {
     if (!token) return;
     setVotingId(targetUserId);
@@ -93,6 +172,11 @@ export default function TrendingScreen() {
         body: JSON.stringify({ targetUserId, voteType }),
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          await Linking.openURL(data.ussdDialerUrl);
+          return;
+        }
         Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
         await fetchBoard();
       }
@@ -110,6 +194,11 @@ export default function TrendingScreen() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          await Linking.openURL(data.ussdDialerUrl);
+          return;
+        }
         Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
         await fetchBoard();
       }
@@ -172,6 +261,66 @@ export default function TrendingScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 100 }}>
+          <View style={styles.swipeSection}>
+            <Text style={styles.sectionLabel}>{t("leaderboard.mostWanted")}</Text>
+            {activeProfile ? (
+              <View
+                style={styles.swipeCard}
+                onTouchStart={(event) => {
+                  touchStartX.current = event.nativeEvent.pageX;
+                }}
+                onTouchEnd={(event) => {
+                  const startX = touchStartX.current;
+                  touchStartX.current = null;
+                  if (startX === null || Math.abs(event.nativeEvent.pageX - startX) < 90) return;
+                  void handleSwipe(event.nativeEvent.pageX > startX ? "like" : "pass");
+                }}
+              >
+                {activeProfile.photoUrl ? (
+                  <Image source={{ uri: activeProfile.photoUrl }} style={styles.swipePhoto} />
+                ) : (
+                  <View style={[styles.swipePhoto, { backgroundColor: Colors.inkRaised }]} />
+                )}
+                <View style={styles.swipeProfileInfo}>
+                  <Text style={styles.swipeName}>{activeProfile.firstName}</Text>
+                  <Text style={styles.swipeMeta}>
+                    {activeProfile.zone} · {activeProfile.popularityScore} {t("leaderboard.points")}
+                  </Text>
+                </View>
+                <View style={styles.swipeActions}>
+                  <TouchableOpacity
+                    style={styles.passAction}
+                    onPress={() => handleSwipe("pass")}
+                    disabled={swiping}
+                  >
+                    <Feather name="x" size={20} color={Colors.bone} />
+                    <Text style={styles.swipeActionText}>{t("leaderboard.pass")}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.commentAction}
+                    onPress={() => setCommentTarget(activeProfile)}
+                    disabled={swiping}
+                  >
+                    <Feather name="message-circle" size={20} color={Colors.bone} />
+                    <Text style={styles.swipeActionText}>{t("leaderboard.comment")}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.likeAction}
+                    onPress={() => handleSwipe("like")}
+                    disabled={swiping}
+                  >
+                    <Feather name="heart" size={20} color="#fff" />
+                    <Text style={styles.swipeActionText}>{t("leaderboard.like")}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : (
+              <View style={styles.noProfiles}>
+                <Text style={styles.noProfilesText}>{t("leaderboard.noMoreProfiles")}</Text>
+              </View>
+            )}
+          </View>
+
           {spotlight.length > 0 && (
             <View style={{ gap: 8 }}>
               <Text style={styles.sectionLabel}>{t("leaderboard.spotlight")}</Text>
@@ -270,6 +419,39 @@ export default function TrendingScreen() {
           ))}
         </ScrollView>
       )}
+      <Modal
+        visible={Boolean(commentTarget)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCommentTarget(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.commentModal}>
+            <Text style={styles.commentTitle}>{t("leaderboard.comment")}</Text>
+            <TextInput
+              value={commentText}
+              onChangeText={setCommentText}
+              placeholder={t("leaderboard.commentPlaceholder")}
+              placeholderTextColor={Colors.boneGhost}
+              maxLength={200}
+              multiline
+              style={styles.commentInput}
+            />
+            <View style={styles.commentActions}>
+              <TouchableOpacity onPress={() => setCommentTarget(null)} style={styles.commentCancel}>
+                <Text style={styles.commentCancelText}>{t("common.cancel")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={sendProfileComment}
+                disabled={!commentText.trim() || commenting}
+                style={styles.commentSend}
+              >
+                <Text style={styles.commentSendText}>{t("leaderboard.sendComment")}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -315,6 +497,34 @@ const styles = StyleSheet.create({
   zoneTextActive: { color: "#0D1117" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   sectionLabel: { color: Colors.gold, fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase" },
+  swipeSection: { gap: 8 },
+  swipeCard: {
+    overflow: "hidden",
+    borderRadius: 22,
+    backgroundColor: Colors.ink,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+  },
+  swipePhoto: { width: "100%", height: 360 },
+  swipeProfileInfo: { paddingHorizontal: 16, paddingTop: 12, gap: 3 },
+  swipeName: { color: Colors.bone, fontSize: 23, fontFamily: "Inter_700Bold" },
+  swipeMeta: { color: Colors.boneDim, fontSize: 12 },
+  swipeActions: { flexDirection: "row", justifyContent: "space-around", padding: 12, gap: 8 },
+  passAction: { flex: 1, backgroundColor: Colors.inkRaised, borderRadius: 14, paddingVertical: 10, alignItems: "center", gap: 4 },
+  commentAction: { flex: 1, backgroundColor: "#344054", borderRadius: 14, paddingVertical: 10, alignItems: "center", gap: 4 },
+  likeAction: { flex: 1, backgroundColor: "#C9465D", borderRadius: 14, paddingVertical: 10, alignItems: "center", gap: 4 },
+  swipeActionText: { color: Colors.bone, fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  noProfiles: { minHeight: 100, backgroundColor: Colors.ink, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  noProfilesText: { color: Colors.boneDim, fontSize: 14 },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "center", padding: 24 },
+  commentModal: { backgroundColor: Colors.ink, padding: 18, borderRadius: 18, gap: 12 },
+  commentTitle: { color: Colors.bone, fontSize: 18, fontFamily: "Inter_700Bold" },
+  commentInput: { minHeight: 100, color: Colors.bone, backgroundColor: Colors.night, borderRadius: 12, padding: 12, textAlignVertical: "top" },
+  commentActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
+  commentCancel: { padding: 10 },
+  commentCancelText: { color: Colors.boneDim },
+  commentSend: { backgroundColor: Colors.gold, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
+  commentSendText: { color: Colors.night, fontFamily: "Inter_700Bold" },
   spotlightRing: {
     width: 58,
     height: 58,

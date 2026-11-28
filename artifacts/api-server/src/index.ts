@@ -24,6 +24,13 @@ async function ensureDatabaseSchema() {
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bonus_swipes_date TEXT;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS unblurred_likes_until TIMESTAMPTZ DEFAULT NULL;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS verification_status TEXT NOT NULL DEFAULT 'none';");
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS selfie_path TEXT;");
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS selfie_status TEXT NOT NULL DEFAULT 'none';");
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS selfie_review_by UUID;");
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS selfie_reviewed_at TIMESTAMPTZ;");
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS activity_read_at TIMESTAMPTZ;");
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS anonymous_search_credits INTEGER NOT NULL DEFAULT 0;");
+    await pool.query("ALTER TABLE interests ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_incognito BOOLEAN NOT NULL DEFAULT FALSE;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS popularity_score INTEGER NOT NULL DEFAULT 0;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS weekly_rank INTEGER DEFAULT NULL;");
@@ -49,6 +56,32 @@ async function ensureDatabaseSchema() {
     await pool.query("ALTER TABLE posts ADD COLUMN IF NOT EXISTS location_name TEXT DEFAULT 'Kigali';");
     await pool.query("ALTER TABLE posts ADD COLUMN IF NOT EXISTS tags TEXT[] DEFAULT '{}';");
     await pool.query("ALTER TABLE posts ADD COLUMN IF NOT EXISTS music_title TEXT DEFAULT NULL;");
+    await pool.query("ALTER TABLE posts ADD COLUMN IF NOT EXISTS moderation_status TEXT NOT NULL DEFAULT 'approved';");
+    await pool.query("CREATE INDEX IF NOT EXISTS posts_moderation_status_idx ON posts (moderation_status, created_at);");
+    await pool.query("ALTER TABLE payments ADD COLUMN IF NOT EXISTS metadata JSONB;");
+    await pool.query("ALTER TABLE payments ADD COLUMN IF NOT EXISTS reviewed_by UUID;");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS post_comments (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        post_id UUID NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        author_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        text VARCHAR(300) NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+    await pool.query("CREATE INDEX IF NOT EXISTS post_comments_post_created_idx ON post_comments(post_id, created_at);");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS account_appeals (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        explanation TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        reviewed_by UUID REFERENCES profiles(id),
+        review_note TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        reviewed_at TIMESTAMPTZ
+      );
+    `);
     await pool.query(`
       CREATE TABLE IF NOT EXISTS stories (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -274,8 +307,12 @@ async function ensureDatabaseSchema() {
     const admin = getStorageAdmin();
     if (admin) {
       await admin.storage.createBucket("chat-media", { public: false }).catch(() => {});
+      const { error: selfieBucketError } = await admin.storage.createBucket("selfie-verifications", { public: false });
+      if (selfieBucketError && !selfieBucketError.message.toLowerCase().includes("already exists")) {
+        logger.warn({ err: selfieBucketError.message }, "Failed to initialize private selfie storage");
+      }
     }
-    logger.info("Database schema verified: profiles, matches, messages, chat_gifts, realtime, chat-media up to date");
+    logger.info("Database schema verified: profiles, matches, messages, chat_gifts, realtime, storage buckets up to date");
   } catch (err: any) {
     logger.warn({ err: err?.message }, "Database schema migration warning");
   }

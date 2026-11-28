@@ -51,6 +51,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="admirers"
         options={{
+          href: null,
           title: t('activity.title'),
           tabBarIcon: ({ color, size }) => (
             <TabIcon name="bell" color={color} size={size} />

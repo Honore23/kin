@@ -4,8 +4,10 @@ import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -29,6 +31,21 @@ type AdmirerItem = {
   isVerified: boolean;
 };
 
+type PostActivityItem = {
+  id: string;
+  type: "like" | "comment";
+  actorName: string;
+  text?: string;
+};
+
+type SentProposal = {
+  id: string;
+  firstName: string;
+  photoUrl: string | null;
+  status: "unseen" | "seen" | "rejected" | "not_recently_active" | "matched";
+  matchId: string | null;
+};
+
 export default function AdmirersScreen() {
   const insets = useSafeAreaInsets();
   const { token } = useAuth();
@@ -46,7 +63,10 @@ export default function AdmirersScreen() {
   const [searchers, setSearchers] = useState<{ id: string; firstName: string; campus: string }[]>([]);
   const [revealingSearches, setRevealingSearches] = useState(false);
   const [photoCompliments, setPhotoCompliments] = useState<{ id: string; senderId?: string; senderFirstName: string; commentText: string; giftType?: string }[]>([]);
-  const [activityFilter, setActivityFilter] = useState<"all" | "likes" | "compliments" | "searches">("all");
+  const [postNotifications, setPostNotifications] = useState<PostActivityItem[]>([]);
+  const [sentProposals, setSentProposals] = useState<SentProposal[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [activityFilter, setActivityFilter] = useState<"all" | "likes" | "compliments" | "searches" | "posts">("all");
 
   const apiBaseUrl =
     process.env.EXPO_PUBLIC_API_URL ??
@@ -61,7 +81,7 @@ export default function AdmirersScreen() {
       return;
     }
     try {
-      const [likesRes, searchRes, complimentsRes] = await Promise.all([
+      const [likesRes, searchRes, complimentsRes, postNotificationsRes, proposalsRes] = await Promise.all([
         fetch(`${apiBaseUrl}/api/likes/received`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
@@ -69,6 +89,12 @@ export default function AdmirersScreen() {
           headers: { Authorization: `Bearer ${token}` },
         }),
         fetch(`${apiBaseUrl}/api/photos/compliments`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${apiBaseUrl}/api/posts/notifications`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${apiBaseUrl}/api/interests/sent`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -88,6 +114,14 @@ export default function AdmirersScreen() {
         const cData = await complimentsRes.json();
         if (Array.isArray(cData)) setPhotoCompliments(cData);
       }
+      if (postNotificationsRes.ok) {
+        const data = await postNotificationsRes.json();
+        setPostNotifications(Array.isArray(data) ? data : []);
+      }
+      if (proposalsRes.ok) {
+        const data = await proposalsRes.json();
+        setSentProposals(Array.isArray(data) ? data : []);
+      }
     } finally {
       setLoading(false);
     }
@@ -96,6 +130,32 @@ export default function AdmirersScreen() {
   useEffect(() => {
     fetchAdmirers();
   }, [fetchAdmirers]);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    void (async () => {
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/notifications/unread-count`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (active) setUnreadCount(Number(data.unreadCount) || 0);
+        }
+        await fetch(`${apiBaseUrl}/api/notifications/read`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (active) setUnreadCount(0);
+      } catch {
+        if (active) setUnreadCount(0);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [apiBaseUrl, token]);
 
   async function handleRevealSearches() {
     if (!token) return;
@@ -107,6 +167,11 @@ export default function AdmirersScreen() {
       });
       if (res.ok) {
         const data = await res.json();
+        if (data.ussdDialerUrl) {
+          await Linking.openURL(data.ussdDialerUrl);
+          Alert.alert(t("payments.pendingReview"));
+          return;
+        }
         Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
         setSearchesUnmasked(true);
         setSearchers(Array.isArray(data.searchers) ? data.searchers : []);
@@ -126,10 +191,16 @@ export default function AdmirersScreen() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
-        setIsUnblurred(true);
-        await fetchAdmirers();
+        const payment = await res.json();
+        if (payment.ussdDialerUrl) {
+          await Linking.openURL(payment.ussdDialerUrl);
+          Alert.alert(t("payments.pendingReview"));
+        }
+      } else {
+        Alert.alert(t("errors.generic"));
       }
+    } catch {
+      Alert.alert(t("errors.generic"));
     } finally {
       setUnblurring(false);
     }
@@ -167,15 +238,26 @@ export default function AdmirersScreen() {
     return t("intent.serious");
   }
 
+  function getProposalStatusLabel(status: SentProposal["status"]) {
+    const labels: Record<SentProposal["status"], string> = {
+      unseen: t("activity.proposalUnseen"),
+      seen: t("activity.proposalSeen"),
+      rejected: t("activity.proposalRejected"),
+      not_recently_active: t("activity.proposalInactive"),
+      matched: t("activity.proposalMatched"),
+    };
+    return labels[status];
+  }
+
   return (
     <View style={[styles.container, { backgroundColor: Colors.night, paddingTop: insets.top + 12 }]}>
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Feather name="bell" size={20} color={Colors.gold} />
           <Text style={styles.title}>{t("activity.title")}</Text>
-          {(count + photoCompliments.length + searchCount) > 0 && (
+          {unreadCount > 0 && (
             <View style={styles.countBadge}>
-              <Text style={styles.countText}>{count + photoCompliments.length + searchCount}</Text>
+              <Text style={styles.countText}>{unreadCount > 99 ? "99+" : unreadCount}</Text>
             </View>
           )}
         </View>
@@ -193,6 +275,7 @@ export default function AdmirersScreen() {
             { key: "likes", label: t("activity.likes") },
             { key: "compliments", label: t("activity.compliments") },
             { key: "searches", label: t("activity.searches") },
+            { key: "posts", label: t("activity.posts") },
           ] as const
         ).map((pill) => {
           const active = activityFilter === pill.key;
@@ -319,6 +402,75 @@ export default function AdmirersScreen() {
               </View>
             );
           })}
+        </View>
+      )}
+
+      {(activityFilter === "all" || activityFilter === "posts") && postNotifications.length > 0 && (
+        <View style={{ marginHorizontal: 16, marginBottom: 8, gap: 6 }}>
+          {postNotifications.map((item) => (
+            <View
+              key={item.id}
+              style={{
+                backgroundColor: Colors.ink,
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.08)",
+                borderRadius: 12,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              <Feather
+                name={item.type === "like" ? "heart" : "message-circle"}
+                size={16}
+                color={item.type === "like" ? Colors.coral : Colors.gold}
+              />
+              <Text style={{ color: Colors.bone, fontSize: 13, fontFamily: "Inter_500Medium", flex: 1 }}>
+                {item.type === "like"
+                  ? t("activity.postLike", { name: item.actorName })
+                  : t("activity.postComment", { name: item.actorName, comment: item.text ?? "" })}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {(activityFilter === "all" || activityFilter === "likes") && sentProposals.length > 0 && (
+        <View style={{ marginHorizontal: 16, marginBottom: 8, gap: 6 }}>
+          <Text style={{ color: Colors.gold, fontSize: 12, fontFamily: "Inter_700Bold" }}>
+            {t("activity.sentProposals")}
+          </Text>
+          {sentProposals.map((proposal) => (
+            <TouchableOpacity
+              key={proposal.id}
+              onPress={() => proposal.matchId && router.push(`/match/${proposal.matchId}`)}
+              disabled={!proposal.matchId}
+              style={{
+                backgroundColor: Colors.ink,
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.08)",
+                borderRadius: 12,
+                padding: 10,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              {proposal.photoUrl ? (
+                <Image source={{ uri: proposal.photoUrl }} style={{ width: 38, height: 38, borderRadius: 19 }} />
+              ) : (
+                <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: Colors.inkRaised }} />
+              )}
+              <Text style={{ flex: 1, color: Colors.bone, fontSize: 13, fontFamily: "Inter_600SemiBold" }}>
+                {proposal.firstName}
+              </Text>
+              <Text style={{ color: proposal.status === "rejected" ? Colors.coral : Colors.boneDim, fontSize: 11 }}>
+                {getProposalStatusLabel(proposal.status)}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
       )}
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq, and, or, notExists, inArray, asc } from "drizzle-orm";
+import { eq, and, or, notExists, inArray, asc, isNull } from "drizzle-orm";
 import {
   db,
   profilesTable,
@@ -100,6 +100,17 @@ router.get("/likes/received", requireAuth, async (req, res) => {
 
   const filteredIncoming = incoming.filter((i) => !excludedIds.has(i.fromUser));
 
+  if (filteredIncoming.length > 0) {
+    await db
+      .update(interestsTable)
+      .set({ seenAt: new Date() })
+      .where(and(
+        eq(interestsTable.toUser, userId),
+        inArray(interestsTable.fromUser, filteredIncoming.map((item) => item.fromUser)),
+        isNull(interestsTable.seenAt),
+      ));
+  }
+
   if (filteredIncoming.length === 0) {
     res.json({
       isUnblurred,
@@ -162,30 +173,25 @@ router.get("/likes/received", requireAuth, async (req, res) => {
   });
 });
 
-// POST /likes/unblur — Unblur Secret Admirers for 24 hours (500 RWF via MoMo 623507)
+// POST /likes/unblur — Request manual MoMo payment review to unblur for 24 hours.
 router.post("/likes/unblur", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
 
-  await db.insert(paymentsTable).values({
+  const [payment] = await db.insert(paymentsTable).values({
     userId,
     productType: "unblur_likes",
     amountRwf: 300,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-
-  const unblurredUntil = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  await db
-    .update(profilesTable)
-    .set({ unblurredLikesUntil: unblurredUntil })
-    .where(eq(profilesTable.id, userId));
+    status: "pending",
+    fulfilled: false,
+  }).returning();
 
   res.json({
     success: true,
-    unblurredUntil: unblurredUntil.toISOString(),
+    paymentId: payment!.id,
+    status: "pending",
     amountRwf: 300,
     momoCode: "623507",
+    ussdDialerUrl: "tel:*182*8*1*623507*300%23",
   });
 });
 

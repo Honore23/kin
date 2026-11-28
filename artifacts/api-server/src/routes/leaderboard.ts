@@ -1,13 +1,14 @@
 import { Router } from "express";
-import { and, asc, desc, eq, gt, gte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   db,
   profilesTable,
   profilePhotosTable,
   popularityVotesTable,
-  paymentsTable,
+  photoCommentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -18,8 +19,10 @@ router.get("/leaderboard", requireAuth, async (req, res) => {
   const now = new Date();
 
   const conditions = [
+    ne(profilesTable.id, userId),
     eq(profilesTable.profileActive, true),
     eq(profilesTable.onboardingComplete, true),
+    eq(profilesTable.selfieStatus, "verified"),
     eq(profilesTable.isIncognito, false),
   ];
 
@@ -53,7 +56,7 @@ router.get("/leaderboard", requireAuth, async (req, res) => {
           storagePath: profilePhotosTable.storagePath,
         })
         .from(profilePhotosTable)
-        .where(eq(profilePhotosTable.isPrimary, true))
+        .where(and(eq(profilePhotosTable.isPrimary, true), inArray(profilePhotosTable.userId, ids)))
         .orderBy(asc(profilePhotosTable.sortOrder))
     : [];
 
@@ -138,13 +141,49 @@ router.post("/leaderboard/vote", requireAuth, async (req, res) => {
       return;
     }
   } else {
-    await db.insert(paymentsTable).values({
-      userId,
-      productType: "leaderboard_rose",
-      amountRwf: 100,
-      status: "completed",
-      fulfilled: true,
-      completedAt: new Date(),
+    const request = await createMoMoPaymentRequest(userId, "leaderboard_rose", 100, { targetUserId });
+    res.status(202).json(request);
+    return;
+
+    router.post("/leaderboard/comment", requireAuth, async (req, res) => {
+      const userId = (req as AuthedRequest).userId;
+      const { targetUserId, commentText } = req.body as { targetUserId?: string; commentText?: string };
+      const text = typeof commentText === "string" ? commentText.trim() : "";
+      if (!targetUserId || targetUserId === userId || !text || text.length > 200) {
+        res.status(400).json({ error: "bad_request", message: "A target and a comment of up to 200 characters are required" });
+        return;
+      }
+      if (/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?250)?\s*0?7\d{7,})/i.test(text)) {
+        res.status(400).json({ error: "invalid_comment", message: "Contact details and links are not allowed" });
+        return;
+      }
+
+      const [target] = await db
+        .select({ id: profilesTable.id })
+        .from(profilesTable)
+        .where(and(
+          eq(profilesTable.id, targetUserId),
+          eq(profilesTable.profileActive, true),
+          eq(profilesTable.selfieStatus, "verified"),
+        ))
+        .limit(1);
+      if (!target) {
+        res.status(404).json({ error: "not_found" });
+        return;
+      }
+
+      const [comment] = await db
+        .insert(photoCommentsTable)
+        .values({
+          senderId: userId,
+          targetProfileId: targetUserId,
+          commentText: text,
+          amountRwf: 0,
+          giftType: "comment",
+        })
+        .returning({ id: photoCommentsTable.id, createdAt: photoCommentsTable.createdAt });
+
+      res.status(201).json({ id: comment!.id, createdAt: comment!.createdAt?.toISOString() ?? null });
     });
   }
 
@@ -171,26 +210,8 @@ router.post("/leaderboard/vote", requireAuth, async (req, res) => {
 // POST /leaderboard/spotlight — 300 RWF VIP Spotlight (2 hours)
 router.post("/leaderboard/spotlight", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const spotlightUntil = new Date(Date.now() + 2 * 60 * 60 * 1000);
-
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "leaderboard_spotlight",
-    amountRwf: 300,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-
-  await db
-    .update(profilesTable)
-    .set({ spotlightUntil })
-    .where(eq(profilesTable.id, userId));
-
-  res.json({
-    success: true,
-    spotlightUntil: spotlightUntil.toISOString(),
-  });
+  const request = await createMoMoPaymentRequest(userId, "leaderboard_spotlight", 300);
+  res.status(202).json(request);
 });
 
 export default router;

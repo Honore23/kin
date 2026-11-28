@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  Alert,
+  Linking,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform } from "react-native";
@@ -24,6 +26,13 @@ export default function SeriousScreen() {
   } as any);
 
   const tokens   = profile?.tokensRemaining ?? 0;
+  const [isStartingPayment, setIsStartingPayment] = useState(false);
+  const apiBaseUrl =
+    process.env.EXPO_PUBLIC_API_URL ??
+    process.env.VITE_API_URL ??
+    (process.env.EXPO_PUBLIC_DOMAIN
+      ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
+      : "https://kin-x81d.onrender.com");
   const tabBarH  = Platform.OS === "ios" ? 80 : 64;
   const paddingT = insets.top + 16;
   const paddingB = tabBarH + insets.bottom + 24;
@@ -63,9 +72,34 @@ export default function SeriousScreen() {
             3 {t("serious.connectionTokens")} = 1,000 RWF
           </Text>
 
-          <TouchableOpacity style={styles.tokenBtn} activeOpacity={0.85}>
+          <TouchableOpacity
+            style={styles.tokenBtn}
+            activeOpacity={0.85}
+            disabled={isStartingPayment}
+            onPress={async () => {
+              if (!token || isStartingPayment) return;
+              setIsStartingPayment(true);
+              try {
+                const response = await fetch(`${apiBaseUrl}/api/payments/initiate`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({ productType: "tokens_3" }),
+                });
+                if (!response.ok) throw new Error("PAYMENT_REQUEST_FAILED");
+                const payment = await response.json();
+                if (payment.ussdDialerUrl) await Linking.openURL(payment.ussdDialerUrl);
+              } catch {
+                Alert.alert(t("errors.generic"));
+              } finally {
+                setIsStartingPayment(false);
+              }
+            }}
+          >
             <View style={styles.momoDot} />
-            <Text style={styles.tokenBtnText}>Get 3 Tokens via MTN MoMo</Text>
+            <Text style={styles.tokenBtnText}>{t("serious.buyTokens")}</Text>
           </TouchableOpacity>
 
           <Text style={styles.gateFooter}>
@@ -74,7 +108,7 @@ export default function SeriousScreen() {
         </View>
       ) : (
         <View style={styles.center}>
-          <Text style={styles.comingSoon}>Your serious queue will appear here.</Text>
+          <Text style={styles.comingSoon}>{t("serious.queueComingSoon")}</Text>
         </View>
       )}
     </View>

@@ -9,8 +9,10 @@ import * as Location from "expo-location";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Alert,
   ActivityIndicator,
   FlatList,
+  Linking,
   Modal,
   Platform,
   Share,
@@ -571,6 +573,12 @@ export default function MatchScreen() {
         body: JSON.stringify({ giftType }),
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          await Linking.openURL(data.ussdDialerUrl);
+          Alert.alert(t("payments.pendingReview"));
+          return;
+        }
         Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
         setActiveGiftOverlay(giftType);
         setTimeout(() => setActiveGiftOverlay(null), 2500);
@@ -587,6 +595,12 @@ export default function MatchScreen() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          await Linking.openURL(data.ussdDialerUrl);
+          Alert.alert(t("payments.pendingReview"));
+          return;
+        }
         Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
       }
     } catch {}
@@ -601,6 +615,11 @@ export default function MatchScreen() {
       });
       if (res.ok) {
         const data = await res.json();
+        if (data.ussdDialerUrl) {
+          await Linking.openURL(data.ussdDialerUrl);
+          Alert.alert(t("payments.pendingReview"));
+          return;
+        }
         if (data.readTimes) setUnlockedReadTimes(data.readTimes);
       }
     } catch {}

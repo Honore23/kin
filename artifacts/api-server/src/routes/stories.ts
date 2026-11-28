@@ -6,9 +6,9 @@ import {
   profilePhotosTable,
   storiesTable,
   photoCommentsTable,
-  paymentsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
+import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -280,14 +280,12 @@ router.post("/stories/:id/reply", requireAuth, async (req, res) => {
 
   const isRose = giftType === "rose";
   if (isRose) {
-    await db.insert(paymentsTable).values({
-      userId,
-      productType: "story_rose",
-      amountRwf: 100,
-      status: "completed",
-      fulfilled: true,
-      completedAt: new Date(),
+    const request = await createMoMoPaymentRequest(userId, "story_rose", 100, {
+      storyId,
+      messageText: typeof messageText === "string" ? messageText.trim().slice(0, 140) : "",
     });
+    res.status(202).json(request);
+    return;
   }
 
   await db.insert(photoCommentsTable).values({

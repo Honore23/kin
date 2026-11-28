@@ -3,8 +3,10 @@ import * as Haptics from "expo-haptics";
 import React, { useState, useEffect } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Dimensions,
   Image,
+  Linking,
   Modal,
   Platform,
   StyleSheet,
@@ -223,12 +225,19 @@ export function TeaserSwipeDeck({
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          targetId: currentCandidate.id,
-          photoIndex,
-          comment: complimentText.trim(),
+          targetProfileId: currentCandidate.id,
+          photoUrl: currentCandidate.photos?.[photoIndex] ?? "",
+          commentText: complimentText.trim(),
         }),
       });
       if (res.ok) {
+        const payment = await res.json();
+        if (payment.ussdDialerUrl) {
+          setComplimentModalVisible(false);
+          await Linking.openURL(payment.ussdDialerUrl);
+          Alert.alert(t("payments.pendingReview"));
+          return;
+        }
         Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
         setComplimentSent(true);
         setComplimentText("");
@@ -645,13 +654,21 @@ export function TeaserSwipeDeck({
 
             {/* ☕ Buy Coffee (100 RWF) */}
             <TouchableOpacity
-              onPress={() => {
+              onPress={async () => {
                 if (!token || !currentCandidate) return;
-                fetch(`${apiBaseUrl}/api/deck/drink`, {
+                try {
+                  const response = await fetch(`${apiBaseUrl}/api/deck/drink`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
                   body: JSON.stringify({ targetUserId: currentCandidate.id, drinkType: "coffee" }),
-                }).then(() => Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+                  });
+                  if (!response.ok) throw new Error("PAYMENT_REQUEST_FAILED");
+                  const payment = await response.json();
+                  if (payment.ussdDialerUrl) await Linking.openURL(payment.ussdDialerUrl);
+                  Haptics.notificationAsync?.(Haptics.NotificationFeedbackType.Success);
+                } catch {
+                  Alert.alert(t("errors.generic"));
+                }
               }}
               activeOpacity={0.85}
               style={{

@@ -51,6 +51,7 @@ import { getSupabaseClient } from '@/lib/supabase';
 import { encryptMessage, decryptMessage } from '@/lib/e2eeService';
 import { apiFetch, API_BASE } from '@/lib/api';
 const TrendingView = lazy(() => import('@/components/TrendingView').then((m) => ({ default: m.TrendingView })));
+const AdminDashboard = lazy(() => import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
 const RushModal = lazy(() => import('@/components/RushModal').then((m) => ({ default: m.RushModal })));
 const StoriesBar = lazy(() => import('@/components/StoriesBar').then((m) => ({ default: m.StoriesBar })));
 const SecretCrushCard = lazy(() => import('@/components/SecretCrushCard').then((m) => ({ default: m.SecretCrushCard })));
@@ -190,12 +191,15 @@ export default function AppScreen() {
   const { t } = useTranslation();
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(getCurrentLanguage());
 
-  const [activeTab, setActiveTab] = useState<'discover' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile'>('discover');
+  const [activeTab, setActiveTab] = useState<'discover' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile' | 'admin'>('discover');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [rushModalOpen, setRushModalOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
   const [admirers, setAdmirers] = useState<any[]>([]);
   const [admirersCount, setAdmirersCount] = useState(0);
+  const [unreadActivityCount, setUnreadActivityCount] = useState(0);
+  const [sentProposals, setSentProposals] = useState<any[]>([]);
   const [isAdmirersUnblurred, setIsAdmirersUnblurred] = useState(false);
   const [isUnblurringAdmirers, setIsUnblurringAdmirers] = useState(false);
   const [matchingAdmirerId, setMatchingAdmirerId] = useState<string | null>(null);
@@ -285,6 +289,53 @@ export default function AppScreen() {
   const chatVoiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const [wingmanLoading, setWingmanLoading] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+
+  useEffect(() => {
+    if (!token) {
+      setIsAdmin(false);
+      return;
+    }
+    apiFetch('/api/admin/status', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Admin status request failed (${response.status})`);
+        const data = await response.json();
+        setIsAdmin(Boolean(data.isAdmin));
+      })
+      .catch((error) => {
+        console.error('Failed to check admin status', error);
+        setIsAdmin(false);
+      });
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      setUnreadActivityCount(0);
+      return;
+    }
+    let active = true;
+    const refreshUnreadCount = async () => {
+      const countResponse = await apiFetch('/api/notifications/unread-count', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (countResponse.ok) {
+        const data = await countResponse.json();
+        if (active) setUnreadActivityCount(Number(data.unreadCount) || 0);
+      }
+      if (activeTab === 'admirers' || notifOpen) {
+        const readResponse = await apiFetch('/api/notifications/read', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (readResponse.ok && active) setUnreadActivityCount(0);
+      }
+    };
+    void refreshUnreadCount().catch((error) => console.error('Failed to refresh activity notifications', error));
+    return () => {
+      active = false;
+    };
+  }, [activeTab, notifOpen, token]);
 
   // Milestones 2-6 state: search reveal, photo compliments, selfie verify, incognito, date spots, PWA install
   const [searchQuery, setSearchQuery] = useState('');
@@ -766,6 +817,7 @@ export default function AppScreen() {
       setCreatePostPhotos([]);
       setCreatePostPhotoPreviews([]);
       setIsCreatePostModalOpen(false);
+      window.alert(t('posts.pendingReview'));
       fetchWebPosts();
     } catch {
       setCreatePostError(t('errors.generic'));
@@ -991,6 +1043,28 @@ export default function AppScreen() {
       }
     } catch {
       // fallback
+    }
+  }
+
+  async function handleOpenMatchById(matchId: string) {
+    setActiveTab('matches');
+    let match = realMatches.find((item: any) => item.id === matchId);
+    if (!match && token) {
+      const res = await apiFetch('/api/matches', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const matches = await res.json();
+        if (Array.isArray(matches)) {
+          setRealMatches(matches);
+          match = matches.find((item: any) => item.id === matchId);
+        }
+      }
+    }
+    if (match) {
+      await handleOpenMatch(match);
+    } else {
+      setSelectedMatch({ id: matchId });
     }
   }
 
@@ -1248,6 +1322,11 @@ export default function AppScreen() {
       });
       if (res.ok) {
         const data = await res.json();
+        if (data.ussdDialerUrl) {
+          window.alert(t('payments.pendingReview'));
+          window.location.assign(data.ussdDialerUrl);
+          return;
+        }
         setActiveGiftOverlay(giftType);
         setTimeout(() => setActiveGiftOverlay(null), 2500);
         if (data.message) {
@@ -1266,6 +1345,11 @@ export default function AppScreen() {
       });
       if (res.ok) {
         const data = await res.json();
+        if (data.ussdDialerUrl) {
+          window.alert(t('payments.pendingReview'));
+          window.location.assign(data.ussdDialerUrl);
+          return;
+        }
         setSelectedMatch((prev: any) => ({ ...prev, expiresAt: data.expiresAt, isRevived: true, status: 'active' }));
       }
     } catch {}
@@ -1280,6 +1364,11 @@ export default function AppScreen() {
       });
       if (res.ok) {
         const data = await res.json();
+        if (data.ussdDialerUrl) {
+          window.alert(t('payments.pendingReview'));
+          window.location.assign(data.ussdDialerUrl);
+          return;
+        }
         if (data.readTimes) {
           setUnlockedReadTimes(data.readTimes);
         }
@@ -1414,9 +1503,16 @@ export default function AppScreen() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        setIsAdmirersUnblurred(true);
-        await fetchAdmirers();
+        const payment = await res.json();
+        if (payment.ussdDialerUrl) {
+          window.alert(t('payments.pendingReview'));
+          window.location.assign(payment.ussdDialerUrl);
+        }
+      } else {
+        window.alert(t('errors.generic'));
       }
+    } catch {
+      window.alert(t('errors.generic'));
     } finally {
       setIsUnblurringAdmirers(false);
     }
@@ -1438,7 +1534,7 @@ export default function AppScreen() {
         const data = await res.json();
         await fetchAdmirers();
         if (data.matchId) {
-          setActiveTab('matches');
+          await handleOpenMatchById(data.matchId);
         }
       }
     } finally {
@@ -1457,6 +1553,14 @@ export default function AppScreen() {
 
   useEffect(() => {
     if (!token) return;
+    apiFetch('/api/interests/sent', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data)) setSentProposals(data);
+      })
+      .catch(() => {});
     apiFetch('/api/notifications/searches', {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -1518,6 +1622,11 @@ export default function AppScreen() {
       });
       if (res.ok) {
         const d = await res.json();
+        if (d.ussdDialerUrl) {
+          window.location.assign(d.ussdDialerUrl);
+          window.alert(t('payments.pendingReview'));
+          return;
+        }
         setSearchesUnmasked(true);
         if (Array.isArray(d.searchers)) setRevealedSearchers(d.searchers);
       }
@@ -1539,6 +1648,12 @@ export default function AppScreen() {
         }),
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          window.location.assign(data.ussdDialerUrl);
+          window.alert(t('payments.pendingReview'));
+          return;
+        }
         setComplimentText('');
         setComplimentModalOpen(false);
         setComplimentSentToast(true);
@@ -1651,7 +1766,13 @@ export default function AppScreen() {
       body: JSON.stringify({ city }),
     });
     if (res.ok) {
-      setPassportCity(city);
+      const data = await res.json();
+      if (data.ussdDialerUrl) {
+        window.location.assign(data.ussdDialerUrl);
+        window.alert(t('payments.pendingReview'));
+      } else {
+        setPassportCity(city);
+      }
     }
   }
 
@@ -2540,9 +2661,9 @@ export default function AppScreen() {
               className="relative w-9 h-9 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#F0EDE6] flex items-center justify-center hover:border-[#C9A84C] transition-colors cursor-pointer"
             >
               <Bell className="w-4 h-4" />
-              {admirers.length + photoCompliments.length + searchCount > 0 && (
+              {unreadActivityCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF6B6B] text-[#0D1117] text-[10px] font-bold flex items-center justify-center">
-                  {admirers.length + photoCompliments.length + searchCount}
+                  {unreadActivityCount > 99 ? '99+' : unreadActivityCount}
                 </span>
               )}
             </button>
@@ -3242,13 +3363,20 @@ export default function AppScreen() {
                           {/* ☕ Buy Coffee (100 RWF) */}
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
                               if (!token || !currentProfile) return;
-                              apiFetch('/api/deck/drink', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                                body: JSON.stringify({ targetUserId: currentProfile.id, drinkType: 'coffee' }),
-                              }).catch(() => {});
+                              try {
+                                const response = await apiFetch('/api/deck/drink', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                                  body: JSON.stringify({ targetUserId: currentProfile.id, drinkType: 'coffee' }),
+                                });
+                                if (!response.ok) throw new Error('PAYMENT_REQUEST_FAILED');
+                                const payment = await response.json();
+                                if (payment.ussdDialerUrl) window.location.assign(payment.ussdDialerUrl);
+                              } catch {
+                                window.alert(t('errors.generic'));
+                              }
                             }}
                             title={t('deck.sendCoffee')}
                             className="w-10 h-10 rounded-full bg-[#0D1117]/75 backdrop-blur-md border border-white/20 text-base flex items-center justify-center hover:border-[#C9A84C] active:scale-95 transition-all shadow-md cursor-pointer"
@@ -4218,9 +4346,9 @@ export default function AppScreen() {
                 <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">
                   {t('activity.title')}
                 </h2>
-                {(admirersCount + photoCompliments.length + searchCount) > 0 && (
+                {unreadActivityCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-[#FF6B6B]/20 text-[#FF6B6B] text-xs font-bold">
-                    {admirersCount + photoCompliments.length + searchCount}
+                    {unreadActivityCount > 99 ? '99+' : unreadActivityCount}
                   </span>
                 )}
               </div>
@@ -4267,6 +4395,40 @@ export default function AppScreen() {
                   }}
                 />
               </Suspense>
+            )}
+
+            {(activityFilter === 'all' || activityFilter === 'likes') && sentProposals.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[#C9A84C]">{t('activity.sentProposals')}</h3>
+                {sentProposals.map((proposal) => {
+                  const statusKey = {
+                    unseen: 'proposalUnseen',
+                    seen: 'proposalSeen',
+                    rejected: 'proposalRejected',
+                    not_recently_active: 'proposalInactive',
+                    matched: 'proposalMatched',
+                  }[proposal.status as string] ?? 'proposalUnseen';
+                  return (
+                    <button
+                      key={proposal.id}
+                      type="button"
+                      onClick={() => proposal.matchId && void handleOpenMatchById(proposal.matchId)}
+                      disabled={!proposal.matchId}
+                      className="flex items-center gap-3 rounded-xl border border-[#21262D] bg-[#1A1A2E] p-2.5 text-left disabled:cursor-default"
+                    >
+                      {proposal.photoUrl ? (
+                        <img src={proposal.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                      ) : (
+                        <div className="h-10 w-10 rounded-full bg-[#242438]" />
+                      )}
+                      <span className="flex-1 text-sm font-semibold text-[#F0EDE6]">{proposal.firstName}</span>
+                      <span className={`text-xs ${proposal.status === 'rejected' ? 'text-[#FF6B6B]' : 'text-[#8B949E]'}`}>
+                        {t(`activity.${statusKey}`)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </section>
             )}
 
             {/* Received Photo Compliments & Virtual Drinks */}
@@ -4433,7 +4595,12 @@ export default function AppScreen() {
         {/* TAB: TRENDING (MOST WANTED) */}
         {activeTab === 'trending' && (
           <Suspense fallback={null}>
-            <TrendingView token={token} />
+            <TrendingView token={token} onOpenMatch={handleOpenMatchById} />
+          </Suspense>
+        )}
+        {activeTab === 'admin' && isAdmin && (
+          <Suspense fallback={null}>
+            <AdminDashboard token={token} />
           </Suspense>
         )}
 
@@ -4967,9 +5134,9 @@ export default function AppScreen() {
           }`}
         >
           <Sparkles className="w-5 h-5" />
-          {(admirersCount + photoCompliments.length + searchCount) > 0 && (
+          {unreadActivityCount > 0 && (
             <span className="absolute -top-1 -right-2 px-1.5 py-0.2 rounded-full bg-[#FF6B6B] text-white text-[9px] font-bold">
-              {admirersCount + photoCompliments.length + searchCount}
+              {unreadActivityCount > 99 ? '99+' : unreadActivityCount}
             </span>
           )}
           <span>{t('activity.title')}</span>
@@ -5006,6 +5173,16 @@ export default function AppScreen() {
                 <X className="w-5 h-5" />
               </button>
             </div>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => { setMainMenuOpen(false); setActiveTab('admin'); }}
+                className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#C9A84C] flex items-center gap-2.5 cursor-pointer"
+              >
+                <Shield className="w-4 h-4" />
+                <span>{t('admin.title')}</span>
+              </button>
+            )}
             <div className="flex-1 overflow-y-auto divide-y divide-[#21262D]">
               {admirers.length === 0 && photoCompliments.length === 0 && searchCount === 0 ? (
                 <p className="py-8 text-center text-xs text-[#8B949E]">{t('admirers.noAdmirers')}</p>

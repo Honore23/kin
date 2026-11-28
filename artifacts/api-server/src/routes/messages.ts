@@ -4,6 +4,7 @@ import { db, messagesTable, messageEditsTable, matchesTable, profilesTable, chat
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { broadcastToMatch } from "../lib/ws-manager.js";
 import { sendPushNotification } from "../lib/notifications.js";
+import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
@@ -734,67 +735,12 @@ router.post("/matches/:matchId/gifts/send", requireAuth, async (req, res) => {
   }
 
   const recipientId = match.userA === userId ? match.userB : match.userA;
-
-  await Promise.all([
-    db.insert(paymentsTable).values({
-      userId,
-      productType: `gift_${giftType}`,
-      amountRwf: giftInfo.amountRwf,
-      status: "completed",
-      fulfilled: true,
-      completedAt: new Date(),
-    }),
-    db.insert(chatGiftsTable).values({
-      matchId: String(matchId),
-      senderId: userId,
-      recipientId,
-      giftType,
-      amountRwf: giftInfo.amountRwf,
-    }),
-  ]);
-
-  const [giftMsg] = await db
-    .insert(messagesTable)
-    .values({
-      matchId: String(matchId),
-      senderId: userId,
-      content: `${giftInfo.label} ${giftType}`,
-      phase: (match.conversationPhase ?? 1) as any,
-      mediaType: "gift",
-      mediaUrl: giftType,
-      isSystem: false,
-    })
-    .returning();
-
-  const mapped = mapMessage(giftMsg!, userId, false);
-  broadcastToMatch(String(matchId), { type: "new_message", message: mapped });
-  broadcastToMatch(String(matchId), {
-    type: "chat_gift",
+  const request = await createMoMoPaymentRequest(userId, `gift_${giftType}`, giftInfo.amountRwf, {
     matchId: String(matchId),
     giftType,
-    amountRwf: giftInfo.amountRwf,
-    senderId: userId,
+    recipientId,
   });
-
-  res.status(201).json({ giftType, amountRwf: giftInfo.amountRwf, message: mapped });
-
-  try {
-    const [sender, recipient] = await Promise.all([
-      db.select({ fullName: profilesTable.fullName }).from(profilesTable).where(eq(profilesTable.id, userId)).limit(1),
-      db.select({ pushNotificationToken: profilesTable.pushNotificationToken, language: profilesTable.language }).from(profilesTable).where(eq(profilesTable.id, recipientId)).limit(1),
-    ]);
-    const lang = recipient[0]?.language ?? "en";
-    const senderName = sender[0]?.fullName?.trim().split(/\s+/)[0] || "kinn";
-    const title = lang === "rw"
-      ? `${giftInfo.label} ${senderName} yaguhaye impano kuri kinn!`
-      : `${giftInfo.label} ${senderName} sent you a gift on kinn!`;
-    await sendPushNotification({
-      to: recipient[0]?.pushNotificationToken,
-      title,
-      body: `${giftInfo.label} ${giftType}`,
-      data: { matchId: String(matchId), screen: "chat" },
-    });
-  } catch {}
+  res.status(202).json(request);
 });
 
 // POST /matches/:matchId/read-peek — 100 RWF Read Receipt Peek
@@ -813,25 +759,29 @@ router.post("/matches/:matchId/read-peek", requireAuth, async (req, res) => {
     return;
   }
 
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "read_peek",
-    amountRwf: 100,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-
   const rows = await db
     .select({ id: messagesTable.id, readAt: messagesTable.readAt })
     .from(messagesTable)
     .where(and(eq(messagesTable.matchId, String(matchId)), eq(messagesTable.senderId, userId)));
 
-  const readTimes: Record<string, string | null> = {};
-  for (const r of rows) {
-    readTimes[r.id] = r.readAt ? r.readAt.toISOString() : null;
+  const paidRequests = await db
+    .select({ metadata: paymentsTable.metadata })
+    .from(paymentsTable)
+    .where(and(
+      eq(paymentsTable.userId, userId),
+      eq(paymentsTable.productType, "read_peek"),
+      eq(paymentsTable.status, "completed"),
+      eq(paymentsTable.fulfilled, true),
+    ));
+  const alreadyPurchased = paidRequests.some((request) => request.metadata?.matchId === String(matchId));
+  if (!alreadyPurchased) {
+    const request = await createMoMoPaymentRequest(userId, "read_peek", 100, { matchId: String(matchId) });
+    res.status(202).json(request);
+    return;
   }
 
+  const readTimes: Record<string, string | null> = {};
+  for (const r of rows) readTimes[r.id] = r.readAt ? r.readAt.toISOString() : null;
   res.json({ unlocked: true, amountRwf: 100, readTimes });
 });
 

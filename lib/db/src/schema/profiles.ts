@@ -53,10 +53,15 @@ export const profilesTable = pgTable("profiles", {
   proximityConsent: boolean("proximity_consent").default(false),
   crossingFeePaid: boolean("crossing_fee_paid").default(false),
   tokensRemaining: smallint("tokens_remaining").default(0),
+  anonymousSearchCredits: integer("anonymous_search_credits").default(0).notNull(),
   bonusSwipesToday: integer("bonus_swipes_today").default(0),
   bonusSwipesDate: text("bonus_swipes_date"),
   unblurredLikesUntil: timestamp("unblurred_likes_until", { withTimezone: true }),
   verificationStatus: text("verification_status").default("none").notNull(),
+  selfiePath: text("selfie_path"),
+  selfieStatus: text("selfie_status").default("none").notNull(),
+  selfieReviewBy: uuid("selfie_review_by"),
+  selfieReviewedAt: timestamp("selfie_reviewed_at", { withTimezone: true }),
   isIncognito: boolean("is_incognito").default(false).notNull(),
   popularityScore: integer("popularity_score").default(0).notNull(),
   weeklyRank: integer("weekly_rank"),
@@ -94,6 +99,7 @@ export const profilesTable = pgTable("profiles", {
   voiceIntroDurationMs: integer("voice_intro_duration_ms"),
 
   pushNotificationToken: text("push_notification_token"),
+  activityReadAt: timestamp("activity_read_at", { withTimezone: true }),
 
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   lastActive: timestamp("last_active", { withTimezone: true }).defaultNow(),

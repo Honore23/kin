@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { Trophy, Sparkles, Flame, Share2, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { Trophy, Sparkles, Flame, Share2, CheckCircle2, Heart, MessageCircle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch } from '@/lib/api';
 
@@ -21,7 +21,13 @@ const ZONES = [
   { key: 'Kigali', label: 'Kigali' },
 ];
 
-export function TrendingView({ token }: { token: string | null }) {
+export function TrendingView({
+  token,
+  onOpenMatch,
+}: {
+  token: string | null;
+  onOpenMatch?: (matchId: string) => void;
+}) {
   const { t } = useTranslation();
   const [zone, setZone] = useState('All');
   const [spotlight, setSpotlight] = useState<LeaderboardEntry[]>([]);
@@ -30,6 +36,12 @@ export function TrendingView({ token }: { token: string | null }) {
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
   const [boosting, setBoosting] = useState(false);
+  const [activeProfileIndex, setActiveProfileIndex] = useState(0);
+  const [commentTarget, setCommentTarget] = useState<LeaderboardEntry | null>(null);
+  const [commentText, setCommentText] = useState('');
+  const [commenting, setCommenting] = useState(false);
+  const [swiping, setSwiping] = useState(false);
+  const pointerStartX = useRef<number | null>(null);
 
   const fetchBoard = useCallback(async () => {
     if (!token) return;
@@ -53,6 +65,62 @@ export function TrendingView({ token }: { token: string | null }) {
     fetchBoard();
   }, [fetchBoard]);
 
+  const swipeProfiles = [...spotlight, ...topPodium, ...rankings].filter(
+    (profile, index, list) => list.findIndex((candidate) => candidate.id === profile.id) === index,
+  );
+  const activeProfile = swipeProfiles[activeProfileIndex];
+
+  async function handleSwipe(action: 'like' | 'pass') {
+    if (!token || !activeProfile || swiping) return;
+    setSwiping(true);
+    try {
+      const res = await apiFetch(`/api/${action === 'like' ? 'interests' : 'passes'}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(
+          action === 'like'
+            ? { toUserId: activeProfile.id, reactionType: 'serious' }
+            : { targetUserId: activeProfile.id, action: 'soft_pass' },
+        ),
+      });
+      if (!res.ok) {
+        window.alert(t('errors.generic'));
+        return;
+      }
+      const result = await res.json();
+      if (result.matchId) onOpenMatch?.(result.matchId);
+      setActiveProfileIndex((index) => index + 1);
+    } catch {
+      window.alert(t('errors.generic'));
+    } finally {
+      setSwiping(false);
+    }
+  }
+
+  async function sendProfileComment(event: React.FormEvent) {
+    event.preventDefault();
+    if (!token || !commentTarget || !commentText.trim() || commenting) return;
+    setCommenting(true);
+    try {
+      const res = await apiFetch('/api/leaderboard/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ targetUserId: commentTarget.id, commentText }),
+      });
+      if (!res.ok) {
+        window.alert(t('errors.generic'));
+        return;
+      }
+      setCommentText('');
+      setCommentTarget(null);
+      window.alert(t('leaderboard.commentSent'));
+    } catch {
+      window.alert(t('errors.generic'));
+    } finally {
+      setCommenting(false);
+    }
+  }
+
   async function handleVote(targetUserId: string, voteType: 'free' | 'rose') {
     if (!token) return;
     setVotingId(targetUserId);
@@ -63,6 +131,11 @@ export function TrendingView({ token }: { token: string | null }) {
         body: JSON.stringify({ targetUserId, voteType }),
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          window.location.assign(data.ussdDialerUrl);
+          return;
+        }
         await fetchBoard();
       }
     } finally {
@@ -79,6 +152,11 @@ export function TrendingView({ token }: { token: string | null }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
+        const data = await res.json();
+        if (data.ussdDialerUrl) {
+          window.location.assign(data.ussdDialerUrl);
+          return;
+        }
         await fetchBoard();
       }
     } finally {
@@ -169,6 +247,47 @@ export function TrendingView({ token }: { token: string | null }) {
         </div>
       ) : (
         <>
+          <section className="flex flex-col gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#C9A84C]">{t('leaderboard.mostWanted')}</span>
+            {activeProfile ? (
+              <article
+                className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-[#21262D] bg-[#1A1A2E]"
+                onPointerDown={(event) => {
+                  pointerStartX.current = event.clientX;
+                }}
+                onPointerUp={(event) => {
+                  const startX = pointerStartX.current;
+                  pointerStartX.current = null;
+                  if (startX === null || Math.abs(event.clientX - startX) < 80) return;
+                  void handleSwipe(event.clientX > startX ? 'like' : 'pass');
+                }}
+              >
+                {activeProfile.photoUrl ? (
+                  <img src={activeProfile.photoUrl} alt={activeProfile.firstName} className="h-[420px] w-full object-cover" />
+                ) : (
+                  <div className="h-[420px] w-full bg-[#161B22]" />
+                )}
+                <div className="absolute inset-x-0 bottom-[76px] bg-gradient-to-t from-black/90 to-transparent px-5 pb-4 pt-20">
+                  <h3 className="text-2xl font-bold text-white">{activeProfile.firstName}</h3>
+                  <p className="text-sm text-white/80">{activeProfile.zone} · {activeProfile.popularityScore} {t('leaderboard.points')}</p>
+                </div>
+                <div className="flex items-center justify-around gap-3 p-3">
+                  <button type="button" onClick={() => handleSwipe('pass')} disabled={swiping} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#21262D] py-3 text-sm font-bold text-[#F0EDE6] disabled:opacity-50">
+                    <X className="h-4 w-4" /> {t('leaderboard.pass')}
+                  </button>
+                  <button type="button" onClick={() => setCommentTarget(activeProfile)} disabled={swiping} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#344054] py-3 text-sm font-bold text-[#F0EDE6] disabled:opacity-50">
+                    <MessageCircle className="h-4 w-4" /> {t('leaderboard.comment')}
+                  </button>
+                  <button type="button" onClick={() => handleSwipe('like')} disabled={swiping} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#C9465D] py-3 text-sm font-bold text-white disabled:opacity-50">
+                    <Heart className="h-4 w-4" /> {t('leaderboard.like')}
+                  </button>
+                </div>
+              </article>
+            ) : (
+              <div className="rounded-2xl bg-[#1A1A2E] py-10 text-center text-sm text-[#8B949E]">{t('leaderboard.noMoreProfiles')}</div>
+            )}
+          </section>
+
           {/* Top 3 Podium */}
           {podiumOrder.length > 0 && (
             <div className="grid grid-cols-3 gap-2 items-end pt-2">
@@ -257,6 +376,25 @@ export function TrendingView({ token }: { token: string | null }) {
             ))}
           </div>
         </>
+      )}
+      {commentTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
+          <form onSubmit={sendProfileComment} className="w-full max-w-md rounded-2xl border border-[#30363D] bg-[#1A1A2E] p-5">
+            <h3 className="mb-3 text-lg font-bold text-[#F0EDE6]">{t('leaderboard.comment')}</h3>
+            <textarea
+              value={commentText}
+              onChange={(event) => setCommentText(event.target.value)}
+              placeholder={t('leaderboard.commentPlaceholder')}
+              maxLength={200}
+              rows={4}
+              className="w-full resize-none rounded-xl border border-[#30363D] bg-[#0D1117] p-3 text-sm text-[#F0EDE6] outline-none focus:border-[#C9A84C]"
+            />
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => setCommentTarget(null)} className="rounded-xl px-4 py-2 text-sm text-[#8B949E]">{t('common.cancel')}</button>
+              <button type="submit" disabled={!commentText.trim() || commenting} className="rounded-xl bg-[#C9A84C] px-4 py-2 text-sm font-bold text-[#0D1117] disabled:opacity-50">{t('leaderboard.sendComment')}</button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

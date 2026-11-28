@@ -1,4 +1,4 @@
-import { pgTable, text, integer, boolean, uuid, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, boolean, uuid, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { profilesTable } from "./profiles";
 
 export const paymentsTable = pgTable("payments", {
@@ -9,6 +9,8 @@ export const paymentsTable = pgTable("payments", {
   amountRwf: integer("amount_rwf").notNull(),
   momoReference: text("momo_reference").unique(),
   momoTransactionId: text("momo_transaction_id"),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+  reviewedBy: uuid("reviewed_by"),
   status: text("status").default("pending").notNull(),
   // pending | completed | failed | refunded
   fulfilled: boolean("fulfilled").default(false),

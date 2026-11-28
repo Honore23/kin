@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { eq, and, or, sql } from "drizzle-orm";
-import { db, interestsTable, matchesTable, profilesTable } from "@workspace/db";
+import { eq, and, or, sql, inArray, desc } from "drizzle-orm";
+import { db, interestsTable, matchesTable, passesTable, profilePhotosTable, profilesTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getSwipeStatus } from "../lib/swipes.js";
 
@@ -8,6 +8,73 @@ const router = Router();
 
 const VALID_REACTIONS = ["campus", "coffee", "serious"] as const;
 type ReactionType = typeof VALID_REACTIONS[number];
+
+router.get("/interests/sent", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const rows = await db
+    .select({
+      targetUserId: interestsTable.toUser,
+      seenAt: interestsTable.seenAt,
+      createdAt: interestsTable.createdAt,
+      fullName: profilesTable.fullName,
+      lastActive: profilesTable.lastActive,
+      popularityScore: profilesTable.popularityScore,
+    })
+    .from(interestsTable)
+    .innerJoin(profilesTable, eq(interestsTable.toUser, profilesTable.id))
+    .where(eq(interestsTable.fromUser, userId))
+    .orderBy(desc(interestsTable.createdAt))
+    .limit(50);
+
+  if (rows.length === 0) {
+    res.json([]);
+    return;
+  }
+  const targetIds = rows.map((row) => row.targetUserId);
+  const [photos, matches, rejected] = await Promise.all([
+    db
+      .select({
+        userId: profilePhotosTable.userId,
+        publicUrl: profilePhotosTable.publicUrl,
+        storagePath: profilePhotosTable.storagePath,
+      })
+      .from(profilePhotosTable)
+      .where(and(eq(profilePhotosTable.isPrimary, true), inArray(profilePhotosTable.userId, targetIds))),
+    db
+      .select({ id: matchesTable.id, userA: matchesTable.userA, userB: matchesTable.userB })
+      .from(matchesTable)
+      .where(or(eq(matchesTable.userA, userId), eq(matchesTable.userB, userId))),
+    db
+      .select({ userId: passesTable.userId })
+      .from(passesTable)
+      .where(and(
+        inArray(passesTable.userId, targetIds),
+        eq(passesTable.targetUserId, userId),
+        eq(passesTable.type, "hard_reject"),
+      )),
+  ]);
+  const photoByUser = new Map(photos.map((photo) => [photo.userId, photo.publicUrl || photo.storagePath]));
+  const matchByUser = new Map<string, string>();
+  for (const match of matches) {
+    matchByUser.set(match.userA === userId ? match.userB : match.userA, match.id);
+  }
+  const rejectedIds = new Set(rejected.map((pass) => pass.userId));
+
+  res.json(rows.map((row) => {
+    const matchId = matchByUser.get(row.targetUserId);
+    const isRejected = rejectedIds.has(row.targetUserId);
+    const inactive = !row.lastActive || Date.now() - row.lastActive.getTime() > 15 * 60 * 1000;
+    const status = matchId ? "matched" : isRejected ? "rejected" : row.seenAt ? "seen" : inactive ? "not_recently_active" : "unseen";
+    return {
+      id: row.targetUserId,
+      firstName: row.fullName?.trim().split(/\s+/)[0] ?? "Member",
+      photoUrl: photoByUser.get(row.targetUserId) ?? null,
+      status,
+      createdAt: row.createdAt?.toISOString() ?? null,
+      matchId: matchId ?? null,
+    };
+  }));
+});
 
 // POST /interests — Categorized 'Silent' Like & Golden Bid
 router.post("/interests", requireAuth, async (req, res) => {

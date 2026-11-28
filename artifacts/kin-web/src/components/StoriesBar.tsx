@@ -134,11 +134,18 @@ export function StoriesBar({ token }: { token: string | null }) {
 
   async function handleReply(giftType: 'rose' | 'none') {
     if (!token || !activeGroup || !currentStory) return;
-    await apiFetch(`/api/stories/${currentStory.id}/reply`, {
+    const res = await apiFetch(`/api/stories/${currentStory.id}/reply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ messageText: replyText.trim(), giftType }),
-    }).catch(() => {});
+    }).catch(() => null);
+    if (!res?.ok) return;
+    const data = await res.json();
+    if (data.ussdDialerUrl) {
+      window.alert(t('payments.pendingReview'));
+      window.location.assign(data.ussdDialerUrl);
+      return;
+    }
     setReplyText('');
     setActiveGroup(null);
   }

@@ -39,14 +39,15 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { token, userId } = useAuth();
   const { t } = useTranslation();
-  const [selectedSegment, setSelectedSegment] = useState<"deck" | "feed" | "posts" | "people">("deck");
+  const [selectedSegment, setSelectedSegment] = useState<"deck" | "feed" | "posts" | "people">("posts");
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
+  const [unreadActivityCount, setUnreadActivityCount] = useState(0);
 
   const isFeedEnabled =
-    process.env.EXPO_PUBLIC_FEED_ENABLED === "true" ||
-    process.env.FEED_ENABLED === "true" ||
-    process.env.VITE_FEED_ENABLED === "true";
+    process.env.EXPO_PUBLIC_FEED_ENABLED !== "false" &&
+    process.env.FEED_ENABLED !== "false" &&
+    process.env.VITE_FEED_ENABLED !== "false";
   const isPeopleEnabled =
     process.env.EXPO_PUBLIC_PEOPLE_ENABLED === "true" ||
     process.env.PEOPLE_ENABLED === "true";
@@ -60,6 +61,28 @@ export default function DiscoverScreen() {
     (process.env.EXPO_PUBLIC_DOMAIN
       ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
       : "https://kin-x81d.onrender.com");
+
+  useEffect(() => {
+    if (!token) {
+      setUnreadActivityCount(0);
+      return;
+    }
+    let active = true;
+    const fetchUnreadCount = async () => {
+      const response = await fetch(`${apiBaseUrl}/api/notifications/unread-count`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (active) setUnreadActivityCount(Number(data.unreadCount) || 0);
+    };
+    void fetchUnreadCount();
+    const interval = setInterval(() => void fetchUnreadCount(), 30_000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [apiBaseUrl, token]);
 
   const { data: myProfile } = useGetMe();
   const {
@@ -193,7 +216,17 @@ export default function DiscoverScreen() {
     })();
   }, [token]);
 
-  const candidates: TeaserCandidate[] = (queue as any[]).map((item) => ({
+  const queueResponse = queue as any;
+  const queueStatus = Array.isArray(queueResponse) ? null : queueResponse?.status ?? null;
+  const queueItems = Array.isArray(queueResponse)
+    ? queueResponse
+    : Array.isArray(queueResponse?.matches)
+      ? queueResponse.matches
+      : [];
+  const requiresSelfieVerification =
+    Boolean(myProfile) && (myProfile as any).selfieStatus !== "verified";
+
+  const candidates: TeaserCandidate[] = queueItems.map((item: any) => ({
     id: item.id,
     firstName: item.firstName ?? item.fullName?.split(" ")[0] ?? "Member",
     fullName: item.fullName,
@@ -388,6 +421,13 @@ export default function DiscoverScreen() {
             accessibilityRole="button"
           >
             <Feather name="bell" size={18} color={Colors.bone} />
+            {unreadActivityCount > 0 && (
+              <View style={styles.activityBadge}>
+                <Text style={styles.activityBadgeText}>
+                  {unreadActivityCount > 99 ? "99+" : unreadActivityCount}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.refreshBtn}
@@ -471,14 +511,31 @@ export default function DiscoverScreen() {
       )}
 
       {/* Main Content Area */}
-      {selectedSegment === "feed" ? (
+      {requiresSelfieVerification || queueStatus === "selfie_verification_required" ? (
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 16, paddingHorizontal: 32 }}>
+          <Text style={{ color: Colors.bone, fontFamily: "Inter_700Bold", fontSize: 20, textAlign: "center" }}>
+            {t("discover.selfieRequired")}
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/profile")}
+            style={{ backgroundColor: Colors.trust, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999 }}
+          >
+            <Text style={{ color: Colors.night, fontFamily: "Inter_700Bold", fontSize: 14 }}>
+              {t("discover.completeProfile")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : selectedSegment === "feed" ? (
         <DatingFeed
           apiBaseUrl={apiBaseUrl}
           token={token}
           onMatched={(mId) => router.push(`/match/${mId}` as any)}
         />
       ) : selectedSegment === "posts" && isFeedEnabled ? (
-        <PostsFeed apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
+        <View style={{ flex: 1 }}>
+          <StoriesBar />
+          <PostsFeed apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
+        </View>
       ) : selectedSegment === "people" && isPeopleEnabled ? (
         <PeopleList apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
       ) : currentPendingRequest ? (
@@ -803,6 +860,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  activityBadge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    minWidth: 17,
+    height: 17,
+    paddingHorizontal: 3,
+    borderRadius: 9,
+    backgroundColor: "#FF6B6B",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  activityBadgeText: { color: "#0D1117", fontSize: 9, fontFamily: "Inter_700Bold" },
   matchToast: {
     position: "absolute",
     top: 70,

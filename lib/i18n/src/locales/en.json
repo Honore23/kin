@@ -187,6 +187,8 @@
     "superLike": "Super Like",
     "fullProfile": "Profile Details",
     "feed": "Feed",
+    "selfieRequired": "Selfie verification required",
+    "completeProfile": "Open profile",
     "views": "{{count}} views",
     "policyBlocked": "Commercial ads, links, or phone numbers are not allowed",
     "swipesLeft": "{{count}} swipes left",
@@ -291,8 +293,9 @@
   "trust": {
     "getVerified": "Get Verified",
     "verified": "✓ Verified",
-    "smileCamera": "Smile at camera",
-    "verifyNow": "Verify",
+    "smileCamera": "Take a selfie",
+    "verifyNow": "Take selfie",
+    "verificationPending": "Review pending",
     "incognito": "Incognito Mode"
   },
   "dates": {
@@ -331,7 +334,14 @@
     "voteRose": "Rose · 100 RWF",
     "boostSpotlight": "Spotlight · 300 RWF",
     "shareStatus": "WhatsApp Status",
-    "shareText": "Vote for me on Kinn Trending! kinn.ink"
+    "shareText": "Vote for me on Kinn Trending! kinn.ink",
+    "like": "Like",
+    "comment": "Comment",
+    "pass": "Pass",
+    "commentPlaceholder": "Write a comment",
+    "sendComment": "Send",
+    "commentSent": "Comment sent",
+    "noMoreProfiles": "No more profiles"
   },
   "rush": {
     "title": "8 PM Rush 🔥",
@@ -389,8 +399,17 @@
     "likes": "❤️ Likes",
     "compliments": "💬 Compliments",
     "searches": "🔎 Searches",
+    "posts": "Posts",
+    "postLike": "{{name}} liked your post",
+    "postComment": "{{name}} commented: {{comment}}",
     "matchReply": "Match & Reply",
-    "gift": "Virtual Gift"
+    "gift": "Virtual Gift",
+    "sentProposals": "Sent likes",
+    "proposalUnseen": "Unseen",
+    "proposalSeen": "Seen",
+    "proposalRejected": "Rejected",
+    "proposalInactive": "Not recently active",
+    "proposalMatched": "Matched"
   },
   "stories": {
     "title": "Stories",
@@ -432,6 +451,8 @@
     "queueTitle": "Serious Queue",
     "description": "Reserved for members with marriage intent. Matched based on mutual trust and values.",
     "connectionTokens": "Connection Tokens",
+    "buyTokens": "Get 3 tokens via MoMo",
+    "queueComingSoon": "Your serious queue is coming soon",
     "tokensRemaining": "tokens remaining",
     "tokenExplainer": "Each trusted connection gives you an opportunity for a long-term relationship."
   },
@@ -527,6 +548,37 @@
     "shareIntentions": "Share Intentions",
     "curatedMatches": "Curated Matches"
   },
+  "payments": {
+    "pendingReview": "Payment pending confirmation"
+  },
+  "admin": {
+    "title": "Admin review",
+    "payments": "Payments",
+    "selfies": "Selfies",
+    "posts": "Posts",
+    "reports": "Reports",
+    "appeals": "Appeals",
+    "refresh": "Refresh",
+    "loading": "Loading",
+    "empty": "Nothing to review",
+    "loadFailed": "Could not load this review queue",
+    "reviewFailed": "Could not save this decision",
+    "approve": "Approve",
+    "reject": "Reject",
+    "transactionPrompt": "MoMo transaction ID",
+    "selfieAlt": "Selfie verification submission",
+    "profilePhotoAlt": "Profile photo",
+    "reportPhotoAlt": "Reported post photo",
+    "postPhotoAlt": "Post submitted for review",
+    "approvePost": "Approve post",
+    "rejectPost": "Reject post",
+    "rejectAndBan": "Reject and ban account",
+    "confirmAndHide": "Confirm and hide",
+    "confirmAndBan": "Confirm and ban account",
+    "dismiss": "Dismiss",
+    "reinstate": "Reinstate",
+    "uphold": "Uphold ban"
+  },
   "errors": {
     "generic": "Something went wrong. Try again.",
     "urRegistrationInvalid": "Registration number must be 9 digits",
@@ -570,12 +622,17 @@
   },
   "posts": {
     "title": "Posts",
+    "comments": "Comments",
+    "noComments": "No comments yet",
+    "commentPlaceholder": "Add a comment",
+    "sendComment": "Post",
     "deck": "Deck",
     "people": "People",
     "createPost": "Create Post",
     "newPost": "New Post",
     "textPlaceholder": "Share a thought...",
     "publish": "Publish",
+    "pendingReview": "Post is live and awaiting policy review",
     "noPosts": "No posts yet",
     "hideAuthor": "Hide author",
     "report": "Report",

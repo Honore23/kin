@@ -10,13 +10,14 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { normalizeRwandaPhone } from "./contacts.js";
+import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const router = Router();
 
 // GET /crush — List user's secret crush slots
 router.get("/crush", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  const rows = await db
+  const [rows, unlocks] = await Promise.all([db
     .select({
       id: secretCrushesTable.id,
       targetPhone: secretCrushesTable.targetPhone,
@@ -26,12 +27,20 @@ router.get("/crush", requireAuth, async (req, res) => {
     })
     .from(secretCrushesTable)
     .where(eq(secretCrushesTable.userId, userId))
-    .orderBy(desc(secretCrushesTable.createdAt));
+    .orderBy(desc(secretCrushesTable.createdAt)), db
+    .select({ id: paymentsTable.id })
+    .from(paymentsTable)
+    .where(and(
+      eq(paymentsTable.userId, userId),
+      eq(paymentsTable.productType, "secret_crush_slots"),
+      eq(paymentsTable.status, "completed"),
+      eq(paymentsTable.fulfilled, true),
+    ))]);
 
   res.json({
     crushes: rows,
     slotsUsed: rows.length,
-    maxFreeSlots: 3,
+    maxFreeSlots: 3 + unlocks.length * 3,
   });
 });
 
@@ -56,7 +65,16 @@ router.post("/crush/add", requireAuth, async (req, res) => {
     return;
   }
 
-  if (existing.length >= 3) {
+  const unlocks = await db
+    .select({ id: paymentsTable.id })
+    .from(paymentsTable)
+    .where(and(
+      eq(paymentsTable.userId, userId),
+      eq(paymentsTable.productType, "secret_crush_slots"),
+      eq(paymentsTable.status, "completed"),
+      eq(paymentsTable.fulfilled, true),
+    ));
+  if (existing.length >= 3 + unlocks.length * 3) {
     res.status(402).json({ error: "SLOTS_FULL", message: "Unlock more crush slots" });
     return;
   }
@@ -169,15 +187,8 @@ router.post("/crush/add", requireAuth, async (req, res) => {
 // POST /crush/unlock — 200 RWF unlock extra crush slots
 router.post("/crush/unlock", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "secret_crush_slots",
-    amountRwf: 200,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-  res.json({ success: true });
+  const request = await createMoMoPaymentRequest(userId, "secret_crush_slots", 200);
+  res.status(202).json(request);
 });
 
 export default router;

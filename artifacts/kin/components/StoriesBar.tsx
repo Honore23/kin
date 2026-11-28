@@ -3,7 +3,9 @@ import * as Haptics from "expo-haptics";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
+  Linking,
   Modal,
   ScrollView,
   Text,
@@ -153,11 +155,18 @@ export function StoriesBar() {
 
   async function handleReply(giftType: "rose" | "none") {
     if (!token || !activeGroup || !currentStory) return;
-    await fetch(`${apiBaseUrl}/api/stories/${currentStory.id}/reply`, {
+    const response = await fetch(`${apiBaseUrl}/api/stories/${currentStory.id}/reply`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ messageText: replyText.trim(), giftType }),
-    }).catch(() => {});
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.ussdDialerUrl) {
+      await Linking.openURL(data.ussdDialerUrl);
+      Alert.alert(t("payments.pendingReview"));
+      return;
+    }
     setReplyText("");
     setActiveGroup(null);
   }

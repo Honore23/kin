@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { eq, and, sql, or } from "drizzle-orm";
-import { db, profilesTable, profilePhotosTable, vouchesTable, paymentsTable } from "@workspace/db";
+import { db, profilesTable, profilePhotosTable, vouchesTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
 import type { Request } from "express";
@@ -9,6 +9,7 @@ import { generateInviteCode } from "../lib/inviteCode.js";
 import { verifyURRegistration } from "./urVerification.js";
 import { haversineKm } from "../lib/geo.js";
 import { isWithinRwanda, detectRwandaHub } from "../lib/location.js";
+import { createMoMoPaymentRequest } from "../lib/momoPayments.js";
 
 const VOUCH_THRESHOLD = 1000;
 
@@ -48,6 +49,7 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
     invitedByProfile: p.invitedByProfile ?? null,
     isVerified,
     verificationStatus: (p as any).verificationStatus ?? "none",
+    selfieStatus: p.selfieStatus ?? "none",
     isIncognito: Boolean((p as any).isIncognito ?? false),
     tokensRemaining: p.tokensRemaining ?? 0,
     crossingFeePaid: p.crossingFeePaid ?? false,
@@ -60,10 +62,7 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
       p.dateOfBirth &&
       p.gender &&
       p.gender.trim().length > 0 &&
-      p.faculty &&
-      p.faculty.trim().length > 0 &&
-      p.primaryIntent &&
-      p.primaryIntent.trim().length > 0
+      p.selfieStatus === "verified"
     ),
     phoneVerified: p.phoneVerified ?? false,
     idVerified: p.idVerified ?? false,
@@ -199,21 +198,8 @@ router.get("/me", requireAuth, async (req, res) => {
       .where(eq(profilePhotosTable.userId, p.id));
     const photoCount = photoCountRow?.count ?? 0;
 
-    const hasPhotoAndPhone = photoCount >= 1 && Boolean(p.phoneNumber);
-    let effectiveProfile = p;
-    if (hasPhotoAndPhone && (p.accountStatus !== "active" || !p.isVerified)) {
-      try {
-        await db
-          .update(profilesTable)
-          .set({ accountStatus: "active", isVerified: true })
-          .where(eq(profilesTable.id, p.id));
-        effectiveProfile = { ...p, accountStatus: "active", isVerified: true };
-      } catch (autoErr) {
-        console.warn("[GET /me] Auto-activate failed:", autoErr);
-      }
-    }
-
-    const effectiveVerified = Boolean(isVerified || hasPhotoAndPhone);
+    const effectiveProfile = p;
+    const effectiveVerified = isVerified;
 
     // Fetch confirmed voucher details for Trust Chain badge safely
     let vouchedBy: any = null;
@@ -305,6 +291,19 @@ router.patch("/me", requireAuth, async (req, res) => {
   }
 
   if (updates.onboardingComplete === true) {
+    const [existingProfile] = await db
+      .select({ selfieStatus: profilesTable.selfieStatus })
+      .from(profilesTable)
+      .where(eq(profilesTable.id, userId))
+      .limit(1);
+    if (existingProfile?.selfieStatus !== "verified") {
+      res.status(400).json({
+        error: "SELFIE_VERIFICATION_REQUIRED",
+        message: "Selfie verification must be approved before onboarding can be completed",
+      });
+      return;
+    }
+
     const rwPhoneRegex = /^(07[2389]\d{7}|\+2507[2389]\d{7})$/;
     const candidatePhone = typeof updates.phoneNumber === "string"
       ? updates.phoneNumber
@@ -906,31 +905,6 @@ router.delete("/me/voice-intro", requireAuth, async (req, res) => {
   }
 });
 
-// POST /me/verify-selfie — Selfie Verification Shield (✓ Verified)
-router.post("/me/verify-selfie", requireAuth, async (req, res) => {
-  const userId = (req as AuthedRequest).userId;
-  const [updated] = await db
-    .update(profilesTable)
-    .set({
-      isVerified: true,
-      verificationStatus: "verified",
-    })
-    .where(eq(profilesTable.id, userId))
-    .returning();
-
-  if (!updated) {
-    res.status(404).json({ error: "not_found", message: "Profile not found" });
-    return;
-  }
-
-  res.json({
-    success: true,
-    isVerified: true,
-    verificationStatus: "verified",
-    profile: mapProfile(updated),
-  });
-});
-
 // PATCH /me/privacy — Incognito Mode toggle
 router.patch("/me/privacy", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
@@ -983,32 +957,12 @@ router.post("/me/passport", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const { city } = req.body as { city?: string };
   const cleanCity = String(city || "Rubavu").trim();
-  const passportUntil = new Date(Date.now() + 48 * 60 * 60 * 1000);
-
-  await db.insert(paymentsTable).values({
-    userId,
-    productType: "weekend_passport",
-    amountRwf: 200,
-    status: "completed",
-    fulfilled: true,
-    completedAt: new Date(),
-  });
-
-  const [updated] = await db
-    .update(profilesTable)
-    .set({
-      passportCity: cleanCity,
-      passportUntil,
-    } as any)
-    .where(eq(profilesTable.id, userId))
-    .returning();
-
-  res.json({
-    success: true,
-    passportCity: cleanCity,
-    passportUntil: passportUntil.toISOString(),
-    profile: updated ? mapProfile(updated) : null,
-  });
+  if (!cleanCity || cleanCity.length > 100) {
+    res.status(400).json({ error: "bad_request", message: "Invalid city" });
+    return;
+  }
+  const request = await createMoMoPaymentRequest(userId, "weekend_passport", 200, { city: cleanCity });
+  res.status(202).json(request);
 });
 
 // POST /me/voice-bio — Save 15s voice bio URL

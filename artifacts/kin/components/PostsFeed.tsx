@@ -74,6 +74,11 @@ export function PostsFeed({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [commentPost, setCommentPost] = useState<PostItem | null>(null);
+  const [comments, setComments] = useState<{ id: string; firstName: string; text: string }[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [sendingComment, setSendingComment] = useState(false);
 
   // Context Menu State
   const [selectedPost, setSelectedPost] = useState<PostItem | null>(null);
@@ -154,6 +159,49 @@ export function PostsFeed({
       }
     } catch {
       fetchFeed(null, true);
+    }
+  };
+
+  const openComments = async (post: PostItem) => {
+    if (!token) return;
+    setCommentPost(post);
+    setComments([]);
+    setCommentDraft("");
+    setCommentsLoading(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/posts/${post.id}/comments`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error("COMMENTS_LOAD_FAILED");
+      setComments(await response.json());
+    } catch {
+      Alert.alert(t("errors.generic"));
+      setCommentPost(null);
+    } finally {
+      setCommentsLoading(false);
+    }
+  };
+
+  const handleSendComment = async () => {
+    if (!token || !commentPost || !commentDraft.trim() || sendingComment) return;
+    setSendingComment(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/posts/${commentPost.id}/comments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ text: commentDraft.trim() }),
+      });
+      if (!response.ok) throw new Error("COMMENT_SEND_FAILED");
+      const comment = await response.json();
+      setComments((previous) => [...previous, comment]);
+      setCommentDraft("");
+    } catch {
+      Alert.alert(t("errors.generic"));
+    } finally {
+      setSendingComment(false);
     }
   };
 
@@ -291,6 +339,14 @@ export function PostsFeed({
               <Text style={styles.likeCount}>{item.likeCount}</Text>
             )}
           </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.likeBtn}
+            onPress={() => openComments(item)}
+            activeOpacity={0.7}
+          >
+            <Feather name="message-circle" size={18} color={Colors.boneDim} />
+            <Text style={styles.likeCount}>{t("posts.comments")}</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -342,6 +398,58 @@ export function PostsFeed({
           onEndReachedThreshold={0.4}
         />
       )}
+
+      {/* Action / Context Menu Modal */}
+      <Modal
+        visible={commentPost !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setCommentPost(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.commentsSheet}>
+            <View style={styles.commentsHeader}>
+              <Text style={styles.commentsTitle}>{t("posts.comments")}</Text>
+              <TouchableOpacity onPress={() => setCommentPost(null)}>
+                <Feather name="x" size={20} color={Colors.boneDim} />
+              </TouchableOpacity>
+            </View>
+            {commentsLoading ? (
+              <ActivityIndicator color={Colors.trust} />
+            ) : comments.length === 0 ? (
+              <Text style={styles.emptyComments}>{t("posts.noComments")}</Text>
+            ) : (
+              <FlatList
+                data={comments}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <Text style={styles.commentText}>
+                    <Text style={styles.commentAuthor}>{item.firstName} </Text>
+                    {item.text}
+                  </Text>
+                )}
+              />
+            )}
+            <View style={styles.commentInputRow}>
+              <TextInput
+                value={commentDraft}
+                onChangeText={setCommentDraft}
+                placeholder={t("posts.commentPlaceholder")}
+                placeholderTextColor={Colors.boneGhost}
+                maxLength={300}
+                style={styles.commentInput}
+              />
+              <TouchableOpacity onPress={handleSendComment} disabled={sendingComment || !commentDraft.trim()}>
+                {sendingComment ? (
+                  <ActivityIndicator size="small" color={Colors.trust} />
+                ) : (
+                  <Text style={styles.sendComment}>{t("posts.sendComment")}</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* Action / Context Menu Modal */}
       <Modal
@@ -620,6 +728,7 @@ function CreatePostModal({
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       resetForm();
+      Alert.alert(t("posts.pendingReview"));
       onSuccess();
     } catch {
       setErrorMessage(t("errors.generic"));
@@ -866,6 +975,61 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.65)",
     justifyContent: "flex-end",
+  },
+  commentsSheet: {
+    height: "70%",
+    backgroundColor: Colors.inkRaised,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 16,
+    gap: 12,
+  },
+  commentsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  commentsTitle: {
+    color: Colors.bone,
+    fontSize: 17,
+    fontFamily: "Inter_700Bold",
+  },
+  emptyComments: {
+    color: Colors.boneDim,
+    fontSize: 14,
+    textAlign: "center",
+    paddingVertical: 24,
+  },
+  commentText: {
+    color: Colors.bone,
+    fontSize: 14,
+    paddingVertical: 8,
+  },
+  commentAuthor: {
+    color: Colors.trust,
+    fontFamily: "Inter_700Bold",
+  },
+  commentInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.divider,
+    paddingTop: 10,
+  },
+  commentInput: {
+    flex: 1,
+    color: Colors.bone,
+    backgroundColor: Colors.ink,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
+  sendComment: {
+    color: Colors.trust,
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
   },
   actionSheet: {
     backgroundColor: Colors.inkRaised,

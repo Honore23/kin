@@ -94,8 +94,8 @@ export default function PersonalScreen() {
   const { mutate: updateMe, isPending } = useUpdateMe({
     mutation: {
       onSuccess: () => {
-        AsyncStorage.setItem("@kin_onboarding_step", "occupation").catch(() => {});
-        router.push({ pathname: "/(onboarding)/occupation", params: { dateOfBirth, gender, fullName: fullName.trim() } });
+        AsyncStorage.setItem("@kin_onboarding_step", "profile_setup").catch(() => {});
+        router.replace("/(tabs)/profile");
       },
       onError: (err: any) => {
         setError(err?.data?.message ?? t("onboarding.personal.saveFailed"));
