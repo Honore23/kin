@@ -7,6 +7,7 @@ import {
   matchesTable,
   profilePhotosTable,
   talkRequestsTable,
+  hiddenProfilesTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
@@ -79,6 +80,15 @@ router.get("/requests/pending", requireAuth, async (req, res) => {
   // - Not already matched
   const conditions = [
     eq(talkRequestsTable.receiverId, userId),
+    // Respect one-way hidden-person choices from either side.
+    notExists(db.select().from(hiddenProfilesTable).where(and(
+      eq(hiddenProfilesTable.userId, userId),
+      eq(hiddenProfilesTable.hiddenUserId, profilesTable.id)
+    ))),
+    notExists(db.select().from(hiddenProfilesTable).where(and(
+      eq(hiddenProfilesTable.userId, profilesTable.id),
+      eq(hiddenProfilesTable.hiddenUserId, userId)
+    ))),
     eq(talkRequestsTable.status, "pending"),
     sql`${talkRequestsTable.expiresAt} > now()`,
 
