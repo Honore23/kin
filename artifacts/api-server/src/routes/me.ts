@@ -61,8 +61,7 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
       p.fullName.trim().length > 0 &&
       p.dateOfBirth &&
       p.gender &&
-      p.gender.trim().length > 0 &&
-      p.selfieStatus === "verified"
+      p.gender.trim().length > 0
     ),
     phoneVerified: p.phoneVerified ?? false,
     idVerified: p.idVerified ?? false,
@@ -332,19 +331,6 @@ router.patch("/me", requireAuth, async (req, res) => {
   }
 
   if (updates.onboardingComplete === true) {
-    const [existingProfile] = await db
-      .select({ selfieStatus: profilesTable.selfieStatus })
-      .from(profilesTable)
-      .where(eq(profilesTable.id, userId))
-      .limit(1);
-    if (existingProfile?.selfieStatus !== "verified") {
-      res.status(400).json({
-        error: "SELFIE_VERIFICATION_REQUIRED",
-        message: "Selfie verification must be approved before onboarding can be completed",
-      });
-      return;
-    }
-
     const rwPhoneRegex = /^(07[2389]\d{7}|\+2507[2389]\d{7})$/;
     const candidatePhone = typeof updates.phoneNumber === "string"
       ? updates.phoneNumber
