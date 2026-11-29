@@ -40,13 +40,18 @@ router.patch("/me/photos/:photoId/primary", requireAuth, async (req, res) => {
     return;
   }
 
-  await db.update(profilePhotosTable)
-    .set({ isPrimary: false, isBlurred: true })
+  const photos = await db.select().from(profilePhotosTable)
     .where(eq(profilePhotosTable.userId, userId));
-  const [updated] = await db.update(profilePhotosTable)
-    .set({ isPrimary: true, isBlurred: false, sortOrder: 0 as any })
+  const ordered = [target, ...photos.filter((photo) => photo.id !== target.id)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))];
+  for (const [index, photo] of ordered.entries()) {
+    await db.update(profilePhotosTable)
+      .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index as any })
+      .where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
+  }
+  const [updated] = await db.select().from(profilePhotosTable)
     .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)))
-    .returning();
+    .limit(1);
   res.json(mapPhoto(updated!));
 });
 
