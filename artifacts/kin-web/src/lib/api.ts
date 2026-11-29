@@ -58,9 +58,10 @@ export async function apiFetch(path: string, init?: RequestInit): Promise<Respon
   const originalHeaders = new Headers(init?.headers);
   const token = await currentAccessToken();
   if (token) originalHeaders.set("Authorization", `Bearer ${token}`);
+  const authenticatedRequest = originalHeaders.has("Authorization");
 
   const firstResponse = await fetch(url, { ...init, headers: originalHeaders });
-  if (firstResponse.status !== 401) {
+  if (firstResponse.status !== 401 || !authenticatedRequest) {
     if (firstResponse.ok) authExpiryNotified = false;
     return firstResponse;
   }
