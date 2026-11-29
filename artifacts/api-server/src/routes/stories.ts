@@ -36,6 +36,7 @@ router.get("/stories", requireAuth, async (req, res) => {
     .where(and(
       gt(storiesTable.expiresAt, now),
       or(
+        eq(profilesTable.id, callerId),
         eq(profilesTable.isIncognito, false),
         exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
           and(eq(interestsTable.fromUser, callerId), eq(interestsTable.toUser, profilesTable.id))
