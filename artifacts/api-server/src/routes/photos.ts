@@ -86,6 +86,18 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
   const userId      = (req as AuthedRequest).userId;
   const { photoId } = req.params;
 
+  const currentPhotos = await db.select({ id: profilePhotosTable.id })
+    .from(profilePhotosTable)
+    .where(eq(profilePhotosTable.userId, userId));
+  if (currentPhotos.length <= 2) {
+    res.status(400).json({
+      error: "minimum_photos_required",
+      code: "MINIMUM_PHOTOS_REQUIRED",
+      message: "Keep at least two profile photos. Upload a replacement before deleting this one.",
+    });
+    return;
+  }
+
   const deleted = await db
     .delete(profilePhotosTable)
     .where(
@@ -101,17 +113,6 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
     return;
   }
 
-  const remainingPhotos = await db.select({ id: profilePhotosTable.id })
-    .from(profilePhotosTable)
-    .where(eq(profilePhotosTable.userId, userId));
-  if (remainingPhotos.length < 2) {
-    res.status(400).json({
-      error: "minimum_photos_required",
-      code: "MINIMUM_PHOTOS_REQUIRED",
-      message: "Keep at least two profile photos. Upload a replacement before deleting this one.",
-    });
-    return;
-  }
 
   if (deleted[0]?.storagePath) {
     try {
