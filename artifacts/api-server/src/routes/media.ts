@@ -317,6 +317,18 @@ router.delete("/media/photo/:photoId", requireAuth, async (req, res) => {
     return;
   }
 
+  const remainingPhotos = await db.select({ id: profilePhotosTable.id })
+    .from(profilePhotosTable)
+    .where(eq(profilePhotosTable.userId, userId));
+  if (remainingPhotos.length <= 2) {
+    res.status(400).json({
+      error: "minimum_photos_required",
+      code: "MINIMUM_PHOTOS_REQUIRED",
+      message: "Keep at least two profile photos. Upload a replacement before deleting this one.",
+    });
+    return;
+  }
+
   const admin = getStorageAdmin();
   if (admin && photo.storagePath) {
     await admin.storage.from("profile-photos").remove([photo.storagePath]);
