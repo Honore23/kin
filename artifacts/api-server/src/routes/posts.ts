@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { randomUUID } from "crypto";
-import { eq, and, or, ne, sql, notExists, asc, desc, lt, count, inArray } from "drizzle-orm";
+import { eq, and, or, ne, sql, notExists, exists, asc, desc, lt, count, inArray } from "drizzle-orm";
 import {
   db,
   profilesTable,
@@ -10,6 +10,7 @@ import {
   postCommentsTable,
   postHidesTable,
   postImpressionsTable,
+  interestsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
@@ -497,6 +498,15 @@ router.get("/posts", requireAuth, async (req, res) => {
     cursorDate && !isNaN(cursorDate.getTime()) ? lt(postsTable.createdAt, cursorDate) : undefined,
 
     // Author active and verified
+
+    // Incognito authors are visible only to viewers who have already liked them.
+    or(
+      eq(profilesTable.isIncognito, false),
+      exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
+        and(eq(interestsTable.fromUser, userId), eq(interestsTable.toUser, profilesTable.id))
+      ))
+    ),
+
     eq(profilesTable.accountStatus, "active"),
     eq(profilesTable.profileActive, true),
     sql`(${profilesTable.profilePaused} IS FALSE OR ${profilesTable.profilePaused} IS NULL)`,
