@@ -200,7 +200,7 @@ export default function OnboardingOccupation() {
       localStorage.removeItem('kin_personal_draft');
       localStorage.removeItem('kin_occupation_draft');
 
-      if (occupation === 'Student') {
+      if (!skipOptional && occupationValue === 'Student') {
         setLocation('/onboarding/ur');
       } else {
         setLocation('/app');
