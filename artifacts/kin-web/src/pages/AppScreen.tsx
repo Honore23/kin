@@ -4837,6 +4837,7 @@ export default function AppScreen() {
                 </div>
               </div>
 
+              </>
             </div>
               )}
               {profileSection === 'media' && (
@@ -5226,13 +5227,7 @@ export default function AppScreen() {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={handleInstallPwa}
-                className="w-full py-2.5 px-4 rounded-2xl bg-[#161B22] border border-[#2563EB]/40 text-xs font-bold text-[#38BDF8] flex items-center justify-center gap-2 hover:border-[#38BDF8] cursor-pointer"
-              >
-                <span>📲 {t('pwa.install')}</span>
-              </button>
+
 
 
                               {/* Read Receipts Setting Row */}
