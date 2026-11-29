@@ -317,10 +317,10 @@ router.delete("/media/photo/:photoId", requireAuth, async (req, res) => {
     return;
   }
 
-  const remainingPhotos = await db.select({ id: profilePhotosTable.id })
+  const currentPhotos = await db.select()
     .from(profilePhotosTable)
     .where(eq(profilePhotosTable.userId, userId));
-  if (remainingPhotos.length <= 2) {
+  if (currentPhotos.length <= 2) {
     res.status(400).json({
       error: "minimum_photos_required",
       code: "MINIMUM_PHOTOS_REQUIRED",
@@ -334,7 +334,15 @@ router.delete("/media/photo/:photoId", requireAuth, async (req, res) => {
     await admin.storage.from("profile-photos").remove([photo.storagePath]);
   }
 
-  await db.delete(profilePhotosTable).where(eq(profilePhotosTable.id, photo.id));
+  await db.delete(profilePhotosTable).where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
+  const remainingPhotos = currentPhotos
+    .filter((item) => item.id !== photo.id)
+    .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  for (const [index, item] of remainingPhotos.entries()) {
+    await db.update(profilePhotosTable)
+      .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index as any })
+      .where(and(eq(profilePhotosTable.id, item.id), eq(profilePhotosTable.userId, userId)));
+  }
   res.json({ success: true, message: "Photo deleted" });
 });
 
