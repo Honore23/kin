@@ -1757,6 +1757,11 @@ export default function AppScreen() {
     }
   }
 
+  useEffect(() => () => {
+    selfieStreamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
+
   async function handleToggleIncognito() {
     const next = !isIncognito;
     setIsIncognito(next);
@@ -4696,7 +4701,7 @@ export default function AppScreen() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setSelfieModalOpen(true)}
+                        onClick={() => { setSelfieModalOpen(true); void openSelfieCamera(); }}
                         className="bg-[#C9A84C] text-[#0D1117] text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer"
                       >
                         {t('trust.getVerified')}
@@ -5317,7 +5322,7 @@ export default function AppScreen() {
             </button>
             <button
               type="button"
-              onClick={() => { setMainMenuOpen(false); setSelfieModalOpen(true); }}
+              onClick={() => { setMainMenuOpen(false); setSelfieModalOpen(true); void openSelfieCamera(); }}
               className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#38BDF8] flex items-center gap-2.5 cursor-pointer"
             >
               <BadgeCheck className="w-4 h-4" />
