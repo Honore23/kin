@@ -19,6 +19,8 @@ import { useTranslation } from "@workspace/i18n";
 
 import { Colors } from "@/constants/colors";
 import { useAuth } from "@/contexts/AuthContext";
+import { useGetPendingRequests, useAcceptTalkRequest, useDeclineTalkRequest } from "@workspace/api-client-react";
+import { PendingRequestCard, type PendingRequestItem } from "@/components/PendingRequestCard";
 
 type AdmirerItem = {
   id: string;
@@ -67,7 +69,39 @@ export default function AdmirersScreen() {
   const [postNotifications, setPostNotifications] = useState<PostActivityItem[]>([]);
   const [sentProposals, setSentProposals] = useState<SentProposal[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [activityFilter, setActivityFilter] = useState<"all" | "likes" | "compliments" | "searches" | "posts">("all");
+  const [activityFilter, setActivityFilter] = useState<"requests" | "all" | "likes" | "compliments" | "searches" | "posts">("requests");
+
+  const {
+    data: pendingRequests = [],
+    refetch: refetchRequests,
+    isLoading: isLoadingRequests,
+  } = useGetPendingRequests({
+    query: {
+      enabled: Boolean(token),
+      staleTime: 30_000,
+      refetchOnMount: true,
+    } as any,
+  });
+  const { mutate: acceptRequest, isPending: isAcceptingRequest } = useAcceptTalkRequest();
+  const { mutate: declineRequest, isPending: isDecliningRequest } = useDeclineTalkRequest();
+
+  const currentPendingRequest =
+    Array.isArray(pendingRequests) && pendingRequests.length > 0
+      ? (pendingRequests[0] as PendingRequestItem)
+      : null;
+
+  const handleAcceptRequest = (requestId: string) => {
+    acceptRequest({ requestId }, {
+      onSuccess: (data: any) => {
+        void refetchRequests();
+        if (data?.matchId) router.push(`/match/${data.matchId}`);
+      },
+    });
+  };
+
+  const handleDeclineRequest = (requestId: string) => {
+    declineRequest({ requestId }, { onSuccess: () => void refetchRequests() });
+  };
 
   const apiBaseUrl =
     process.env.EXPO_PUBLIC_API_URL ??
@@ -272,6 +306,7 @@ export default function AdmirersScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 10 }}>
         {(
           [
+            { key: "requests", label: "Requests" },
             { key: "all", label: t("activity.all") },
             { key: "likes", label: t("activity.likes") },
             { key: "compliments", label: t("activity.compliments") },
@@ -300,6 +335,32 @@ export default function AdmirersScreen() {
           );
         })}
       </ScrollView>
+
+      {activityFilter === "requests" && (
+        <View style={{ flex: 1, paddingBottom: 100 }}>
+          {isLoadingRequests ? (
+            <View style={styles.center}>
+              <ActivityIndicator color={Colors.gold} size="large" />
+            </View>
+          ) : currentPendingRequest ? (
+            <PendingRequestCard
+              request={currentPendingRequest}
+              onAccept={handleAcceptRequest}
+              onDecline={handleDeclineRequest}
+              isAccepting={isAcceptingRequest}
+              isDeclining={isDecliningRequest}
+            />
+          ) : (
+            <View style={styles.center}>
+              <Feather name="inbox" size={42} color={Colors.boneGhost} />
+              <Text style={styles.emptyTitle}>No new requests</Text>
+              <Text style={{ color: Colors.boneDim, textAlign: "center", fontSize: 13 }}>
+                New people who want to connect will appear here.
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
 
       {activityFilter === "all" && (
         <TouchableOpacity
