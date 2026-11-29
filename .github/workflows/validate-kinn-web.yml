@@ -35,5 +35,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build workspace library declarations
         run: pnpm run typecheck:libs
+      - name: Build API server
+        run: pnpm --filter @workspace/api-server run build
       - name: Build KINN web
         run: pnpm --filter @workspace/kin-web run build
