@@ -152,6 +152,16 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
     }
   }
 
+  if (deleted[0]?.isPrimary) {
+    const [nextPrimary] = await db.select().from(profilePhotosTable)
+      .where(eq(profilePhotosTable.userId, userId));
+    if (nextPrimary) {
+      await db.update(profilePhotosTable)
+        .set({ isPrimary: true, isBlurred: false })
+        .where(and(eq(profilePhotosTable.id, nextPrimary.id), eq(profilePhotosTable.userId, userId)));
+    }
+  }
+
   res.json({ message: "Photo deleted" });
 });
 
