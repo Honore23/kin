@@ -4803,7 +4803,7 @@ export default function AppScreen() {
               </div>
 
               {profileSection === 'overview' && (
-              <>
+              <div className="flex flex-col gap-4">
 
               <div className="grid grid-cols-3 gap-2">
                 <a
@@ -4870,7 +4870,7 @@ export default function AppScreen() {
               </section>
               <button type="button" onClick={() => { setProfileSection('preview'); void refreshManagedPhotos(); }} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold">Preview public profile</button>
 
-              </>
+              </div>
               )}
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
