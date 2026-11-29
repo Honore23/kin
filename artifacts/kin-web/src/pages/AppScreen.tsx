@@ -1812,7 +1812,10 @@ export default function AppScreen() {
     if (file.type !== 'image/jpeg') { setManagedPhotosError('Choose a JPEG image.'); return; }
     setPhotoUploadBusy(true); setManagedPhotosError('');
     try {
-      const slotIndex = Math.min(managedPhotos.length, 5);
+      const usedSlots = new Set(managedPhotos.map((photo: any) => Number(photo.sortOrder ?? 0)));
+      let slotIndex = 0;
+      while (usedSlots.has(slotIndex) && slotIndex < 6) slotIndex += 1;
+      if (slotIndex >= 6) throw new Error('You can upload up to six photos.');
       const request = await apiFetch('/media/photo/upload-url', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ slotIndex }) });
       const upload = await request.json().catch(() => ({}));
       if (!request.ok) throw new Error(upload.message || 'Could not start photo upload.');
