@@ -131,7 +131,7 @@ router.get("/people", requireAuth, async (req, res) => {
     or(
       eq(profilesTable.isIncognito, false),
       exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
-        and(eq(interestsTable.fromUser, profilesTable.id), eq(interestsTable.toUser, userId))
+        and(eq(interestsTable.fromUser, userId), eq(interestsTable.toUser, profilesTable.id))
       ))
     ),
 
