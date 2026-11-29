@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq, and, or, ne, sql, notExists, count, inArray, asc } from "drizzle-orm";
+import { eq, and, or, ne, sql, notExists, exists, count, inArray, asc } from "drizzle-orm";
 import {
   db,
   profilesTable,
@@ -125,6 +125,15 @@ router.get("/people", requireAuth, async (req, res) => {
       eq(hiddenProfilesTable.hiddenUserId, userId)
     ))),
     sql`(${profilesTable.hideFromPeople} IS FALSE OR ${profilesTable.hideFromPeople} IS NULL)`,
+    // A timed snooze removes the candidate from new discovery until it expires.
+    or(sql`${profilesTable.discoverySnoozedUntil} IS NULL`, sql`${profilesTable.discoverySnoozedUntil} <= now()`),
+    // Incognito members appear only to people they have already liked.
+    or(
+      eq(profilesTable.isIncognito, false),
+      exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
+        and(eq(interestsTable.fromUser, profilesTable.id), eq(interestsTable.toUser, userId))
+      ))
+    ),
 
     // Candidate active and verified
     eq(profilesTable.accountStatus, "active"),
