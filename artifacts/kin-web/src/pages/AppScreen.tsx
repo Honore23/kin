@@ -192,7 +192,7 @@ export default function AppScreen() {
   const { t } = useTranslation();
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(getCurrentLanguage());
 
-  const [activeTab, setActiveTab] = useState<'discover' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile'>('discover');
+  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile'>('discover');
   const [rushModalOpen, setRushModalOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
@@ -422,7 +422,7 @@ export default function AppScreen() {
 
   const [discoverSegment, setDiscoverSegment] = useState<
     'requests' | 'forYou' | 'swipe' | 'deck' | 'feed' | 'posts' | 'people'
-  >('forYou');
+  >('swipe');
   const [posts, setPosts] = useState<WebPostItem[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
   const [, setPostsCursor] = useState<string | null>(null);
@@ -473,7 +473,7 @@ export default function AppScreen() {
   }, [token]);
 
   useEffect(() => {
-    if (activeTab === 'discover' && (discoverSegment === 'forYou' || discoverSegment === 'posts')) {
+    if ((activeTab === 'discover' || activeTab === 'social') && (discoverSegment === 'forYou' || discoverSegment === 'posts')) {
       fetchWebPosts();
     }
   }, [activeTab, discoverSegment, fetchWebPosts]);
@@ -2650,7 +2650,7 @@ export default function AppScreen() {
       {/* Main Tab Views */}
       <div className="flex-1 flex flex-col relative overflow-y-auto">
         {/* TAB 1: DISCOVER SWIPE DECK OR POSTS FEED */}
-        {activeTab === 'discover' && (
+        {(activeTab === 'discover' || activeTab === 'social') && (
           <div className="flex-1 flex flex-col justify-between relative overflow-hidden">
             {locationUnsupported && (
               <div className="mx-4 mt-2 px-3.5 py-2 rounded-xl bg-[#FF6B6B]/15 border border-[#FF6B6B]/50 text-xs font-bold text-[#FF6B6B] shrink-0">
@@ -2682,13 +2682,13 @@ export default function AppScreen() {
                 </div>
               </div>
             )}
-            {discoverSegment === 'forYou' && (
+            {activeTab === 'social' && (
               <Suspense fallback={null}>
                 <StoriesBar token={token} />
               </Suspense>
             )}
             {/* Segmented Control */}
-            <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
+            {activeTab === 'discover' && <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
               <button
                 onClick={() => setDiscoverSegment('requests')}
                 className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
@@ -2719,9 +2719,9 @@ export default function AppScreen() {
               >
                 {t('discover.swipeTab')}
               </button>
-            </div>
+            </div>}
 
-            {discoverSegment === 'requests' && isLoadingRequests ? (
+            {discoverSegment === 'requests' && activeTab === 'discover' && isLoadingRequests ? (
               <div className="flex-1 flex justify-center items-center">
                 <Loader2 className="w-6 h-6 animate-spin text-[#C9A84C]" />
               </div>
@@ -5032,58 +5032,54 @@ export default function AppScreen() {
         )}
       </div>
 
-      {/* Bottom Tab Bar */}
-      <div className="h-16 px-3 bg-[#0D1117] border-t border-[#21262D] flex items-center justify-around z-20">
+      {/* Five primary destinations */}
+      <nav aria-label="Main navigation" className="h-16 px-2 bg-[#0D1117] border-t border-[#21262D] grid grid-cols-5 items-center z-20 shrink-0">
         <button
-          onClick={() => setActiveTab('discover')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'discover' ? 'text-[#2563EB]' : 'text-[#A8A49E]'
-          }`}
+          type="button"
+          onClick={() => { setActiveTab('discover'); setDiscoverSegment('swipe'); }}
+          aria-current={activeTab === 'discover' ? 'page' : undefined}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'discover' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
         >
           <Flame className="w-5 h-5" />
-          <span>{t('discover.tabTitle')}</span>
+          <span>Discover</span>
         </button>
-
         <button
-          onClick={() => setActiveTab('trending')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'trending' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'
-          }`}
+          type="button"
+          onClick={() => { setActiveTab('social'); setDiscoverSegment('forYou'); }}
+          aria-current={activeTab === 'social' ? 'page' : undefined}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'social' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
         >
-          <Trophy className="w-5 h-5" />
-          <span>{t('leaderboard.title')}</span>
+          <Users className="w-5 h-5" />
+          <span>Social</span>
         </button>
-
         <button
-          onClick={() => setActiveTab('matches')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'matches' ? 'text-[#2563EB]' : 'text-[#A8A49E]'
-          }`}
-        >
-          <MessageCircle className="w-5 h-5" />
-          <span>{t('matches.tabTitle')}</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('serious')}
-          className={`flex flex-col items-center gap-1 text-[9px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'serious' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'
-          }`}
+          type="button"
+          onClick={() => setActiveTab('admirers')}
+          aria-current={activeTab === 'admirers' ? 'page' : undefined}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'admirers' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
         >
           <Heart className="w-5 h-5" />
-          <span className="whitespace-nowrap">{t('marriage.title')}</span>
+          <span>Likes</span>
         </button>
-
         <button
+          type="button"
+          onClick={() => setActiveTab('matches')}
+          aria-current={activeTab === 'matches' ? 'page' : undefined}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'matches' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
+        >
+          <MessageCircle className="w-5 h-5" />
+          <span>Chats</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab('profile')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${
-            activeTab === 'profile' ? 'text-[#2563EB]' : 'text-[#A8A49E]'
-          }`}
+          aria-current={activeTab === 'profile' ? 'page' : undefined}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'profile' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
         >
           <User className="w-5 h-5" />
-          <span>{t('profile.tabTitle')}</span>
+          <span>Profile</span>
         </button>
-      </div>
+      </nav>
 
       {/* NOTIFICATION BELL MODAL (🔔) */}
       {notifOpen && (
@@ -5153,6 +5149,14 @@ export default function AppScreen() {
             >
               <Flame className="w-4 h-4 text-[#FF6B6B]" />
               <span>{t('rush.title')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMainMenuOpen(false); setActiveTab('trending'); }}
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+            >
+              <Trophy className="w-4 h-4 text-[#C9A84C]" />
+              <span>{t('leaderboard.title')}</span>
             </button>
             <button
               type="button"
