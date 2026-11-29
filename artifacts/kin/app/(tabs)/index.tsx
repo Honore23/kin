@@ -376,7 +376,7 @@ export default function DiscoverScreen() {
 
       <View style={styles.discoveryIntro}>
         <View>
-          <Text style={styles.discoveryTitle}>Discover</Text>
+          <Text style={styles.discoveryTitle}>{t("discover.tabTitle")}</Text>
           <Text style={styles.discoverySubtitle}>Meet people worth knowing.</Text>
         </View>
         <View style={styles.swipeCountPill}>
