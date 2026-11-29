@@ -16,7 +16,7 @@ import { logger } from "../lib/logger.js";
 const router = Router();
 
 function isRequestsEnabled(): boolean {
-  return process.env.REQUESTS_ENABLED === "true";
+  return process.env.REQUESTS_ENABLED !== "false" && process.env.REQUESTS_ENABLED !== "0";
 }
 
 function isMemberVerified(profile: {
