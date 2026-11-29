@@ -1,11 +1,12 @@
 import { Router } from "express";
-import { asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { asc, desc, eq, gt, inArray, sql, and, or, exists } from "drizzle-orm";
 import {
   db,
   profilesTable,
   profilePhotosTable,
   storiesTable,
   photoCommentsTable,
+  interestsTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { containsExternalLink } from "../lib/contentPolicy.js";
@@ -32,7 +33,15 @@ router.get("/stories", requireAuth, async (req, res) => {
     })
     .from(storiesTable)
     .innerJoin(profilesTable, eq(storiesTable.userId, profilesTable.id))
-    .where(gt(storiesTable.expiresAt, now))
+    .where(and(
+      gt(storiesTable.expiresAt, now),
+      or(
+        eq(profilesTable.isIncognito, false),
+        exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
+          and(eq(interestsTable.fromUser, callerId), eq(interestsTable.toUser, profilesTable.id))
+        ))
+      )
+    ))
     .orderBy(desc(storiesTable.createdAt))
     .limit(60);
 
