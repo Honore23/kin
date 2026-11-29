@@ -263,7 +263,7 @@ export default function AppScreen() {
   const [chatSection, setChatSection] = useState<'messages' | 'matches'>('messages');
   const [sendingLikeRequestId, setSendingLikeRequestId] = useState<string | null>(null);
   const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
-  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences' | 'account' | 'preview'>('overview');
+  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences' | 'account' | 'preview' | 'verification' | 'membership'>('overview');
   const [managedPhotos, setManagedPhotos] = useState<any[]>([]);
   const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
   const [managedPhotosError, setManagedPhotosError] = useState('');
@@ -4801,7 +4801,7 @@ export default function AppScreen() {
           <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : profileSection === 'preview' ? 'Public profile preview' : 'Settings'}</h2>
+                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : profileSection === 'preview' ? 'Public profile preview' : profileSection === 'verification' ? 'Verification' : profileSection === 'membership' ? 'Membership' : 'Settings'}</h2>
                 <button type="button" onClick={() => setProfileSection(profileSection === 'overview' ? 'settings' : 'overview')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'overview' ? 'Settings' : 'Back'}</button>
               </div>
 
@@ -4916,6 +4916,8 @@ export default function AppScreen() {
                     { key: 'discovery', title: 'Discovery', detail: 'Availability, travel passport and visibility' },
                     { key: 'privacy', title: 'Privacy & safety', detail: 'Incognito, blocked contacts and hidden people' },
                     { key: 'preferences', title: 'App preferences', detail: 'Language and installation' },
+                    { key: 'verification', title: 'Verification', detail: 'Selfie review and verification status' },
+                    { key: 'membership', title: 'Membership', detail: 'Marriage Room access and plans' },
                     { key: 'account', title: 'Account', detail: 'Sign out and account access' },
                   ].map((item) => <button key={item.key} type="button" onClick={() => { setProfileSection(item.key as any); if (item.key === 'media') void refreshManagedPhotos(); }} className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 text-left">
                     <span className="block text-sm font-semibold text-[#F0EDE6]">{item.title}</span><span className="mt-1 block text-[11px] text-[#A8A49E]">{item.detail}</span>
@@ -5374,6 +5376,20 @@ export default function AppScreen() {
                 <button type="button" onClick={handleInstallPwa} className="w-full py-2.5 px-4 rounded-2xl bg-[#161B22] border border-[#2563EB]/40 text-xs font-bold text-[#38BDF8]">📲 {t('pwa.install')}</button>
               </section>}
 
+            {profileSection === 'verification' && (
+              <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between"><span className="text-sm font-bold">Selfie verification</span><span className={isSelfieVerified ? 'text-xs font-bold text-[#3FB950]' : marriageProfile?.selfieStatus === 'pending' ? 'text-xs font-bold text-[#C9A84C]' : 'text-xs font-bold text-[#A8A49E]'}>{isSelfieVerified ? 'Verified' : marriageProfile?.selfieStatus === 'pending' ? 'Under review' : marriageProfile?.selfieStatus === 'rejected' ? 'Needs resubmission' : 'Not submitted'}</span></div>
+                <p className="text-xs text-[#A8A49E]">{marriageProfile?.selfieStatus === 'pending' ? 'Your selfie has been submitted. You can continue using KINN while the review is pending.' : 'A private selfie helps protect the community and confirm that profiles represent real people.'}</p>
+                {!isSelfieVerified && marriageProfile?.selfieStatus !== 'pending' && <button type="button" onClick={() => { setSelfieModalOpen(true); void openSelfieCamera(); }} className="w-full rounded-xl bg-[#38BDF8] text-[#0D1117] py-3 text-sm font-bold">Open camera and submit selfie</button>}
+              </section>
+            )}
+            {profileSection === 'membership' && (
+              <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
+                <div><h3 className="text-sm font-bold">Marriage Room</h3><p className="text-xs text-[#A8A49E] mt-1">{marriageProfile?.marriageRoomUntil && new Date(marriageProfile.marriageRoomUntil).getTime() > Date.now() ? `Access active until ${new Date(marriageProfile.marriageRoomUntil).toLocaleDateString()}` : 'No active Marriage Room access is recorded on your profile.'}</p></div>
+                <p className="text-xs text-[#A8A49E]">Manage access and view currently available options in Marriage Room. Payment history and cancellation controls will appear here when the payment backend exposes them.</p>
+                <button type="button" onClick={() => setActiveTab('serious')} className="w-full rounded-xl bg-[#C9A84C] text-[#0D1117] py-3 text-sm font-bold">Open Marriage Room</button>
+              </section>
+            )}
             {profileSection === 'account' && (
               <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-3">
                 <p className="text-xs text-[#A8A49E]">Manage access to your KINN account on this device.</p>
