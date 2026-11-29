@@ -4840,7 +4840,6 @@ export default function AppScreen() {
               </div>
 
               </>
-            </div>
               )}
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
