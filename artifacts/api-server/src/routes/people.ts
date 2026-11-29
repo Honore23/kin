@@ -8,6 +8,7 @@ import {
   interestsTable,
   profilePhotosTable,
   peopleImpressionsTable,
+  hiddenProfilesTable,
 } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
@@ -114,6 +115,15 @@ router.get("/people", requireAuth, async (req, res) => {
   // - Candidate exposure cap: impressions < FEED_MAX_IMPRESSIONS OR viewer already viewed candidate today
   const conditions = [
     ne(profilesTable.id, userId),
+    // Respect one-way hidden-person choices from either side.
+    notExists(db.select().from(hiddenProfilesTable).where(and(
+      eq(hiddenProfilesTable.userId, userId),
+      eq(hiddenProfilesTable.hiddenUserId, profilesTable.id)
+    ))),
+    notExists(db.select().from(hiddenProfilesTable).where(and(
+      eq(hiddenProfilesTable.userId, profilesTable.id),
+      eq(hiddenProfilesTable.hiddenUserId, userId)
+    ))),
     sql`(${profilesTable.hideFromPeople} IS FALSE OR ${profilesTable.hideFromPeople} IS NULL)`,
 
     // Candidate active and verified
