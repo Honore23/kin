@@ -262,7 +262,7 @@ export default function AppScreen() {
   const [chatSection, setChatSection] = useState<'messages' | 'matches'>('messages');
   const [sendingLikeRequestId, setSendingLikeRequestId] = useState<string | null>(null);
   const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
-  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings'>('overview');
+  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences'>('overview');
   const [managedPhotos, setManagedPhotos] = useState<any[]>([]);
   const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
   const [managedPhotosError, setManagedPhotosError] = useState('');
@@ -4780,17 +4780,13 @@ export default function AppScreen() {
           <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : 'Settings'}</h2>
-                <button type="button" onClick={() => setProfileSection(profileSection === 'settings' ? 'overview' : 'settings')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'settings' ? 'My profile' : 'Settings'}</button>
+                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : 'Settings'}</h2>
+                <button type="button" onClick={() => setProfileSection(profileSection === 'overview' ? 'settings' : 'overview')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'overview' ? 'Settings' : 'Back'}</button>
               </div>
 
               {profileSection === 'overview' && (
               <>
-              <div className="grid grid-cols-3 gap-2">
-                <button type="button" onClick={() => setProfileSection('overview')} className="rounded-xl bg-[#1A1A2E] border border-[#21262D] p-3 text-xs font-semibold text-[#F0EDE6]">Overview</button>
-                <button type="button" onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }} className="rounded-xl bg-[#1A1A2E] border border-[#21262D] p-3 text-xs font-semibold text-[#F0EDE6]">Photos & media</button>
-                <button type="button" onClick={() => setProfileSection('settings')} className="rounded-xl bg-[#1A1A2E] border border-[#21262D] p-3 text-xs font-semibold text-[#F0EDE6]">Settings</button>
-              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href="/onboarding/personal?edit=1"
@@ -4841,7 +4837,41 @@ export default function AppScreen() {
                 </div>
               </div>
 
-              {/* Vibe Check & Faculty Flair */}
+            </div>
+              )}
+              {profileSection === 'media' && (
+                <section className="flex flex-col gap-3">
+                  <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Up to three photos are supported.</p>
+                  <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
+                  <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 3} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
+                  {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
+                  {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
+                  <div className="grid grid-cols-2 gap-3">
+                    {managedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
+                      {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
+                      <div className="p-2 flex items-center justify-between gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div>
+                    </div>)}
+                  </div>
+                  {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
+                  <p className="text-[11px] text-[#8B949E]">The current server enforces a three-photo limit and a 500 KB JPEG storage limit. Video management will be added when secure video storage and moderation APIs exist.</p>
+                </section>
+              )}
+              {profileSection === 'settings' && (
+                <section className="grid grid-cols-2 gap-3">
+                  {[
+                    { key: 'edit', title: 'Edit profile', detail: 'Personal details, bio, interests and voice intro' },
+                    { key: 'media', title: 'Photos & media', detail: 'Manage profile photos' },
+                    { key: 'discovery', title: 'Discovery', detail: 'Availability, travel passport and visibility' },
+                    { key: 'privacy', title: 'Privacy & safety', detail: 'Incognito, blocked contacts and hidden people' },
+                    { key: 'preferences', title: 'App preferences', detail: 'Language and installation' },
+                  ].map((item) => <button key={item.key} type="button" onClick={() => { setProfileSection(item.key as any); if (item.key === 'media') void refreshManagedPhotos(); }} className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 text-left">
+                    <span className="block text-sm font-semibold text-[#F0EDE6]">{item.title}</span><span className="mt-1 block text-[11px] text-[#A8A49E]">{item.detail}</span>
+                  </button>)}
+                </section>
+              )}
+              {profileSection === 'edit' && <section className="flex flex-col gap-3">
+                <a href="/onboarding/personal?edit=1" className="rounded-xl border border-[#30363D] p-3 text-sm font-semibold">Edit personal details</a>
+                              {/* Vibe Check & Faculty Flair */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
                 <span className="text-sm font-semibold text-[#F0EDE6]">{t('vibe.faculty')}</span>
                 <div className="flex flex-wrap gap-1.5">
@@ -4909,152 +4939,8 @@ export default function AppScreen() {
                 </div>
               </div>
 
-              {/* Free Tonight Toggle */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#F0EDE6]">{t('deck.freeTonight')}</span>
-                <button
-                  type="button"
-                  onClick={handleToggleFreeTonight}
-                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
-                    isFreeTonight ? 'bg-[#3FB950]' : 'bg-[#21262D]'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                      isFreeTonight ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
 
-              {/* Free weekend travel passport */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('passport.title')}</span>
-                  {passportCity && (
-                    <span className="text-[11px] font-bold text-[#38BDF8]">
-                      {t('passport.activeIn', { city: passportCity })}
-                    </span>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  {['Rubavu', 'Musanze', 'Huye'].map((city) => (
-                    <button
-                      key={city}
-                      type="button"
-                      onClick={() => handleActivatePassport(city)}
-                      className={`flex-1 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                        passportCity === city
-                          ? 'bg-[#C9A84C] text-[#0D1117] border-[#C9A84C]'
-                          : 'bg-[#161B22] text-[#F0EDE6] border-[#21262D]'
-                      }`}
-                    >
-                      {city}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Incognito Mode & PWA Install */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <EyeOff className="w-4 h-4 text-[#C9A84C]" />
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('trust.incognito')}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleToggleIncognito}
-                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
-                    isIncognito ? 'bg-[#2563EB]' : 'bg-[#21262D]'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                      isIncognito ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Hide Friends & Block Contacts */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#C9A84C]" />
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('contacts.title')}</span>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="tel"
-                    value={blockPhoneInput}
-                    onChange={(e) => setBlockPhoneInput(e.target.value)}
-                    placeholder={t('contacts.placeholder')}
-                    className="flex-1 bg-[#161B22] border border-[#21262D] focus:border-[#C9A84C] rounded-xl px-3 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleBlockPhone}
-                    disabled={blockingPhone || !blockPhoneInput.trim()}
-                    className="px-3.5 py-2 rounded-xl bg-[#C9A84C] text-[#0D1117] text-xs font-bold disabled:opacity-50 cursor-pointer"
-                  >
-                    {t('contacts.block')}
-                  </button>
-                </div>
-                {typeof navigator !== 'undefined' && 'contacts' in navigator && typeof window !== 'undefined' && 'ContactsManager' in window && (
-                  <button
-                    type="button"
-                    onClick={handlePickContactsWeb}
-                    disabled={blockingPhone}
-                    className="w-full py-2 rounded-xl bg-[#2563EB]/20 border border-[#2563EB]/40 text-[#38BDF8] text-xs font-bold cursor-pointer"
-                  >
-                    📖 {t('contacts.importButton')}
-                  </button>
-                )}
-                <div className="flex flex-col gap-1.5">
-                  <textarea
-                    rows={2}
-                    value={bulkPasteText}
-                    onChange={(e) => setBulkPasteText(e.target.value)}
-                    placeholder={t('contacts.bulkPastePlaceholder')}
-                    className="w-full bg-[#161B22] border border-[#21262D] focus:border-[#C9A84C] rounded-xl px-3 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none resize-none"
-                  />
-                  {bulkPasteText.trim().length > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleBulkBlockPaste}
-                      disabled={blockingPhone}
-                      className="self-end px-3 py-1.5 rounded-xl bg-[#C9A84C] text-[#0D1117] text-[11px] font-bold cursor-pointer"
-                    >
-                      {t('contacts.blockSelected')}
-                    </button>
-                  )}
-                </div>
-                {blockedContacts.length > 0 && (
-                  <div className="flex flex-col gap-1.5">
-                    {blockedContacts.map((c) => (
-                      <div key={c.id} className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#161B22] border border-[#21262D]">
-                        <span className="text-xs text-[#F0EDE6] font-mono">{c.blockedPhone}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleUnblockPhone(c.id)}
-                          className="text-[11px] font-semibold text-[#FF6B6B] hover:underline cursor-pointer"
-                        >
-                          {t('contacts.unblock')}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleInstallPwa}
-                className="w-full py-2.5 px-4 rounded-2xl bg-[#161B22] border border-[#2563EB]/40 text-xs font-bold text-[#38BDF8] flex items-center justify-center gap-2 hover:border-[#38BDF8] cursor-pointer"
-              >
-                <span>📲 {t('pwa.install')}</span>
-              </button>
-
-              {/* Tags Section */}
+                              {/* Tags Section */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#F0EDE6]">{t('profile.tagsTitle')}</span>
@@ -5197,39 +5083,159 @@ export default function AppScreen() {
                 )}
               </div>
 
-              {/* Language Setting Row */}
+
+              </section>}
+              {profileSection === 'discovery' && <section className="flex flex-col gap-3">
+                              {/* Free Tonight Toggle */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Globe className="w-5 h-5 text-[#A8A49E]" />
-                  <span className="text-sm font-medium text-[#F0EDE6]">{t('profile.language')}</span>
+                <span className="text-sm font-semibold text-[#F0EDE6]">{t('deck.freeTonight')}</span>
+                <button
+                  type="button"
+                  onClick={handleToggleFreeTonight}
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
+                    isFreeTonight ? 'bg-[#3FB950]' : 'bg-[#21262D]'
+                  }`}
+                >
+                  <div
+                    className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                      isFreeTonight ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Free weekend travel passport */}
+              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('passport.title')}</span>
+                  {passportCity && (
+                    <span className="text-[11px] font-bold text-[#38BDF8]">
+                      {t('passport.activeIn', { city: passportCity })}
+                    </span>
+                  )}
                 </div>
-                <div className="flex items-center bg-[#0D1117] border border-[#21262D] rounded-full p-1 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handleLanguageSelect('en')}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                      currentLang === 'en'
-                        ? 'bg-[#2563EB] text-[#F0EDE6]'
-                        : 'text-[#8B949E] hover:text-[#F0EDE6]'
-                    }`}
-                  >
-                    {t('profile.languageEn')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleLanguageSelect('rw')}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                      currentLang === 'rw'
-                        ? 'bg-[#2563EB] text-[#F0EDE6]'
-                        : 'text-[#8B949E] hover:text-[#F0EDE6]'
-                    }`}
-                  >
-                    {t('profile.languageRw')}
-                  </button>
+                <div className="flex gap-2">
+                  {['Rubavu', 'Musanze', 'Huye'].map((city) => (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => handleActivatePassport(city)}
+                      className={`flex-1 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                        passportCity === city
+                          ? 'bg-[#C9A84C] text-[#0D1117] border-[#C9A84C]'
+                          : 'bg-[#161B22] text-[#F0EDE6] border-[#21262D]'
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Read Receipts Setting Row */}
+
+              </section>}
+              {profileSection === 'privacy' && <section className="flex flex-col gap-3">
+                              {/* Incognito Mode & PWA Install */}
+              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <EyeOff className="w-4 h-4 text-[#C9A84C]" />
+                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('trust.incognito')}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleIncognito}
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
+                    isIncognito ? 'bg-[#2563EB]' : 'bg-[#21262D]'
+                  }`}
+                >
+                  <div
+                    className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                      isIncognito ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Hide Friends & Block Contacts */}
+              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-[#C9A84C]" />
+                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('contacts.title')}</span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="tel"
+                    value={blockPhoneInput}
+                    onChange={(e) => setBlockPhoneInput(e.target.value)}
+                    placeholder={t('contacts.placeholder')}
+                    className="flex-1 bg-[#161B22] border border-[#21262D] focus:border-[#C9A84C] rounded-xl px-3 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleBlockPhone}
+                    disabled={blockingPhone || !blockPhoneInput.trim()}
+                    className="px-3.5 py-2 rounded-xl bg-[#C9A84C] text-[#0D1117] text-xs font-bold disabled:opacity-50 cursor-pointer"
+                  >
+                    {t('contacts.block')}
+                  </button>
+                </div>
+                {typeof navigator !== 'undefined' && 'contacts' in navigator && typeof window !== 'undefined' && 'ContactsManager' in window && (
+                  <button
+                    type="button"
+                    onClick={handlePickContactsWeb}
+                    disabled={blockingPhone}
+                    className="w-full py-2 rounded-xl bg-[#2563EB]/20 border border-[#2563EB]/40 text-[#38BDF8] text-xs font-bold cursor-pointer"
+                  >
+                    📖 {t('contacts.importButton')}
+                  </button>
+                )}
+                <div className="flex flex-col gap-1.5">
+                  <textarea
+                    rows={2}
+                    value={bulkPasteText}
+                    onChange={(e) => setBulkPasteText(e.target.value)}
+                    placeholder={t('contacts.bulkPastePlaceholder')}
+                    className="w-full bg-[#161B22] border border-[#21262D] focus:border-[#C9A84C] rounded-xl px-3 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none resize-none"
+                  />
+                  {bulkPasteText.trim().length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleBulkBlockPaste}
+                      disabled={blockingPhone}
+                      className="self-end px-3 py-1.5 rounded-xl bg-[#C9A84C] text-[#0D1117] text-[11px] font-bold cursor-pointer"
+                    >
+                      {t('contacts.blockSelected')}
+                    </button>
+                  )}
+                </div>
+                {blockedContacts.length > 0 && (
+                  <div className="flex flex-col gap-1.5">
+                    {blockedContacts.map((c) => (
+                      <div key={c.id} className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#161B22] border border-[#21262D]">
+                        <span className="text-xs text-[#F0EDE6] font-mono">{c.blockedPhone}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleUnblockPhone(c.id)}
+                          className="text-[11px] font-semibold text-[#FF6B6B] hover:underline cursor-pointer"
+                        >
+                          {t('contacts.unblock')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleInstallPwa}
+                className="w-full py-2.5 px-4 rounded-2xl bg-[#161B22] border border-[#2563EB]/40 text-xs font-bold text-[#38BDF8] flex items-center justify-center gap-2 hover:border-[#38BDF8] cursor-pointer"
+              >
+                <span>📲 {t('pwa.install')}</span>
+              </button>
+
+
+                              {/* Read Receipts Setting Row */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <CheckCheck className="w-5 h-5 text-[#A8A49E]" />
@@ -5270,50 +5276,57 @@ export default function AppScreen() {
                   />
                 </button>
               </div>
-            </div>
 
-              </>
-              )}
-              {profileSection === 'media' && (
-                <section className="flex flex-col gap-3">
-                  <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Up to three photos are supported.</p>
-                  <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
-                  <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 3} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
-                  {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
-                  {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
-                  <div className="grid grid-cols-2 gap-3">
-                    {managedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
-                      {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
-                      <div className="p-2 flex items-center justify-between gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div>
-                    </div>)}
+                <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Snooze discovery</span><span className="text-[10px] text-[#A8A49E]">{discoverySnoozedUntil ? `Until ${new Date(discoverySnoozedUntil).toLocaleString()}` : 'Currently visible'}</span></div>
+                  <p className="text-[11px] text-[#A8A49E]">Temporarily stop appearing to new people. Existing matches and chats stay available.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[{ hours: 24, label: '24 hours' }, { hours: 72, label: '3 days' }, { hours: 168, label: '7 days' }].map((option) => <button key={option.hours} type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(option.hours)} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{option.label}</button>)}
+                    {discoverySnoozedUntil && <button type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(null)} className="rounded-full bg-[#E94057] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Resume discovery</button>}
                   </div>
-                  {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
-                  <p className="text-[11px] text-[#8B949E]">The current server enforces a three-photo limit and a 500 KB JPEG storage limit. Video management will be added when secure video storage and moderation APIs exist.</p>
-                </section>
-              )}
-              {profileSection === 'settings' && (
-                <section className="flex flex-col gap-3">
-                  <p className="text-xs text-[#A8A49E]">Manage your privacy and messaging controls here. Existing matches and conversations are retained.</p>
-                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Incognito mode</span><button type="button" onClick={handleToggleIncognito} className="text-xs font-bold text-[#E94057]">{isIncognito ? 'On · Turn off' : 'Off · Turn on'}</button></div>
-                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Read receipts</span><button type="button" onClick={handleToggleReadReceipts} className="text-xs font-bold text-[#E94057]">{readReceiptsEnabled ? 'On · Turn off' : 'Off · Turn on'}</button></div>
-                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Hide me from discovery</span><button type="button" onClick={handleToggleHideFromPeople} className="text-xs font-bold text-[#E94057]">{hideFromPeople ? 'On · Turn off' : 'Off · Turn on'}</button></div>
-                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Snooze discovery</span><span className="text-[10px] text-[#A8A49E]">{discoverySnoozedUntil ? `Until ${new Date(discoverySnoozedUntil).toLocaleString()}` : 'Currently visible'}</span></div>
-                    <p className="text-[11px] text-[#A8A49E]">Temporarily stop appearing to new people. Existing matches and chats stay available.</p>
-                    <div className="flex flex-wrap gap-2">
-                      {[{ hours: 24, label: '24 hours' }, { hours: 72, label: '3 days' }, { hours: 168, label: '7 days' }].map((option) => <button key={option.hours} type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(option.hours)} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{option.label}</button>)}
-                      {discoverySnoozedUntil && <button type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(null)} className="rounded-full bg-[#E94057] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Resume discovery</button>}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2">
-                    <span className="text-sm font-semibold">Hidden people</span>
-                    <p className="text-[11px] text-[#A8A49E]">People you hide won't appear in your discovery feed. You can undo this here.</p>
-                    {hiddenPeople.length === 0 ? <span className="text-xs text-[#8B949E]">You haven't hidden anyone.</span> : hiddenPeople.map((person) => <div key={person.userId} className="flex items-center justify-between gap-2"><span className="text-xs truncate">{person.fullName || 'KINN member'}</span><button type="button" disabled={privacyBusy} onClick={() => void handleUnhidePerson(person.userId)} className="text-xs font-semibold text-[#E94057]">Unhide</button></div>)}
-                  </div>
-                  {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
-                  <button type="button" onClick={() => setProfileSection('overview')} className="rounded-xl border border-[#30363D] py-3 text-sm">Back to profile</button>
-                </section>
-              )}
+                </div>
+                <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2"><span className="text-sm font-semibold">Hidden people</span><p className="text-[11px] text-[#A8A49E]">People you hide won't appear in your discovery feed.</p>
+                  {hiddenPeople.length === 0 ? <span className="text-xs text-[#8B949E]">You haven't hidden anyone.</span> : hiddenPeople.map((person) => <div key={person.userId} className="flex items-center justify-between gap-2"><span className="text-xs truncate">{person.fullName || 'KINN member'}</span><button type="button" disabled={privacyBusy} onClick={() => void handleUnhidePerson(person.userId)} className="text-xs font-semibold text-[#E94057]">Unhide</button></div>)}
+                </div>
+                {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
+              </section>}
+              {profileSection === 'preferences' && <section className="flex flex-col gap-3">
+                              {/* Language Setting Row */}
+              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Globe className="w-5 h-5 text-[#A8A49E]" />
+                  <span className="text-sm font-medium text-[#F0EDE6]">{t('profile.language')}</span>
+                </div>
+                <div className="flex items-center bg-[#0D1117] border border-[#21262D] rounded-full p-1 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleLanguageSelect('en')}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      currentLang === 'en'
+                        ? 'bg-[#2563EB] text-[#F0EDE6]'
+                        : 'text-[#8B949E] hover:text-[#F0EDE6]'
+                    }`}
+                  >
+                    {t('profile.languageEn')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleLanguageSelect('rw')}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      currentLang === 'rw'
+                        ? 'bg-[#2563EB] text-[#F0EDE6]'
+                        : 'text-[#8B949E] hover:text-[#F0EDE6]'
+                    }`}
+                  >
+                    {t('profile.languageRw')}
+                  </button>
+                </div>
+              </div>
+
+
+                <button type="button" onClick={handleInstallPwa} className="w-full py-2.5 px-4 rounded-2xl bg-[#161B22] border border-[#2563EB]/40 text-xs font-bold text-[#38BDF8]">📲 {t('pwa.install')}</button>
+              </section>}
+
             {/* Sign Out Button */}
             <button
               onClick={handleSignOut}
