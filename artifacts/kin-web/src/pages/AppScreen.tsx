@@ -2257,7 +2257,7 @@ export default function AppScreen() {
   }, [token]);
 
   useEffect(() => {
-    if (!token || activeTab !== 'profile' || profileSection !== 'settings') return;
+    if (!token || activeTab !== 'profile' || profileSection !== 'privacy') return;
     apiFetch('/api/me/hidden', { headers: { Authorization: `Bearer ${token}` } })
       .then((response) => response.ok ? response.json() : [])
       .then((rows) => setHiddenPeople(Array.isArray(rows) ? rows : []))
