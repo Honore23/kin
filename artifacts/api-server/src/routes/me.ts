@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { eq, and, sql, or } from "drizzle-orm";
-import { db, profilesTable, profilePhotosTable, vouchesTable } from "@workspace/db";
+import { db, profilesTable, profilePhotosTable, vouchesTable, hiddenProfilesTable } from "@workspace/db";
 import { requireAuth, type AuthedRequest } from "../middlewares/auth.js";
 import { getStorageAdmin } from "../lib/storage.js";
 import type { Request } from "express";
@@ -51,6 +51,7 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
     verificationStatus: (p as any).verificationStatus ?? "none",
     selfieStatus: p.selfieStatus ?? "none",
     isIncognito: Boolean((p as any).isIncognito ?? false),
+    discoverySnoozedUntil: p.discoverySnoozedUntil ? new Date(p.discoverySnoozedUntil).toISOString() : null,
     tokensRemaining: p.tokensRemaining ?? 0,
     crossingFeePaid: p.crossingFeePaid ?? false,
     profileActive: p.profileActive ?? true,
@@ -590,6 +591,55 @@ router.post("/me/onboarding", requireAuth, async (req, res) => {
     return;
   }
   res.json(mapProfile(updated));
+});
+
+// POST /me/snooze — temporarily remove this member from new discovery.
+router.post("/me/snooze", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const { durationHours } = req.body as { durationHours?: number | null };
+  if (durationHours !== null && ![24, 72, 168].includes(Number(durationHours))) {
+    res.status(400).json({ error: "bad_request", code: "INVALID_SNOOZE_DURATION", allowedHours: [24, 72, 168] });
+    return;
+  }
+  const until = durationHours === null ? null : new Date(Date.now() + Number(durationHours) * 60 * 60 * 1000);
+  const [updated] = await db.update(profilesTable)
+    .set({ discoverySnoozedUntil: until, profilePaused: durationHours !== null })
+    .where(eq(profilesTable.id, userId)).returning();
+  if (!updated) return res.status(404).json({ error: "not_found" });
+  res.json({ snoozed: Boolean(until), discoverySnoozedUntil: until?.toISOString() ?? null });
+});
+
+// POST /me/hide — hide one person from this member's discovery surfaces.
+router.post("/me/hide", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const targetUserId = typeof req.body?.targetUserId === "string" ? req.body.targetUserId : "";
+  if (!targetUserId || targetUserId === userId) return res.status(400).json({ error: "bad_request", code: "INVALID_TARGET" });
+  const [target] = await db.select({ id: profilesTable.id }).from(profilesTable).where(eq(profilesTable.id, targetUserId)).limit(1);
+  if (!target) return res.status(404).json({ error: "not_found" });
+  await db.insert(hiddenProfilesTable).values({ userId, hiddenUserId: targetUserId }).onConflictDoNothing();
+  res.json({ success: true, hiddenUserId: targetUserId });
+});
+
+// GET /me/hidden — list people this member has hidden.
+router.get("/me/hidden", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const rows = await db.select({
+    userId: hiddenProfilesTable.hiddenUserId,
+    hiddenAt: hiddenProfilesTable.createdAt,
+    fullName: profilesTable.fullName,
+  }).from(hiddenProfilesTable)
+    .innerJoin(profilesTable, eq(hiddenProfilesTable.hiddenUserId, profilesTable.id))
+    .where(eq(hiddenProfilesTable.userId, userId));
+  res.json(rows);
+});
+
+// DELETE /me/hidden/:targetUserId — undo a one-way hide.
+router.delete("/me/hidden/:targetUserId", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const targetUserId = String(req.params.targetUserId ?? "");
+  await db.delete(hiddenProfilesTable)
+    .where(and(eq(hiddenProfilesTable.userId, userId), eq(hiddenProfilesTable.hiddenUserId, targetUserId)));
+  res.json({ success: true, unhiddenUserId: targetUserId });
 });
 
 // POST /me/pause
