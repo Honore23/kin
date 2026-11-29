@@ -136,7 +136,7 @@ export default function OnboardingOccupation() {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent, skipOptional = false) {
     e.preventDefault();
     if (!hasPhoto) {
       setError(t('onboarding.occupation.photoRequired'));
@@ -145,7 +145,9 @@ export default function OnboardingOccupation() {
 
     setError('');
     setIsPending(true);
-    saveDraft(occupation, intent);
+    const occupationValue = skipOptional ? '' : occupation.trim();
+    const intentValue = skipOptional ? '' : intent;
+    saveDraft(occupationValue, intentValue);
 
     try {
       const res = await apiFetch('/api/me/onboarding', {
@@ -155,9 +157,9 @@ export default function OnboardingOccupation() {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          ...(occupation.trim() ? { occupation: occupation.trim() } : {}),
-          ...(intent ? { primaryGoal: intent } : {}),
-          ...(occupation.trim() ? { locationType: occupation === 'Student' ? 'Campus' : 'City' } : {}),
+          ...(occupationValue ? { occupation: occupationValue } : {}),
+          ...(intentValue ? { primaryGoal: intentValue } : {}),
+          ...(occupationValue ? { locationType: occupationValue === 'Student' ? 'Campus' : 'City' } : {}),
         }),
       });
 
@@ -207,7 +209,7 @@ export default function OnboardingOccupation() {
         {/* Occupation input */}
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold uppercase tracking-wider text-[#A8A49E]">
-            {t('onboarding.occupation.careerLabel')}
+            {t('onboarding.occupation.careerLabel')} <span className="normal-case text-[#8B949E]">(optional)</span>
           </label>
           <input
             type="text"
@@ -315,7 +317,7 @@ export default function OnboardingOccupation() {
         </button>
         <button
           type="button"
-          onClick={() => { setOccupation(''); setIntent(''); void handleSubmit(new Event('submit') as unknown as React.FormEvent); }}
+          onClick={() => void handleSubmit(new Event('submit') as unknown as React.FormEvent, true)}
           disabled={isPending || isUploadingPhoto || !hasPhoto}
           className="w-full py-2 text-sm font-semibold text-[#A1A1AA] hover:text-white disabled:opacity-40"
         >
