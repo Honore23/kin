@@ -1841,7 +1841,8 @@ export default function AppScreen() {
     setManagedPhotosError('');
     try {
       const response = await apiFetch(`/me/photos/${encodeURIComponent(photoId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
-      if (!response.ok) throw new Error('Could not delete this photo.');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'Could not delete this photo.');
       await refreshManagedPhotos();
     } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Could not delete this photo.'); }
   }
