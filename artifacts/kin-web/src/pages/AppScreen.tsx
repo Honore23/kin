@@ -1804,7 +1804,7 @@ export default function AppScreen() {
 
   async function handleProfilePhotoUpload(file?: File) {
     if (!file || !token) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setManagedPhotosError('Choose a JPEG, PNG or WebP image.'); return; }
+    if (file.type !== 'image/jpeg') { setManagedPhotosError('Choose a JPEG image.'); return; }
     setPhotoUploadBusy(true); setManagedPhotosError('');
     try {
       const slotIndex = Math.min(managedPhotos.length, 2);
@@ -4389,28 +4389,12 @@ export default function AppScreen() {
                   {t('matches.guidedChatTitle')}
                 </h2>
 
-                {(realMatches.length > 0 ? realMatches : [
-                  {
-                    id: 'demo-1',
-                    otherUserName: 'Keza Diane',
-                    otherUserAge: 23,
-                    conversationPhase: 1,
-                    lastMessage: 'Muraho neza! Nshimishijwe no...',
-                    expiresAt: new Date(Date.now() + 71 * 3600000).toISOString(),
-                    photoUrl: '/images/couple1.jpg',
-                    voiceIntroPath: 'https://actions.google.com/sounds/v1/speech/hello_world.ogg',
-                  },
-                  {
-                    id: 'demo-2',
-                    otherUserName: 'Manzi Eric',
-                    otherUserAge: 25,
-                    conversationPhase: 2,
-                    lastMessage: 'Golden Bid Accepted! Mwatangiye...',
-                    expiresAt: new Date(Date.now() + 48 * 3600000).toISOString(),
-                    photoUrl: '/images/couple2.jpg',
-                    voiceIntroPath: 'https://actions.google.com/sounds/v1/speech/hello_world.ogg',
-                  },
-                ]).map((matchItem: any) => {
+                {realMatches.filter((matchItem: any) => chatSection === 'messages' && !Boolean(matchItem.lastMessage || matchItem.lastMessageAt || Number(matchItem.unreadCount) > 0)).length === realMatches.length && (
+                  <div className="rounded-2xl border border-dashed border-[#30363D] p-8 text-center text-sm text-[#A8A49E]">
+                    {chatSection === 'messages' ? 'No conversations yet. Open a match to start chatting.' : 'No matches yet. Discover people and connect.'}
+                  </div>
+                )}
+                {realMatches.filter((matchItem: any) => chatSection === 'matches' || Boolean(matchItem.lastMessage || matchItem.lastMessageAt || Number(matchItem.unreadCount) > 0)).map((matchItem: any) => {
                   const hoursLeft = Math.max(0, Math.round((new Date(matchItem.expiresAt).getTime() - Date.now()) / 3600000));
                   return (
                     <div
@@ -5222,7 +5206,7 @@ export default function AppScreen() {
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
                   <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Up to three photos are supported.</p>
-                  <input ref={profilePhotoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
+                  <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
                   <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 3} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
                   {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
                   {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
