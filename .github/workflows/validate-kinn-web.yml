@@ -33,7 +33,7 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Type-check KINN web
-        run: pnpm --filter @workspace/kin-web run typecheck
+      - name: Build workspace library declarations
+        run: pnpm run typecheck:libs
       - name: Build KINN web
         run: pnpm --filter @workspace/kin-web run build
