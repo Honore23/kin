@@ -602,8 +602,11 @@ router.post("/me/snooze", requireAuth, async (req, res) => {
     return;
   }
   const until = durationHours === null ? null : new Date(Date.now() + Number(durationHours) * 60 * 60 * 1000);
+  // Snooze affects discovery visibility only. Do not set profilePaused:
+  // that separate account-wide pause can otherwise keep a member hidden forever
+  // after the snooze timestamp expires.
   const [updated] = await db.update(profilesTable)
-    .set({ discoverySnoozedUntil: until, profilePaused: durationHours !== null })
+    .set({ discoverySnoozedUntil: until })
     .where(eq(profilesTable.id, userId)).returning();
   if (!updated) return res.status(404).json({ error: "not_found" });
   res.json({ snoozed: Boolean(until), discoverySnoozedUntil: until?.toISOString() ?? null });
