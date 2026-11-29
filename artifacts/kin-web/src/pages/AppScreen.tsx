@@ -5963,5 +5963,6 @@ export default function AppScreen() {
         />
       </Suspense>
     </div>
+    </div>
   );
 }
