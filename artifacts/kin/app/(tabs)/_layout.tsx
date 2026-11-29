@@ -63,7 +63,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="matches"
         options={{
-          title: t("matches.tabTitle"),
+          title: "Chats",
           tabBarIcon: ({ color, size }) => <TabIcon name="message-circle" color={color} size={size} />,
         }}
       />
