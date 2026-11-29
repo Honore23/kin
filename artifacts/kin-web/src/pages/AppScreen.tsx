@@ -1789,6 +1789,12 @@ export default function AppScreen() {
   }, []);
 
 
+  const orderedManagedPhotos = [...managedPhotos].sort((a: any, b: any) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
+
+  useEffect(() => {
+    if (token && activeTab === 'profile') void refreshManagedPhotos();
+  }, [token, activeTab]);
+
   async function refreshManagedPhotos() {
     if (!token) return;
     setManagedPhotosLoading(true); setManagedPhotosError('');
@@ -1836,7 +1842,7 @@ export default function AppScreen() {
     try {
       const response = await apiFetch(`/me/photos/${encodeURIComponent(photoId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) throw new Error('Could not delete this photo.');
-      setManagedPhotos((current) => current.filter((photo) => photo.id !== photoId));
+      await refreshManagedPhotos();
     } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Could not delete this photo.'); }
   }
 
@@ -4824,7 +4830,7 @@ export default function AppScreen() {
                   <div className="rounded-3xl border border-[#30363D] bg-gradient-to-br from-[#25151C] via-[#161B22] to-[#111827] p-5 flex flex-col gap-4">
                     <div className="flex items-center gap-4">
                       <div className="w-16 h-16 shrink-0 rounded-full bg-[#E94057]/15 border-2 border-[#E94057]/60 flex items-center justify-center text-2xl font-bold text-white">
-                        {String(marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'K').charAt(0).toUpperCase()}
+                        {orderedManagedPhotos[0]?.previewUrl ? <img src={orderedManagedPhotos[0].previewUrl} alt="Your primary profile" className="w-full h-full rounded-full object-cover" /> : String(marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'K').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="font-bold text-lg text-[#F0EDE6] truncate">{marriageProfile?.fullName || user?.user_metadata?.full_name || 'Your profile'}</h3>
@@ -4870,7 +4876,7 @@ export default function AppScreen() {
                       {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
                       {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
                       <div className="grid grid-cols-2 gap-3">
-                        {[...managedPhotos].sort((a: any, b: any) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0)).map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
+                        {orderedManagedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
                           {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
                           <div className="p-2 flex flex-col gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><div className="flex items-center justify-between gap-2">{!photo.isPrimary && <button type="button" onClick={() => void handleSetPrimaryProfilePhoto(photo.id)} className="text-xs font-semibold text-[#E94057]">Make primary</button>}<button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div></div>
                         </div>)}
@@ -4897,7 +4903,7 @@ export default function AppScreen() {
               {profileSection === 'preview' && (
                 <section className="flex flex-col gap-3">
                   <div className="rounded-2xl overflow-hidden border border-[#30363D] bg-[#161B22]">
-                    {managedPhotos[0]?.previewUrl ? <img src={managedPhotos[0].previewUrl} alt="Public profile primary photo" className="w-full max-h-[420px] object-cover" /> : <div className="aspect-[4/3] flex items-center justify-center text-sm text-[#8B949E]">Add a profile photo to complete your preview</div>}
+                    {orderedManagedPhotos[0]?.previewUrl ? <img src={orderedManagedPhotos[0].previewUrl} alt="Public profile primary photo" className="w-full max-h-[420px] object-cover" /> : <div className="aspect-[4/3] flex items-center justify-center text-sm text-[#8B949E]">Add a profile photo to complete your preview</div>}
                     <div className="p-4 flex flex-col gap-2">
                       <h3 className="text-xl font-bold">{marriageProfile?.fullName || 'Your name'}{marriageProfile?.age ? `, ${marriageProfile.age}` : ''}</h3>
                       {(marriageProfile?.city || marriageProfile?.district) && <p className="text-xs text-[#A8A49E]">{[marriageProfile.city, marriageProfile.district].filter(Boolean).join(', ')}</p>}
@@ -4906,7 +4912,7 @@ export default function AppScreen() {
                       <div className="text-[11px] text-[#A8A49E]">This preview shows profile information currently available to KINN. Discovery eligibility and privacy settings still apply.</div>
                     </div>
                   </div>
-                  {managedPhotos.length > 1 && <div className="grid grid-cols-2 gap-2">{managedPhotos.slice(1).map((photo: any, index: number) => photo.previewUrl ? <img key={photo.id} src={photo.previewUrl} alt={`Profile photo ${index + 2}`} className="w-full aspect-[3/4] rounded-xl object-cover" /> : null)}</div>}
+                  {orderedManagedPhotos.length > 1 && <div className="grid grid-cols-2 gap-2">{orderedManagedPhotos.slice(1).map((photo: any, index: number) => photo.previewUrl ? <img key={photo.id} src={photo.previewUrl} alt={`Profile photo ${index + 2}`} className="w-full aspect-[3/4] rounded-xl object-cover" /> : null)}</div>}
                   <button type="button" onClick={() => setProfileSection('edit')} className="rounded-xl border border-[#30363D] py-3 text-sm font-semibold">Edit profile</button>
                 </section>
               )}
