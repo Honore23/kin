@@ -344,6 +344,12 @@ export default function AppScreen() {
   const [complimentSentToast, setComplimentSentToast] = useState(false);
   const [isSelfieVerified, setIsSelfieVerified] = useState(false);
   const [selfieModalOpen, setSelfieModalOpen] = useState(false);
+  const [selfieCameraReady, setSelfieCameraReady] = useState(false);
+  const [selfieCameraError, setSelfieCameraError] = useState<string | null>(null);
+  const [isSubmittingSelfie, setIsSubmittingSelfie] = useState(false);
+  const selfieVideoRef = useRef<HTMLVideoElement | null>(null);
+  const selfieStreamRef = useRef<MediaStream | null>(null);
+  const selfieFileInputRef = useRef<HTMLInputElement | null>(null);
   const [isIncognito, setIsIncognito] = useState(false);
   const [dateModalOpen, setDateModalOpen] = useState(false);
   const [dateSpots, setDateSpots] = useState<Array<{ id: string; name: string; area: string; emoji: string }>>([]);
@@ -1626,18 +1632,129 @@ export default function AppScreen() {
     } catch {}
   }
 
-  async function handleVerifySelfie() {
-    if (!token) return;
+  function stopSelfieCamera() {
+    selfieStreamRef.current?.getTracks().forEach((track) => track.stop());
+    selfieStreamRef.current = null;
+    if (selfieVideoRef.current) selfieVideoRef.current.srcObject = null;
+    setSelfieCameraReady(false);
+  }
+
+  async function openSelfieCamera() {
+    setSelfieCameraError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setSelfieCameraError('Live camera is unavailable here. Use the phone camera option below.');
+      selfieFileInputRef.current?.click();
+      return;
+    }
     try {
-      const res = await apiFetch('/api/me/verify-selfie', {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } },
+      });
+      selfieStreamRef.current = stream;
+      if (selfieVideoRef.current) {
+        selfieVideoRef.current.srcObject = stream;
+        await selfieVideoRef.current.play();
+      }
+      setSelfieCameraReady(true);
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : '';
+      setSelfieCameraError(name === 'NotAllowedError'
+        ? 'Camera permission was denied. Allow camera access in browser settings, or use the phone camera option below.'
+        : 'Could not open the camera. Check camera availability or use the phone camera option below.');
+    }
+  }
+
+  async function submitSelfieBlob(blob: Blob) {
+    if (!token) return;
+    setIsSubmittingSelfie(true);
+    setSelfieCameraError(null);
+    try {
+      const uploadUrlRes = await apiFetch('/api/me/verify-selfie/upload-url', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) {
-        setIsSelfieVerified(true);
-        setSelfieModalOpen(false);
+      if (!uploadUrlRes.ok) {
+        const detail = await uploadUrlRes.json().catch(() => ({}));
+        throw new Error(detail.error || 'SELFIE_UPLOAD_URL_FAILED');
       }
-    } catch {}
+      const { uploadUrl, path } = await uploadUrlRes.json();
+      const uploadRes = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/jpeg' },
+        body: blob,
+      });
+      if (!uploadRes.ok) throw new Error('SELFIE_UPLOAD_FAILED');
+      const submitRes = await apiFetch('/api/me/verify-selfie', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ path }),
+      });
+      if (!submitRes.ok) {
+        const detail = await submitRes.json().catch(() => ({}));
+        throw new Error(detail.error || 'SELFIE_SUBMISSION_FAILED');
+      }
+      setIsSelfieVerified(false);
+      stopSelfieCamera();
+      setSelfieModalOpen(false);
+      window.alert('Your selfie was submitted. Verification is pending review.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      setSelfieCameraError(message === 'profile_setup_required'
+        ? 'Complete your name, date of birth, phone number and profile photo before verifying.'
+        : message === 'storage_not_configured'
+          ? 'Selfie verification is temporarily unavailable. Please try again later.'
+          : 'We could not submit your selfie. Please try again.');
+    } finally {
+      setIsSubmittingSelfie(false);
+    }
+  }
+
+  async function captureAndSubmitSelfie() {
+    const video = selfieVideoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setSelfieCameraError('The camera is not ready yet. Please wait and try again.');
+      return;
+    }
+    const size = Math.min(video.videoWidth, video.videoHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 800;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      setSelfieCameraError('Could not capture the camera image. Please try again.');
+      return;
+    }
+    context.drawImage(video, (video.videoWidth-size)/2, (video.videoHeight-size)/2, size, size, 0, 0, 800, 800);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.72));
+    if (!blob || blob.size > 500 * 1024) {
+      setSelfieCameraError('Could not prepare the selfie or image is too large. Please try again.');
+      return;
+    }
+    await submitSelfieBlob(blob);
+  }
+
+  async function handleSelfieFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const size = Math.min(bitmap.width, bitmap.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 800;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('CANVAS_UNAVAILABLE');
+      context.drawImage(bitmap, (bitmap.width-size)/2, (bitmap.height-size)/2, size, size, 0, 0, 800, 800);
+      bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.72));
+      if (!blob || blob.size > 500 * 1024) throw new Error('IMAGE_TOO_LARGE');
+      await submitSelfieBlob(blob);
+    } catch {
+      setSelfieCameraError('Could not use that photo. Please capture a new selfie.');
+    } finally {
+      event.target.value = '';
+    }
   }
 
   async function handleToggleIncognito() {
@@ -5549,22 +5666,26 @@ export default function AppScreen() {
 
       {/* Selfie Verification Modal */}
       {selfieModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-6 flex flex-col items-center text-center gap-4 shadow-2xl">
-            <div className="w-16 h-16 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8] flex items-center justify-center text-[#38BDF8]">
-              <Camera className="w-8 h-8" />
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-[#161B22] border border-[#30363D] rounded-3xl p-5 flex flex-col gap-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-[#F0EDE6]">{t('trust.smileCamera')}</h3>
+              <button type="button" onClick={() => { stopSelfieCamera(); setSelfieModalOpen(false); }} className="text-[#8B949E] p-2" aria-label="Close camera"><X className="w-5 h-5" /></button>
             </div>
-            <h3 className="font-serif text-lg font-bold text-[#F0EDE6]">{t('trust.smileCamera')}</h3>
-            <button
-              type="button"
-              onClick={handleVerifySelfie}
-              className="w-full py-3 rounded-full bg-[#38BDF8] text-[#0D1117] font-bold text-sm cursor-pointer"
-            >
-              {t('trust.verifyNow')}
-            </button>
-            <button type="button" onClick={() => setSelfieModalOpen(false)} className="text-xs text-[#8B949E] cursor-pointer">
-              {t('chat.cancel')}
-            </button>
+            <p className="text-sm text-[#A1A1AA]">Take a live selfie using your front camera. Your image is submitted privately for verification.</p>
+            <div className="w-full aspect-square overflow-hidden rounded-2xl bg-black border border-[#30363D] flex items-center justify-center">
+              <video ref={selfieVideoRef} autoPlay playsInline muted className={`w-full h-full object-cover ${selfieCameraReady ? '' : 'hidden'}`} />
+              {!selfieCameraReady && <Camera className="w-12 h-12 text-[#64748B]" />}
+            </div>
+            {selfieCameraError && <p role="alert" className="text-sm text-red-400">{selfieCameraError}</p>}
+            <input ref={selfieFileInputRef} type="file" accept="image/*" capture="user" onChange={handleSelfieFileChange} className="hidden" />
+            {!selfieCameraReady ? (
+              <button type="button" onClick={openSelfieCamera} disabled={isSubmittingSelfie} className="w-full py-3 rounded-full bg-[#38BDF8] text-[#0D1117] font-bold text-sm disabled:opacity-50"><Camera className="inline w-4 h-4 mr-2" />Open front camera</button>
+            ) : (
+              <button type="button" onClick={captureAndSubmitSelfie} disabled={isSubmittingSelfie} className="w-full py-3 rounded-full bg-[#38BDF8] text-[#0D1117] font-bold text-sm disabled:opacity-50">{isSubmittingSelfie ? 'Submitting…' : 'Capture and submit'}</button>
+            )}
+            <button type="button" onClick={() => selfieFileInputRef.current?.click()} disabled={isSubmittingSelfie} className="w-full py-2 text-sm text-[#CBD5E1]">Use phone camera instead</button>
+            {isSubmittingSelfie && <p className="text-xs text-center text-[#8B949E]">Uploading securely…</p>}
           </div>
         </div>
       )}
