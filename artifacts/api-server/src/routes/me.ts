@@ -372,9 +372,11 @@ router.patch("/me", requireAuth, async (req, res) => {
   }
 
   try {
-    let [updated] = await db
-      .update(profilesTable)
-      .set(updates as any)
+    // Resolve one canonical profile first. Updating with an OR predicate directly can
+    // update multiple legacy rows when email/Google identity records are duplicated.
+    const identityMatches = await db
+      .select({ id: profilesTable.id })
+      .from(profilesTable)
       .where(
         or(
           eq(profilesTable.id, userId),
@@ -382,7 +384,18 @@ router.patch("/me", requireAuth, async (req, res) => {
           eq(profilesTable.googleId, userId)
         )
       )
-      .returning();
+      .limit(10);
+    const targetProfile =
+      identityMatches.find((row) => row.id === userId) ??
+      identityMatches[0];
+
+    let updated = targetProfile
+      ? (await db
+          .update(profilesTable)
+          .set(updates as any)
+          .where(eq(profilesTable.id, targetProfile.id))
+          .returning())[0]
+      : undefined;
 
     if (!updated) {
       const fallbackPhone = userPhone || `user:${userId}`;
@@ -414,11 +427,24 @@ router.patch("/me", requireAuth, async (req, res) => {
 
     res.json(mapProfile(updated!));
   } catch (err: any) {
-    console.error("[PATCH /me] update failed", err);
+    console.error("[PATCH /me] update failed", {
+      code: err?.code ?? err?.cause?.code,
+      constraint: err?.constraint ?? err?.cause?.constraint,
+      message: err?.message,
+    });
+    const pgCode = err?.code ?? err?.cause?.code;
+    const constraint = String(err?.constraint ?? err?.cause?.constraint ?? "");
+    if (pgCode === "23505" && (constraint.includes("phone_number") || constraint.includes("profiles_phone"))) {
+      return res.status(409).json({
+        error: "conflict",
+        code: "PHONE_NUMBER_ALREADY_IN_USE",
+        message: "This phone number is already linked to another KINN account. Sign in to that account or use a different number.",
+      });
+    }
     return res.status(500).json({
       error: "server_error",
-      message: err?.message || "Failed to update profile",
-      detail: String(err),
+      code: "PROFILE_UPDATE_FAILED",
+      message: "We couldn't save your personal details. Please try again. If this continues, contact support with the error code.",
     });
   }
   return;
