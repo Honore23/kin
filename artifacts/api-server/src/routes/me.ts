@@ -76,6 +76,10 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
     language: (p as any).language ?? "en",
     bio: p.bio ?? null,
     tags: (p.tags as string[]) ?? [],
+    lifestyleDrinking: p.lifestyleDrinking ?? null,
+    lifestyleSmoking: p.lifestyleSmoking ?? null,
+    lifestyleExercise: p.lifestyleExercise ?? null,
+    lifestylePets: p.lifestylePets ?? null,
     voiceIntroPath: p.voiceIntroPath ?? null,
     voiceIntroDurationMs: p.voiceIntroDurationMs ?? null,
     voiceBioUrl: (p as any).voiceBioUrl ?? null,
@@ -433,6 +437,10 @@ router.post("/me/onboarding", requireAuth, async (req, res) => {
     fullName?: string;
     gender?: string;
     dateOfBirth?: string;
+    lifestyleDrinking?: string[];
+    lifestyleSmoking?: string[];
+    lifestyleExercise?: string[];
+    lifestylePets?: string[];
   };
 
   const [existingProfile] = await db
@@ -514,6 +522,21 @@ router.post("/me/onboarding", requireAuth, async (req, res) => {
       ["employed", "business"].includes(occupation.toLowerCase()) ? 2 : 3;
   }
   if (campusName) updates.campusName = campusName;
+  const lifestyleFields = [
+    ["lifestyleDrinking", ["Never", "Socially", "Often", "Prefer not to say"]],
+    ["lifestyleSmoking", ["Never", "Sometimes", "Regularly", "Prefer not to say"]],
+    ["lifestyleExercise", ["Often", "Sometimes", "Rarely", "Prefer not to say"]],
+    ["lifestylePets", ["Love pets", "Have pets", "No pets", "Allergic", "Prefer not to say"]],
+  ] as const;
+  for (const [field, allowedValues] of lifestyleFields) {
+    const value = body[field];
+    if (Array.isArray(value)) {
+      const cleaned = [...new Set(value.filter((item): item is string =>
+        typeof item === "string" && allowedValues.includes(item as never)
+      ))];
+      (updates as any)[field] = cleaned.length ? cleaned : null;
+    }
+  }
   if (primaryGoal && intentMap[primaryGoal]) {
     updates.primaryIntent = intentMap[primaryGoal];
     updates.intentClass = intentMap[primaryGoal];
