@@ -5339,8 +5339,8 @@ export default function AppScreen() {
             )}
 
           </div>
+          </div>
         )}
-      </div>
 
       {/* Five primary destinations */}
       <nav aria-label="Main navigation" className="h-16 px-2 bg-[#0D1117] border-t border-[#21262D] grid grid-cols-5 items-center z-20 shrink-0">
