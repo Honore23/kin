@@ -501,6 +501,7 @@ router.get("/posts", requireAuth, async (req, res) => {
 
     // Incognito authors are visible only to viewers who have already liked them.
     or(
+      eq(profilesTable.id, userId),
       eq(profilesTable.isIncognito, false),
       exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
         and(eq(interestsTable.fromUser, userId), eq(interestsTable.toUser, profilesTable.id))
