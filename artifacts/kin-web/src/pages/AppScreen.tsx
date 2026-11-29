@@ -193,6 +193,7 @@ export default function AppScreen() {
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(getCurrentLanguage());
 
   const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile'>('discover');
+  const [socialSegment, setSocialSegment] = useState<'feed' | 'trending'>('feed');
   const [rushModalOpen, setRushModalOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
@@ -2951,9 +2952,16 @@ export default function AppScreen() {
               </div>
             )}
             {activeTab === 'social' && (
-              <Suspense fallback={null}>
-                <StoriesBar token={token} />
-              </Suspense>
+              <>
+                <Suspense fallback={null}>
+                  <StoriesBar token={token} />
+                </Suspense>
+                <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
+                  <button type="button" onClick={() => setSocialSegment('feed')} className={`flex-1 rounded-full py-2 text-xs font-semibold ${socialSegment === 'feed' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E] bg-[#161B22]'}`}>Community</button>
+                  <button type="button" onClick={() => setSocialSegment('trending')} className={`flex-1 rounded-full py-2 text-xs font-semibold ${socialSegment === 'trending' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E] bg-[#161B22]'}`}>Trending</button>
+                </div>
+                {socialSegment === 'trending' && <div className="flex-1 min-h-0 overflow-y-auto"><Suspense fallback={null}><TrendingView token={token} onOpenMatch={handleOpenMatchById} /></Suspense></div>}
+              </>
             )}
             {/* Segmented Control */}
             {activeTab === 'discover' && <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
@@ -3010,7 +3018,7 @@ export default function AppScreen() {
                   }}
                 />
               </Suspense>
-            ) : (discoverSegment === 'forYou' || discoverSegment === 'posts') ? (
+            ) : (discoverSegment === 'forYou' || discoverSegment === 'posts') && (activeTab !== 'social' || socialSegment === 'feed') ? (
               <div className="flex-1 flex flex-col overflow-hidden">
                 {/* Notice bar & Create Post button */}
                 <div className="px-4 py-2 bg-[#161B22] border-b border-[#21262D] flex items-center justify-between text-xs text-[#A8A49E] shrink-0">
