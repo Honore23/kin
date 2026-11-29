@@ -37,7 +37,7 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { token, userId } = useAuth();
   const { t } = useTranslation();
-  const [selectedSegment, setSelectedSegment] = useState<"requests" | "forYou" | "swipe">("forYou");
+  const [selectedSegment, setSelectedSegment] = useState<"requests" | "forYou" | "swipe">("swipe");
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
@@ -443,17 +443,6 @@ export default function DiscoverScreen() {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "forYou" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("forYou")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[styles.segmentBtnText, selectedSegment === "forYou" && styles.segmentBtnTextActive]}
-          >
-            {t("discover.forYouTab")}
-          </Text>
-        </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.segmentBtn, selectedSegment === "swipe" && styles.segmentBtnActive]}
@@ -589,7 +578,6 @@ export default function DiscoverScreen() {
               )}
             </View>
           )}
-          <StoriesBar />
           <TeaserSwipeDeck
             candidates={candidates}
             onSwipeRight={handleSwipeRight}
