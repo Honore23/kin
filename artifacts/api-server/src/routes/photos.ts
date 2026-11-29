@@ -113,7 +113,7 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
   const userId      = (req as AuthedRequest).userId;
   const { photoId } = req.params;
 
-  const currentPhotos = await db.select({ id: profilePhotosTable.id })
+  const currentPhotos = await db.select()
     .from(profilePhotosTable)
     .where(eq(profilePhotosTable.userId, userId));
   if (currentPhotos.length <= 2) {
@@ -127,12 +127,7 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
 
   const deleted = await db
     .delete(profilePhotosTable)
-    .where(
-      and(
-        eq(profilePhotosTable.id,     String(photoId)),
-        eq(profilePhotosTable.userId, userId)
-      )
-    )
+    .where(and(eq(profilePhotosTable.id, String(photoId)), eq(profilePhotosTable.userId, userId)))
     .returning();
 
   if (deleted.length === 0) {
@@ -140,26 +135,22 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
     return;
   }
 
-
   if (deleted[0]?.storagePath) {
     try {
       const admin = getStorageAdmin();
-      if (admin) {
-        await admin.storage.from("profile-photos").remove([deleted[0].storagePath]);
-      }
+      if (admin) await admin.storage.from("profile-photos").remove([deleted[0].storagePath]);
     } catch (err) {
       console.warn("[DELETE /me/photos] storage removal failed:", err);
     }
   }
 
-  if (deleted[0]?.isPrimary) {
-    const [nextPrimary] = await db.select().from(profilePhotosTable)
-      .where(eq(profilePhotosTable.userId, userId));
-    if (nextPrimary) {
-      await db.update(profilePhotosTable)
-        .set({ isPrimary: true, isBlurred: false })
-        .where(and(eq(profilePhotosTable.id, nextPrimary.id), eq(profilePhotosTable.userId, userId)));
-    }
+  const remainingPhotos = currentPhotos
+    .filter((photo) => photo.id !== String(photoId))
+    .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  for (const [index, photo] of remainingPhotos.entries()) {
+    await db.update(profilePhotosTable)
+      .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index as any })
+      .where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
   }
 
   res.json({ message: "Photo deleted" });
