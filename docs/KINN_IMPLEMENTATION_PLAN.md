@@ -77,3 +77,5 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 - Moved lifestyle/vibe, bio, interests and voice intro controls into Edit profile; moved Free Tonight and Passport into Discovery preferences; moved incognito, contact blocking, hidden people, snooze, read receipts and hide-from-discovery into Privacy & safety; moved language and PWA install into App preferences; moved sign-out into Account.
 - Removed hard-coded trust score and institution badge from the profile identity card; display name now uses the authenticated profile data when available.
 - **Still pending:** wire full profile completion and public-profile preview; implement server-backed video management only after video APIs/schema are verified; complete account security/deactivation/deletion only with supported backend workflows; relocate name search into Discover and trending content into Social; verify typecheck/build and deployment health.
+
+- Added direct Photos access from the Profile overview and reset Profile to its overview whenever the Profile primary destination is selected.
