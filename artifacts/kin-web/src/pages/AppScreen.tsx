@@ -1812,7 +1812,7 @@ export default function AppScreen() {
     if (file.type !== 'image/jpeg') { setManagedPhotosError('Choose a JPEG image.'); return; }
     setPhotoUploadBusy(true); setManagedPhotosError('');
     try {
-      const slotIndex = Math.min(managedPhotos.length, 2);
+      const slotIndex = Math.min(managedPhotos.length, 5);
       const request = await apiFetch('/media/photo/upload-url', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ slotIndex }) });
       const upload = await request.json().catch(() => ({}));
       if (!request.ok) throw new Error(upload.message || 'Could not start photo upload.');
@@ -2865,7 +2865,7 @@ export default function AppScreen() {
 
   const profileCompletionItems = [
     { label: 'Name and basic details', complete: Boolean(marriageProfile?.fullName && marriageProfile?.dateOfBirth && marriageProfile?.gender) },
-    { label: 'Profile photo', complete: Number(marriageProfile?.photoCount ?? managedPhotos.length) > 0 },
+    { label: 'Profile photos (at least 2)', complete: Number(marriageProfile?.photoCount ?? managedPhotos.length) >= 2 },
     { label: 'Bio', complete: Boolean(marriageProfile?.bio?.trim()) },
     { label: 'Interests', complete: Array.isArray(marriageProfile?.tags) && marriageProfile.tags.length > 0 },
     { label: 'Relationship intention', complete: Boolean(marriageProfile?.primaryIntent) },
@@ -4757,7 +4757,7 @@ export default function AppScreen() {
                       <span className="text-[10px] text-[#8B949E] truncate">{adm.campus}</span>
                       {adm.introduction && <p className="line-clamp-3 text-[11px] leading-4 text-[#F0EDE6]">{adm.introduction}</p>}
                       <button type="button" onClick={() => void handleSendLikeMatchRequest(adm.id)} disabled={sendingLikeRequestId === adm.id || likeRequestSentIds.has(adm.id)} className="mt-1 w-full py-2 rounded-xl bg-[#E94057] text-white text-xs font-bold disabled:opacity-50">
-                        {likeRequestSentIds.has(adm.id) ? 'Request sent' : sendingLikeRequestId === adm.id ? 'Sending…' : 'Send match request'}
+                        {likeRequestSentIds.has(adm.id) ? 'Proposal sent' : sendingLikeRequestId === adm.id ? 'Sending…' : 'Send proposal'}
                       </button>
                       {isAdmirersUnblurred && <button type="button" onClick={() => handleInstantMatch(adm.id)} disabled={matchingAdmirerId === adm.id} className="w-full py-1.5 rounded-xl bg-[#3FB950] text-[#0D1117] text-xs font-bold disabled:opacity-50">{matchingAdmirerId === adm.id ? '...' : 'Match now'}</button>}
                     </div>
@@ -4871,9 +4871,9 @@ export default function AppScreen() {
               )}
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
-                  <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Up to three photos are supported.</p>
+                  <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Add up to six photos. At least two are required to complete your dating profile.</p>
                   <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
-                  <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 3} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
+                  <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 6} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
                   {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
                   {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
                   <div className="grid grid-cols-2 gap-3">
@@ -4883,7 +4883,7 @@ export default function AppScreen() {
                     </div>)}
                   </div>
                   {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
-                  <p className="text-[11px] text-[#8B949E]">The current server enforces a three-photo limit and a 500 KB JPEG storage limit. Video management will be added when secure video storage and moderation APIs exist.</p>
+                  <p className="text-[11px] text-[#8B949E]">You can add up to six JPEG photos (500 KB maximum each). Keep at least two photos on your profile; one will be your primary photo. Video management will be added when secure video storage and moderation APIs exist.</p>
                 </section>
               )}
               {profileSection === 'preview' && (
