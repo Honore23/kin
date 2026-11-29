@@ -353,11 +353,11 @@ router.patch("/me", requireAuth, async (req, res) => {
       .select({ count: sql<number>`count(*)::int` })
       .from(profilePhotosTable)
       .where(eq(profilePhotosTable.userId, userId));
-    if ((photoRow?.count ?? 0) === 0) {
+    if ((photoRow?.count ?? 0) < 2) {
       res.status(400).json({
         error: "photo_required",
         code: "PHOTO_REQUIRED",
-        message: "At least 1 profile photo is required.",
+        message: "At least 2 profile photos are required.",
       });
       return;
     }
