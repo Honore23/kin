@@ -192,7 +192,7 @@ export default function AppScreen() {
   const { t } = useTranslation();
   const [currentLang, setCurrentLang] = useState<SupportedLanguage>(getCurrentLanguage());
 
-  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'admirers' | 'trending' | 'matches' | 'serious' | 'profile'>('discover');
+  const [activeTab, setActiveTab] = useState<'discover' | 'social' | 'admirers' | 'matches' | 'serious' | 'profile'>('discover');
   const [socialSegment, setSocialSegment] = useState<'feed' | 'trending'>('feed');
   const [rushModalOpen, setRushModalOpen] = useState(false);
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
@@ -4782,12 +4782,6 @@ export default function AppScreen() {
           </div>
         )}
 
-        {/* TAB: TRENDING (MOST WANTED) */}
-        {activeTab === 'trending' && (
-          <Suspense fallback={null}>
-            <TrendingView token={token} onOpenMatch={handleOpenMatchById} />
-          </Suspense>
-        )}
         {activeTab === 'serious' && (
           <MarriageRoom
             token={token}
@@ -5528,7 +5522,7 @@ export default function AppScreen() {
             </button>
             <button
               type="button"
-              onClick={() => { setMainMenuOpen(false); setActiveTab('trending'); }}
+              onClick={() => { setMainMenuOpen(false); setActiveTab('social'); setSocialSegment('trending'); }}
               className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
             >
               <Trophy className="w-4 h-4 text-[#C9A84C]" />
