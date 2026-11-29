@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq, and, or, ne, desc, asc, inArray, sql } from "drizzle-orm";
+import { eq, and, or, ne, desc, asc, inArray, sql, exists } from "drizzle-orm";
 import {
   db,
   postsTable,
@@ -94,6 +94,12 @@ router.get("/feed", requireAuth, async (req, res) => {
         inArray(postsTable.moderationStatus, ["pending", "approved"]),
         eq(profilesTable.accountStatus, "active"),
         ne(postsTable.authorId, userId),
+        or(
+          eq(profilesTable.isIncognito, false),
+          exists(db.select({ id: interestsTable.id }).from(interestsTable).where(
+            and(eq(interestsTable.fromUser, userId), eq(interestsTable.toUser, profilesTable.id))
+          ))
+        ),
       ),
     )
     .orderBy(desc(postsTable.createdAt))
