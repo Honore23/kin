@@ -306,7 +306,7 @@ export default function AdmirersScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 10 }}>
         {(
           [
-            { key: "requests", label: "Requests" },
+            { key: "requests", label: t("discover.requestsTab") },
             { key: "all", label: t("activity.all") },
             { key: "likes", label: t("activity.likes") },
             { key: "compliments", label: t("activity.compliments") },
@@ -353,7 +353,7 @@ export default function AdmirersScreen() {
           ) : (
             <View style={styles.center}>
               <Feather name="inbox" size={42} color={Colors.boneGhost} />
-              <Text style={styles.emptyTitle}>No new requests</Text>
+              <Text style={styles.emptyTitle}>{t("requests.emptyTitle")}</Text>
               <Text style={{ color: Colors.boneDim, textAlign: "center", fontSize: 13 }}>
                 New people who want to connect will appear here.
               </Text>
