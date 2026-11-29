@@ -104,3 +104,10 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 5. Social: keep stories, posts, comments/reactions and Trending within Social; preserve the distinction between social follows and dating matches.
 6. International EAC readiness: do not advertise international support until country-aware phone verification, country/city discovery, language coverage (English, Kinyarwanda, Kiswahili, French), currency/payment handling, time zones and country-specific safety operations are implemented and tested.
 7. Release: require successful web build, source-to-deployment sync, production migration verification and user-reported Render smoke test before calling the batch production-ready.
+
+- Added Verification and Membership destinations inside Profile settings. Verification accurately distinguishes verified, pending, rejected and not-submitted states; a pending selfie is not prompted for duplicate submission. Membership shows the recorded Marriage Room expiry and links to the existing Marriage Room flow; payment history/cancellation remain unavailable until supported by payment APIs.
+- Updated the native app's post-auth route so a member whose selfie is `pending` can proceed through the remaining onboarding and into the app. Members who have not submitted or were rejected are directed back to Profile to submit/resubmit. Server-side discovery candidate queues continue to require verified selfie status.
+- Moved the main-menu Trending action into Social → Trending and removed the separate hidden Trending tab state/render path.
+- Confirmed deployment sync completed for commit `5f02f943f521b7d233e4aa68b2ea68d4ca9179d5`; the deployment repository's `main` ref matches that SHA.
+- Confirmed the KINN web production build workflow succeeded for commit `1c8492d93b9c4a34d9e218df4547807d0dacc487`; the latest navigation-only commit has a new validation run in progress.
+- Android APK workflow is running from commit `1c8492d93b9c4a34d9e218df4547807d0dacc487`; no APK artifact is claimed until the workflow finishes and uploads it.
