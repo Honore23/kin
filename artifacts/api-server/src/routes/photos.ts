@@ -28,6 +28,28 @@ router.get("/me/photos", requireAuth, async (req, res) => {
   res.json(photos.map(mapPhoto));
 });
 
+// PATCH /me/photos/:photoId/primary — make an owned photo the primary profile photo
+router.patch("/me/photos/:photoId/primary", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const photoId = String(req.params.photoId);
+  const [target] = await db.select().from(profilePhotosTable)
+    .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)))
+    .limit(1);
+  if (!target) {
+    res.status(404).json({ error: "not_found", code: "PHOTO_NOT_FOUND" });
+    return;
+  }
+
+  await db.update(profilePhotosTable)
+    .set({ isPrimary: false, isBlurred: true })
+    .where(eq(profilePhotosTable.userId, userId));
+  const [updated] = await db.update(profilePhotosTable)
+    .set({ isPrimary: true, isBlurred: false, sortOrder: 0 as any })
+    .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)))
+    .returning();
+  res.json(mapPhoto(updated!));
+});
+
 // POST /me/photos — accepts Supabase Storage URL or legacy base64
 router.post("/me/photos", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
