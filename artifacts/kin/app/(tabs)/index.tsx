@@ -429,32 +429,15 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      {/* Discover modes */}
-      <View style={styles.segmentContainer}>
-        <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "requests" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("requests")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[styles.segmentBtnText, selectedSegment === "requests" && styles.segmentBtnTextActive]}
-          >
-            {t("discover.requestsTab")}
-          </Text>
-        </TouchableOpacity>
-
-
-        <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "swipe" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("swipe")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[styles.segmentBtnText, selectedSegment === "swipe" && styles.segmentBtnTextActive]}
-          >
-            {t("discover.swipeTab")}
-          </Text>
-        </TouchableOpacity>
+      <View style={styles.discoveryIntro}>
+        <View>
+          <Text style={styles.discoveryTitle}>Discover</Text>
+          <Text style={styles.discoverySubtitle}>Meet people worth knowing.</Text>
+        </View>
+        <View style={styles.swipeCountPill}>
+          <Feather name="zap" size={12} color={Colors.gold} />
+          <Text style={styles.swipeCountText}>{swipesRemaining} left</Text>
+        </View>
       </View>
 
       {/* MATCH NOTIFICATION OVERLAY */}
@@ -887,6 +870,42 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 14,
     color: Colors.boneDim,
+  },
+  discoveryIntro: {
+    paddingHorizontal: 20,
+    paddingTop: 2,
+    paddingBottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  discoveryTitle: {
+    color: Colors.bone,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 23,
+    letterSpacing: -0.3,
+  },
+  discoverySubtitle: {
+    color: Colors.boneDim,
+    fontFamily: "Inter_400Regular",
+    fontSize: 11,
+    marginTop: 2,
+  },
+  swipeCountPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: Colors.inkRaised,
+    borderWidth: 1,
+    borderColor: Colors.goldDim,
+  },
+  swipeCountText: {
+    color: Colors.gold,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 11,
   },
   segmentContainer: {
     flexDirection: "row",
