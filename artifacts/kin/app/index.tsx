@@ -59,7 +59,10 @@ export default function IndexScreen() {
       return;
     }
 
-    if ((profile as any)?.selfieStatus !== "verified") {
+    // A submitted selfie under review is enough to continue onboarding and use the app.
+    // Discovery queues still require verified status on the server.
+    const selfieStatus = (profile as any)?.selfieStatus ?? "none";
+    if (selfieStatus !== "verified" && selfieStatus !== "pending") {
       router.replace("/(tabs)/profile");
       return;
     }
