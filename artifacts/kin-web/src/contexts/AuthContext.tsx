@@ -41,6 +41,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // A failed refresh/retry means the stored Supabase session is no longer usable.
+  // Keep the browser on a clear sign-in route instead of leaving protected screens broken.
+  useEffect(() => {
+    const handleExpired = () => {
+      void supabase.auth.signOut().finally(() => {
+        setSessionState(null);
+        setUser(null);
+        setToken(null);
+        setUserId(null);
+        setAuthTokenGetter(null);
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/signin')) {
+          window.location.assign('/signin?reason=session-expired');
+        }
+      });
+    };
+    window.addEventListener('kinn:session-expired', handleExpired);
+    return () => window.removeEventListener('kinn:session-expired', handleExpired);
+  }, []);
+
   // Restore initial Supabase session from localStorage
   useEffect(() => {
     let mounted = true;
