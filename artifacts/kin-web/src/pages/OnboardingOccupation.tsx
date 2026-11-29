@@ -81,9 +81,19 @@ export default function OnboardingOccupation() {
         let initialIntent = draft?.intent || '';
         if (!initialIntent && profile?.primaryIntent) {
           const pi = String(profile.primaryIntent).toLowerCase();
-          if (pi.includes('marriage')) initialIntent = 'marriage';
-          else if (pi.includes('serious') || pi.includes('long')) initialIntent = 'long_term';
-          else if (pi.includes('casual')) initialIntent = 'casual';
+          const intentValues: Record<string, string> = {
+            'long-term partner': 'long_term_partner',
+            'long-term, open to short': 'long_term_open_short',
+            'short-term, open to long': 'short_term_open_long',
+            'short-term fun': 'short_term_fun',
+            'new friends': 'new_friends',
+            'still figuring it out': 'figuring_it_out',
+          };
+          initialIntent = intentValues[pi] || (
+            pi.includes('marriage') ? 'long_term_partner' :
+            pi.includes('serious') || pi.includes('long') ? 'long_term_partner' :
+            pi.includes('casual') ? 'short_term_fun' : ''
+          );
         }
 
         if (initialOcc && !occupation) setOccupation(initialOcc);
