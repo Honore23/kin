@@ -262,7 +262,7 @@ export default function AppScreen() {
   const [chatSection, setChatSection] = useState<'messages' | 'matches'>('messages');
   const [sendingLikeRequestId, setSendingLikeRequestId] = useState<string | null>(null);
   const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
-  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences'>('overview');
+  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences' | 'account'>('overview');
   const [managedPhotos, setManagedPhotos] = useState<any[]>([]);
   const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
   const [managedPhotosError, setManagedPhotosError] = useState('');
@@ -4780,7 +4780,7 @@ export default function AppScreen() {
           <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : 'Settings'}</h2>
+                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : 'Settings'}</h2>
                 <button type="button" onClick={() => setProfileSection(profileSection === 'overview' ? 'settings' : 'overview')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'overview' ? 'Settings' : 'Back'}</button>
               </div>
 
@@ -4807,19 +4807,13 @@ export default function AppScreen() {
 
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center gap-3.5">
                 <div className="w-14 h-14 rounded-full bg-[#2563EB]/20 border border-[#2563EB] flex items-center justify-center text-[#2563EB] text-xl font-bold font-serif">
-                  {user?.email?.charAt(0).toUpperCase() || 'K'}
+                  {String(marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'K').charAt(0).toUpperCase()}
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-[#F0EDE6] truncate max-w-[200px]">
-                    {user?.email || 'kin.user@gmail.com'}
+                    {marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'KINN member'}
                   </h3>
                   <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                    <span className="bg-[#3FB950]/20 text-[#3FB950] text-[10px] font-bold px-2 py-0.5 rounded">
-                      {t('profile.trustScore', { score: 50 })}
-                    </span>
-                    <span className="bg-[#2563EB]/20 text-[#2563EB] text-[10px] font-bold px-2 py-0.5 rounded">
-                      {t('profile.urBadge')}
-                    </span>
                     {isSelfieVerified ? (
                       <span className="bg-[#38BDF8]/20 text-[#38BDF8] text-[10px] font-bold px-2 py-0.5 rounded">
                         {t('trust.verified')}
@@ -4865,6 +4859,7 @@ export default function AppScreen() {
                     { key: 'discovery', title: 'Discovery', detail: 'Availability, travel passport and visibility' },
                     { key: 'privacy', title: 'Privacy & safety', detail: 'Incognito, blocked contacts and hidden people' },
                     { key: 'preferences', title: 'App preferences', detail: 'Language and installation' },
+                    { key: 'account', title: 'Account', detail: 'Sign out and account access' },
                   ].map((item) => <button key={item.key} type="button" onClick={() => { setProfileSection(item.key as any); if (item.key === 'media') void refreshManagedPhotos(); }} className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 text-left">
                     <span className="block text-sm font-semibold text-[#F0EDE6]">{item.title}</span><span className="mt-1 block text-[11px] text-[#A8A49E]">{item.detail}</span>
                   </button>)}
@@ -5322,14 +5317,20 @@ export default function AppScreen() {
                 <button type="button" onClick={handleInstallPwa} className="w-full py-2.5 px-4 rounded-2xl bg-[#161B22] border border-[#2563EB]/40 text-xs font-bold text-[#38BDF8]">📲 {t('pwa.install')}</button>
               </section>}
 
-            {/* Sign Out Button */}
-            <button
-              onClick={handleSignOut}
-              className="w-full py-3.5 px-4 bg-[#E5534B]/15 border border-[#FF6B6B] rounded-full text-xs font-bold text-[#FF6B6B] flex items-center justify-center gap-2 hover:bg-[#E5534B]/25 transition-colors cursor-pointer mb-2"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>{t('profile.signOut')}</span>
-            </button>
+            {profileSection === 'account' && (
+              <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-3">
+                <p className="text-xs text-[#A8A49E]">Manage access to your KINN account on this device.</p>
+                
+                            <button
+                              onClick={handleSignOut}
+                              className="w-full py-3.5 px-4 bg-[#E5534B]/15 border border-[#FF6B6B] rounded-full text-xs font-bold text-[#FF6B6B] flex items-center justify-center gap-2 hover:bg-[#E5534B]/25 transition-colors cursor-pointer mb-2"
+                            >
+                              <LogOut className="w-4 h-4" />
+                              <span>{t('profile.signOut')}</span>
+                            </button>
+              </section>
+            )}
+
           </div>
         )}
       </div>
