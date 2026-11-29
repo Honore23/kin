@@ -4787,7 +4787,7 @@ export default function AppScreen() {
               {profileSection === 'overview' && (
               <>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <a
                   href="/onboarding/personal?edit=1"
                   className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2"
@@ -4795,6 +4795,14 @@ export default function AppScreen() {
                   <User className="w-4 h-4 text-[#38BDF8]" />
                   {t('profile.editDetails')}
                 </a>
+                <button
+                  type="button"
+                  onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }}
+                  className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Camera className="w-4 h-4 text-[#38BDF8]" />
+                  Photos
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('serious')}
@@ -5375,7 +5383,7 @@ export default function AppScreen() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('profile')}
+          onClick={() => { setActiveTab('profile'); setProfileSection('overview'); }}
           aria-current={activeTab === 'profile' ? 'page' : undefined}
           className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'profile' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
         >
