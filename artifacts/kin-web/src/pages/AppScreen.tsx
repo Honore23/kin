@@ -259,6 +259,10 @@ export default function AppScreen() {
   };
 
   const [selectedMatch, setSelectedMatch] = useState<any | null>(null);
+  const [chatSection, setChatSection] = useState<'messages' | 'matches'>('messages');
+  const [sendingLikeRequestId, setSendingLikeRequestId] = useState<string | null>(null);
+  const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
+  const [profileSection, setProfileSection] = useState<'profile' | 'settings'>('profile');
   const [chatMessages, setChatMessages] = useState<WebChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isSendingMessage, setIsSendingMessage] = useState(false);
@@ -1495,6 +1499,18 @@ export default function AppScreen() {
     } finally {
       setIsUnblurringAdmirers(false);
     }
+  }
+
+  async function handleSendLikeMatchRequest(admirerId: string) {
+    if (!token || sendingLikeRequestId) return;
+    setSendingLikeRequestId(admirerId);
+    try {
+      const res = await apiFetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ toUserId: admirerId }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Could not send match request.');
+      setLikeRequestSentIds((current) => new Set(current).add(admirerId));
+    } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not send match request.'); }
+    finally { setSendingLikeRequestId(null); }
   }
 
   async function handleInstantMatch(admirerId: string) {
@@ -3634,6 +3650,10 @@ export default function AppScreen() {
         {/* TAB 2: MATCHES & 3-PHASE CHAT */}
         {activeTab === 'matches' && (
           <div className={selectedMatch ? 'flex-1 flex flex-col min-h-0' : 'flex-1 flex flex-col px-4 pt-2 pb-4 gap-3'}>
+            {!selectedMatch && <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#161B22] p-1 border border-[#21262D]">
+              <button type="button" onClick={() => setChatSection('messages')} className={`rounded-xl py-2.5 text-sm font-semibold ${chatSection === 'messages' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Messages</button>
+              <button type="button" onClick={() => setChatSection('matches')} className={`rounded-xl py-2.5 text-sm font-semibold ${chatSection === 'matches' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Matches</button>
+            </div>}
             {selectedMatch ? (
               /* Active Conversation View */
               <div className="flex-1 flex flex-col min-h-0 relative">
@@ -4607,16 +4627,10 @@ export default function AppScreen() {
                       </div>
                       <span className="text-[10px] text-[#8B949E] truncate">{adm.campus}</span>
                       {adm.introduction && <p className="line-clamp-3 text-[11px] leading-4 text-[#F0EDE6]">{adm.introduction}</p>}
-                      {isAdmirersUnblurred && (
-                        <button
-                          type="button"
-                          onClick={() => handleInstantMatch(adm.id)}
-                          disabled={matchingAdmirerId === adm.id}
-                          className="mt-1 w-full py-1.5 rounded-xl bg-[#3FB950] text-[#0D1117] text-xs font-bold hover:opacity-90 cursor-pointer"
-                        >
-                          {matchingAdmirerId === adm.id ? '...' : t('admirers.matchInstantly')}
-                        </button>
-                      )}
+                      <button type="button" onClick={() => void handleSendLikeMatchRequest(adm.id)} disabled={sendingLikeRequestId === adm.id || likeRequestSentIds.has(adm.id)} className="mt-1 w-full py-2 rounded-xl bg-[#E94057] text-white text-xs font-bold disabled:opacity-50">
+                        {likeRequestSentIds.has(adm.id) ? 'Request sent' : sendingLikeRequestId === adm.id ? 'Sending…' : 'Send match request'}
+                      </button>
+                      {isAdmirersUnblurred && <button type="button" onClick={() => handleInstantMatch(adm.id)} disabled={matchingAdmirerId === adm.id} className="w-full py-1.5 rounded-xl bg-[#3FB950] text-[#0D1117] text-xs font-bold disabled:opacity-50">{matchingAdmirerId === adm.id ? '...' : 'Match now'}</button>}
                     </div>
                   </div>
                 ))}
@@ -4657,9 +4671,10 @@ export default function AppScreen() {
         {activeTab === 'profile' && (
           <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
             <div className="flex flex-col gap-4">
-              <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">
-                {t('profile.myProfile')}
-              </h2>
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'profile' ? t('profile.myProfile') : 'Settings'}</h2>
+                <button type="button" onClick={() => setProfileSection(profileSection === 'profile' ? 'settings' : 'profile')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'profile' ? 'Settings' : 'My profile'}</button>
+              </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <a
