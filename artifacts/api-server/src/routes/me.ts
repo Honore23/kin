@@ -61,8 +61,7 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
       p.fullName.trim().length > 0 &&
       p.dateOfBirth &&
       p.gender &&
-      p.gender.trim().length > 0 &&
-      p.selfieStatus === "verified"
+      p.gender.trim().length > 0
     ),
     phoneVerified: p.phoneVerified ?? false,
     idVerified: p.idVerified ?? false,
@@ -77,6 +76,10 @@ function mapProfile(p: typeof profilesTable.$inferSelect) {
     language: (p as any).language ?? "en",
     bio: p.bio ?? null,
     tags: (p.tags as string[]) ?? [],
+    lifestyleDrinking: p.lifestyleDrinking ?? null,
+    lifestyleSmoking: p.lifestyleSmoking ?? null,
+    lifestyleExercise: p.lifestyleExercise ?? null,
+    lifestylePets: p.lifestylePets ?? null,
     voiceIntroPath: p.voiceIntroPath ?? null,
     voiceIntroDurationMs: p.voiceIntroDurationMs ?? null,
     voiceBioUrl: (p as any).voiceBioUrl ?? null,
@@ -332,19 +335,6 @@ router.patch("/me", requireAuth, async (req, res) => {
   }
 
   if (updates.onboardingComplete === true) {
-    const [existingProfile] = await db
-      .select({ selfieStatus: profilesTable.selfieStatus })
-      .from(profilesTable)
-      .where(eq(profilesTable.id, userId))
-      .limit(1);
-    if (existingProfile?.selfieStatus !== "verified") {
-      res.status(400).json({
-        error: "SELFIE_VERIFICATION_REQUIRED",
-        message: "Selfie verification must be approved before onboarding can be completed",
-      });
-      return;
-    }
-
     const rwPhoneRegex = /^(07[2389]\d{7}|\+2507[2389]\d{7})$/;
     const candidatePhone = typeof updates.phoneNumber === "string"
       ? updates.phoneNumber
@@ -433,42 +423,46 @@ router.patch("/me", requireAuth, async (req, res) => {
   return;
 });
 
-// POST /me/onboarding — invisible tier classification
+// POST /me/onboarding — optional compatibility details; core eligibility remains required
 router.post("/me/onboarding", requireAuth, async (req, res) => {
   const authed = req as AuthedRequest;
   const userId = authed.userId;
   const userEmail = authed.userEmail;
   const userPhone = authed.userPhone;
-  let { occupation, locationType, primaryGoal, campusName, fullName, gender, dateOfBirth } =
-    req.body as {
-      occupation?: string;
-      locationType?: string;
-      primaryGoal?: string;
-      campusName?: string;
-      fullName?: string;
-      gender?: string;
-      dateOfBirth?: string;
-    };
+  const body = req.body as {
+    occupation?: string | null;
+    locationType?: string | null;
+    primaryGoal?: string | null;
+    campusName?: string | null;
+    fullName?: string;
+    gender?: string;
+    dateOfBirth?: string;
+    lifestyleDrinking?: string[];
+    lifestyleSmoking?: string[];
+    lifestyleExercise?: string[];
+    lifestylePets?: string[];
+  };
 
   const [existingProfile] = await db
     .select()
     .from(profilesTable)
-    .where(
-      or(
-        eq(profilesTable.id, userId),
-        userEmail ? eq(profilesTable.email, userEmail) : sql`false`,
-        eq(profilesTable.googleId, userId)
-      )
-    )
+    .where(or(
+      eq(profilesTable.id, userId),
+      userEmail ? eq(profilesTable.email, userEmail) : sql`false`,
+      eq(profilesTable.googleId, userId)
+    ))
     .limit(1);
 
-  fullName = fullName || existingProfile?.fullName || undefined;
-  gender = gender || existingProfile?.gender || undefined;
-  dateOfBirth = dateOfBirth || (existingProfile?.dateOfBirth ? String(existingProfile.dateOfBirth) : undefined);
-  locationType = locationType || (occupation === "Student" ? "Campus" : "City");
+  const fullName = body.fullName || existingProfile?.fullName || undefined;
+  const gender = body.gender || existingProfile?.gender || undefined;
+  const dateOfBirth = body.dateOfBirth || (existingProfile?.dateOfBirth ? String(existingProfile.dateOfBirth) : undefined);
+  const occupation = typeof body.occupation === "string" ? body.occupation.trim() : "";
+  const primaryGoal = typeof body.primaryGoal === "string" ? body.primaryGoal.trim() : "";
+  const campusName = typeof body.campusName === "string" ? body.campusName.trim() : "";
 
-  if (!occupation || !locationType || !primaryGoal || !fullName || !gender || !dateOfBirth) {
-    res.status(400).json({ error: "bad_request", message: "All onboarding fields are required" });
+  // These are core account requirements, not compatibility questions.
+  if (!fullName || !gender || !dateOfBirth) {
+    res.status(400).json({ error: "bad_request", message: "Complete your essential personal details first" });
     return;
   }
 
@@ -493,12 +487,7 @@ router.post("/me/onboarding", requireAuth, async (req, res) => {
     return;
   }
 
-  // Invisible tier classification
-  let hiddenTier = 1;
-  if (occupation === "Student") hiddenTier = 1;
-  else if (occupation === "Employed" || occupation === "Business") hiddenTier = 2;
-  else hiddenTier = 3;
-
+  // Preserve the user's existing values when optional questions are skipped.
   const intentMap: Record<string, string> = {
     "Serious Marriage": "Marriage",
     "Long-term Relationship": "Serious",
@@ -509,54 +498,83 @@ router.post("/me/onboarding", requireAuth, async (req, res) => {
     "Marriage": "Marriage",
     "Serious": "Serious",
     "Casual": "Casual",
+    "long_term_partner": "Long-term partner",
+    "long_term_open_short": "Long-term, open to short",
+    "short_term_open_long": "Short-term, open to long",
+    "short_term_fun": "Short-term fun",
+    "new_friends": "New friends",
+    "figuring_it_out": "Still figuring it out",
   };
-  const primaryIntent = intentMap[primaryGoal] ?? "Serious";
+
+  const updates: Record<string, unknown> = {
+    fullName,
+    gender,
+    dateOfBirth,
+    accountStatus: "active",
+    verifiedAdult: true,
+    onboardingComplete: true,
+  };
+
+  if (occupation) {
+    updates.faculty = occupation;
+    updates.hiddenTier =
+      occupation.toLowerCase() === "student" ? 1 :
+      ["employed", "business"].includes(occupation.toLowerCase()) ? 2 : 3;
+  }
+  if (campusName) updates.campusName = campusName;
+  const lifestyleFields = [
+    ["lifestyleDrinking", ["Never", "Socially", "Often", "Prefer not to say"]],
+    ["lifestyleSmoking", ["Never", "Sometimes", "Regularly", "Prefer not to say"]],
+    ["lifestyleExercise", ["Often", "Sometimes", "Rarely", "Prefer not to say"]],
+    ["lifestylePets", ["Love pets", "Have pets", "No pets", "Allergic", "Prefer not to say"]],
+  ] as const;
+  for (const [field, allowedValues] of lifestyleFields) {
+    const value = body[field];
+    if (Array.isArray(value)) {
+      const cleaned = [...new Set(value.filter((item): item is string =>
+        typeof item === "string" && allowedValues.includes(item as never)
+      ))];
+      (updates as any)[field] = cleaned.length ? cleaned : null;
+    }
+  }
+  if (primaryGoal && intentMap[primaryGoal]) {
+    updates.primaryIntent = intentMap[primaryGoal];
+    updates.intentClass = intentMap[primaryGoal];
+  } else if (primaryGoal) {
+    // Preserve new, explicit intention labels rather than coercing them into legacy buckets.
+    updates.primaryIntent = primaryGoal;
+    updates.intentClass = primaryGoal;
+  }
 
   let [updated] = await db
     .update(profilesTable)
-    .set({
-      hiddenTier: hiddenTier as any,
-      primaryIntent,
-      intentClass: primaryIntent,
-      faculty: occupation,
-      campusName: campusName ?? null,
-      fullName,
-      gender,
-      dateOfBirth,
-      accountStatus: "active",
-      verifiedAdult: true,
-      onboardingComplete: true,
-    })
-    .where(
-      or(
-        eq(profilesTable.id, userId),
-        userEmail ? eq(profilesTable.email, userEmail) : sql`false`,
-        eq(profilesTable.googleId, userId)
-      )
-    )
+    .set(updates as any)
+    .where(or(
+      eq(profilesTable.id, userId),
+      userEmail ? eq(profilesTable.email, userEmail) : sql`false`,
+      eq(profilesTable.googleId, userId)
+    ))
     .returning();
 
   if (!updated) {
     const fallbackPhone = userPhone || `user:${userId}`;
-    const fallbackEmail = userEmail || null;
-
     const [created] = await db
       .insert(profilesTable)
       .values({
         id: userId,
         phoneNumber: fallbackPhone,
-        email: fallbackEmail,
+        email: userEmail || null,
         googleId: userId,
         inviteCode: generateInviteCode(),
         tokensRemaining: 3,
         profileActive: true,
         accountStatus: "active",
         verifiedAdult: true,
-        hiddenTier: hiddenTier as any,
-        primaryIntent,
-        intentClass: primaryIntent,
-        faculty: occupation,
-        campusName: campusName ?? null,
+        hiddenTier: updates.hiddenTier ?? 1,
+        primaryIntent: updates.primaryIntent ?? null,
+        intentClass: updates.intentClass ?? null,
+        faculty: updates.faculty ?? null,
+        campusName: campusName || null,
         fullName,
         gender,
         dateOfBirth,
@@ -567,7 +585,11 @@ router.post("/me/onboarding", requireAuth, async (req, res) => {
     updated = created || (await db.select().from(profilesTable).where(eq(profilesTable.id, userId)).limit(1))[0];
   }
 
-  res.json(mapProfile(updated!));
+  if (!updated) {
+    res.status(404).json({ error: "not_found", message: "Profile not found" });
+    return;
+  }
+  res.json(mapProfile(updated));
 });
 
 // POST /me/pause

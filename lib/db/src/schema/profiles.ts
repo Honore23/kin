@@ -100,6 +100,10 @@ export const profilesTable = pgTable("profiles", {
   // Profile extras (optional)
   bio: text("bio"),
   tags: text("tags").array(),
+  lifestyleDrinking: text("lifestyle_drinking").array(),
+  lifestyleSmoking: text("lifestyle_smoking").array(),
+  lifestyleExercise: text("lifestyle_exercise").array(),
+  lifestylePets: text("lifestyle_pets").array(),
   voiceIntroPath: text("voice_intro_path"),
   voiceIntroDurationMs: integer("voice_intro_duration_ms"),
 
