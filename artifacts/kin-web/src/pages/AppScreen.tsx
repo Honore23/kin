@@ -262,7 +262,7 @@ export default function AppScreen() {
   const [chatSection, setChatSection] = useState<'messages' | 'matches'>('messages');
   const [sendingLikeRequestId, setSendingLikeRequestId] = useState<string | null>(null);
   const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
-  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences' | 'account'>('overview');
+  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences' | 'account' | 'preview'>('overview');
   const [managedPhotos, setManagedPhotos] = useState<any[]>([]);
   const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
   const [managedPhotosError, setManagedPhotosError] = useState('');
@@ -2862,6 +2862,19 @@ export default function AppScreen() {
     setLocation('/');
   }
 
+  const profileCompletionItems = [
+    { label: 'Name and basic details', complete: Boolean(marriageProfile?.fullName && marriageProfile?.dateOfBirth && marriageProfile?.gender) },
+    { label: 'Profile photo', complete: Number(marriageProfile?.photoCount ?? managedPhotos.length) > 0 },
+    { label: 'Bio', complete: Boolean(marriageProfile?.bio?.trim()) },
+    { label: 'Interests', complete: Array.isArray(marriageProfile?.tags) && marriageProfile.tags.length > 0 },
+    { label: 'Relationship intention', complete: Boolean(marriageProfile?.primaryIntent) },
+    { label: 'Languages', complete: Array.isArray(marriageProfile?.languages) && marriageProfile.languages.length > 0 },
+    { label: 'Voice introduction', complete: Boolean(marriageProfile?.voiceIntroPath || marriageProfile?.voiceBioUrl) },
+    { label: 'Lifestyle answers', complete: Boolean(marriageProfile?.lifestyleDrinking || marriageProfile?.lifestyleSmoking || marriageProfile?.lifestyleExercise || marriageProfile?.lifestylePets) },
+  ];
+  const completedProfileItems = profileCompletionItems.filter((item) => item.complete).length;
+  const profileCompletionPercent = Math.round((completedProfileItems / profileCompletionItems.length) * 100);
+
   if (accountStatus === 'banned') {
     return <AccountAppealPage token={token} onSignOut={() => void handleSignOut()} />;
   }
@@ -4780,7 +4793,7 @@ export default function AppScreen() {
           <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : 'Settings'}</h2>
+                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : profileSection === 'preview' ? 'Public profile preview' : 'Settings'}</h2>
                 <button type="button" onClick={() => setProfileSection(profileSection === 'overview' ? 'settings' : 'overview')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'overview' ? 'Settings' : 'Back'}</button>
               </div>
 
@@ -4839,6 +4852,19 @@ export default function AppScreen() {
                 </div>
               </div>
 
+              <section className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div><h3 className="text-sm font-bold">Profile strength</h3><p className="text-[11px] text-[#A8A49E]">{completedProfileItems} of {profileCompletionItems.length} sections completed</p></div>
+                  <span className="text-lg font-bold text-[#E94057]">{profileCompletionPercent}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-[#30363D] overflow-hidden"><div className="h-full rounded-full bg-[#E94057] transition-all" style={{ width: `${profileCompletionPercent}%` }} /></div>
+                <div className="grid grid-cols-2 gap-2">
+                  {profileCompletionItems.map((item) => <div key={item.label} className="flex items-center gap-1.5 text-[10px]"><span className={item.complete ? 'text-[#3FB950]' : 'text-[#8B949E]'}>{item.complete ? '✓' : '○'}</span><span className={item.complete ? 'text-[#A8A49E]' : 'text-[#F0EDE6]'}>{item.label}</span></div>)}
+                </div>
+                <button type="button" onClick={() => setProfileSection('edit')} className="w-full rounded-xl border border-[#30363D] py-2.5 text-xs font-bold">Complete my profile</button>
+              </section>
+              <button type="button" onClick={() => { setProfileSection('preview'); void refreshManagedPhotos(); }} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold">Preview public profile</button>
+
               </>
               )}
               {profileSection === 'media' && (
@@ -4856,6 +4882,22 @@ export default function AppScreen() {
                   </div>
                   {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
                   <p className="text-[11px] text-[#8B949E]">The current server enforces a three-photo limit and a 500 KB JPEG storage limit. Video management will be added when secure video storage and moderation APIs exist.</p>
+                </section>
+              )}
+              {profileSection === 'preview' && (
+                <section className="flex flex-col gap-3">
+                  <div className="rounded-2xl overflow-hidden border border-[#30363D] bg-[#161B22]">
+                    {managedPhotos[0]?.previewUrl ? <img src={managedPhotos[0].previewUrl} alt="Public profile primary photo" className="w-full max-h-[420px] object-cover" /> : <div className="aspect-[4/3] flex items-center justify-center text-sm text-[#8B949E]">Add a profile photo to complete your preview</div>}
+                    <div className="p-4 flex flex-col gap-2">
+                      <h3 className="text-xl font-bold">{marriageProfile?.fullName || 'Your name'}{marriageProfile?.age ? `, ${marriageProfile.age}` : ''}</h3>
+                      {(marriageProfile?.city || marriageProfile?.district) && <p className="text-xs text-[#A8A49E]">{[marriageProfile.city, marriageProfile.district].filter(Boolean).join(', ')}</p>}
+                      {marriageProfile?.bio && <p className="text-sm whitespace-pre-wrap">{marriageProfile.bio}</p>}
+                      {Array.isArray(marriageProfile?.tags) && marriageProfile.tags.length > 0 && <div className="flex flex-wrap gap-2">{marriageProfile.tags.map((tag: string) => <span key={tag} className="rounded-full bg-[#30363D] px-3 py-1 text-xs">{tag}</span>)}</div>}
+                      <div className="text-[11px] text-[#A8A49E]">This preview shows profile information currently available to KINN. Discovery eligibility and privacy settings still apply.</div>
+                    </div>
+                  </div>
+                  {managedPhotos.length > 1 && <div className="grid grid-cols-2 gap-2">{managedPhotos.slice(1).map((photo: any, index: number) => photo.previewUrl ? <img key={photo.id} src={photo.previewUrl} alt={`Profile photo ${index + 2}`} className="w-full aspect-[3/4] rounded-xl object-cover" /> : null)}</div>}
+                  <button type="button" onClick={() => setProfileSection('edit')} className="rounded-xl border border-[#30363D] py-3 text-sm font-semibold">Edit profile</button>
                 </section>
               )}
               {profileSection === 'settings' && (
