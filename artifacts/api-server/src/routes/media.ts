@@ -42,8 +42,13 @@ router.post("/media/photo/upload-url", requireAuth, async (req, res) => {
     .from(profilePhotosTable)
     .where(eq(profilePhotosTable.userId, userId));
 
-  const MAX_PHOTOS = 3;
+  const MAX_PHOTOS = 6;
   const reqSlot = typeof req.body?.slotIndex === "number" ? req.body.slotIndex : undefined;
+
+  if (reqSlot !== undefined && (!Number.isInteger(reqSlot) || reqSlot < 0 || reqSlot >= MAX_PHOTOS)) {
+    res.status(400).json({ error: "bad_request", code: "INVALID_PHOTO_SLOT", message: "Photo slot must be between 1 and 6" });
+    return;
+  }
 
   const isReplacing = reqSlot !== undefined && existingPhotos.some(p => p.sortOrder === reqSlot);
   if (!isReplacing && existingPhotos.length >= MAX_PHOTOS) {
@@ -133,6 +138,11 @@ router.post("/media/photo/confirm", requireAuth, async (req, res) => {
   }
 
   const slot = typeof slotIndex === "number" ? slotIndex : 0;
+  if (!Number.isInteger(slot) || slot < 0 || slot >= 6) {
+    await admin.storage.from("profile-photos").remove([path]);
+    res.status(400).json({ error: "bad_request", code: "INVALID_PHOTO_SLOT", message: "Photo slot must be between 1 and 6" });
+    return;
+  }
   const isPrimary = slot === 0;
 
   // If replacing existing photo in this slot, delete old object from storage
