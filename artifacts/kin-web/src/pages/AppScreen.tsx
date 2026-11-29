@@ -1840,6 +1840,22 @@ export default function AppScreen() {
     } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Could not delete this photo.'); }
   }
 
+  async function handleSetPrimaryProfilePhoto(photoId: string) {
+    if (!token) return;
+    setManagedPhotosError('');
+    try {
+      const response = await apiFetch(`/me/photos/${encodeURIComponent(photoId)}/primary`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'Could not set the primary photo.');
+      await refreshManagedPhotos();
+    } catch (error) {
+      setManagedPhotosError(error instanceof Error ? error.message : 'Could not set the primary photo.');
+    }
+  }
+
   async function handleToggleIncognito() {
     const next = !isIncognito;
     setIsIncognito(next);
@@ -4796,7 +4812,7 @@ export default function AppScreen() {
 
         {/* TAB 4: PROFILE & SETTINGS */}
         {activeTab === 'profile' && (
-          <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
+          <div className="flex-1 min-h-0 flex flex-col p-5 gap-4 overflow-y-auto">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : profileSection === 'preview' ? 'Public profile preview' : profileSection === 'verification' ? 'Verification' : profileSection === 'membership' ? 'Membership' : 'Settings'}</h2>
@@ -4854,9 +4870,9 @@ export default function AppScreen() {
                       {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
                       {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
                       <div className="grid grid-cols-2 gap-3">
-                        {managedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
+                        {[...managedPhotos].sort((a: any, b: any) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0)).map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
                           {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
-                          <div className="p-2 flex items-center justify-between gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div>
+                          <div className="p-2 flex flex-col gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><div className="flex items-center justify-between gap-2">{!photo.isPrimary && <button type="button" onClick={() => void handleSetPrimaryProfilePhoto(photo.id)} className="text-xs font-semibold text-[#E94057]">Make primary</button>}<button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div></div>
                         </div>)}
                       </div>
                       {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
