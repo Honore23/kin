@@ -111,3 +111,9 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 - Confirmed deployment sync completed for commit `5f02f943f521b7d233e4aa68b2ea68d4ca9179d5`; the deployment repository's `main` ref matches that SHA.
 - Confirmed the KINN web production build workflow succeeded for commit `1c8492d93b9c4a34d9e218df4547807d0dacc487`; the latest navigation-only commit has a new validation run in progress.
 - Android APK workflow is running from commit `1c8492d93b9c4a34d9e218df4547807d0dacc487`; no APK artifact is claimed until the workflow finishes and uploads it.
+
+### Privacy correctness audit — Incognito
+- Corrected the incognito predicate in both People discovery and the matchmaking queue: an incognito profile is now discoverable only by a viewer who has already liked that profile (the viewer is the interest sender). This reverses an earlier predicate that incorrectly checked whether the incognito member had liked the viewer.
+- Applied the same server-side rule to the Social post feed, legacy feed endpoint and Stories list. Members still see their own posts/stories while incognito.
+- Kept timed Snooze and hide-person distinct from Incognito; Snooze affects new discovery, hide is a reversible one-way exclusion, and Incognito controls visibility to non-liked members.
+- **Still requires runtime verification:** test with two accounts in each direction (A incognito → B not liked; B likes A; A likes B; hidden; snoozed; matched) and confirm no alternate API endpoint leaks a profile or story.
