@@ -4803,74 +4803,41 @@ export default function AppScreen() {
               </div>
 
               {profileSection === 'overview' && (
-              <div className="flex flex-col gap-4">
-
-              <div className="grid grid-cols-3 gap-2">
-                <a
-                  href="/onboarding/personal?edit=1"
-                  className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2"
-                >
-                  <User className="w-4 h-4 text-[#38BDF8]" />
-                  {t('profile.editDetails')}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }}
-                  className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Camera className="w-4 h-4 text-[#38BDF8]" />
-                  Photos
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('serious')}
-                  className="min-h-11 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs font-bold text-[#F0EDE6] flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Heart className="w-4 h-4 text-[#C9A84C]" />
-                  {t('marriage.title')}
-                </button>
-              </div>
-
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-full bg-[#2563EB]/20 border border-[#2563EB] flex items-center justify-center text-[#2563EB] text-xl font-bold font-serif">
-                  {String(marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'K').charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-[#F0EDE6] truncate max-w-[200px]">
-                    {marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'KINN member'}
-                  </h3>
-                  <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                    {isSelfieVerified ? (
-                      <span className="bg-[#38BDF8]/20 text-[#38BDF8] text-[10px] font-bold px-2 py-0.5 rounded">
-                        {t('trust.verified')}
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => { setSelfieModalOpen(true); void openSelfieCamera(); }}
-                        className="bg-[#C9A84C] text-[#0D1117] text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer"
-                      >
-                        {t('trust.getVerified')}
-                      </button>
-                    )}
+                <section className="flex flex-col gap-5">
+                  <div className="rounded-3xl border border-[#30363D] bg-gradient-to-br from-[#25151C] via-[#161B22] to-[#111827] p-5 flex flex-col gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-16 shrink-0 rounded-full bg-[#E94057]/15 border-2 border-[#E94057]/60 flex items-center justify-center text-2xl font-bold text-white">
+                        {String(marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'K').charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-bold text-lg text-[#F0EDE6] truncate">{marriageProfile?.fullName || user?.user_metadata?.full_name || 'Your profile'}</h3>
+                        <p className="text-xs text-[#A8A49E] truncate">{[marriageProfile?.city, marriageProfile?.district].filter(Boolean).join(', ') || user?.email || 'Make your profile yours'}</p>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {isSelfieVerified ? <span className="rounded-full bg-emerald-500/15 text-emerald-400 px-2 py-1 text-[10px] font-bold">Verified</span> : <button type="button" onClick={() => { setProfileSection('verification'); }} className="rounded-full bg-[#E94057] text-white px-2 py-1 text-[10px] font-bold">Get verified</button>}
+                          <span className="rounded-full bg-white/10 text-[#D1D5DB] px-2 py-1 text-[10px]">KINN member</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setProfileSection('preview')} className="flex-1 rounded-xl bg-white/10 border border-white/10 py-2.5 text-xs font-semibold text-white">Preview profile</button>
+                      <button type="button" onClick={() => setProfileSection('edit')} className="flex-1 rounded-xl bg-[#E94057] py-2.5 text-xs font-bold text-white">Edit profile</button>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              <section className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div><h3 className="text-sm font-bold">Profile strength</h3><p className="text-[11px] text-[#A8A49E]">{completedProfileItems} of {profileCompletionItems.length} sections completed</p></div>
-                  <span className="text-lg font-bold text-[#E94057]">{profileCompletionPercent}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-[#30363D] overflow-hidden"><div className="h-full rounded-full bg-[#E94057] transition-all" style={{ width: `${profileCompletionPercent}%` }} /></div>
-                <div className="grid grid-cols-2 gap-2">
-                  {profileCompletionItems.map((item) => <div key={item.label} className="flex items-center gap-1.5 text-[10px]"><span className={item.complete ? 'text-[#3FB950]' : 'text-[#8B949E]'}>{item.complete ? '✓' : '○'}</span><span className={item.complete ? 'text-[#A8A49E]' : 'text-[#F0EDE6]'}>{item.label}</span></div>)}
-                </div>
-                <button type="button" onClick={() => setProfileSection('edit')} className="w-full rounded-xl border border-[#30363D] py-2.5 text-xs font-bold">Complete my profile</button>
-              </section>
-              <button type="button" onClick={() => { setProfileSection('preview'); void refreshManagedPhotos(); }} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold">Preview public profile</button>
-
-              </div>
+                  <div className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
+                    <div className="flex justify-between items-center"><div><h3 className="text-sm font-bold">Profile strength</h3><p className="text-[11px] text-[#A8A49E]">{completedProfileItems} of {profileCompletionItems.length} details completed</p></div><span className="text-xl font-bold text-[#E94057]">{profileCompletionPercent}%</span></div>
+                    <div className="h-2 rounded-full bg-[#30363D] overflow-hidden"><div className="h-full rounded-full bg-[#E94057]" style={{ width: `${profileCompletionPercent}%` }} /></div>
+                    <div className="grid grid-cols-2 gap-2">{profileCompletionItems.map((item) => <div key={item.label} className="flex gap-1.5 items-center text-[10px]"><span className={item.complete ? 'text-emerald-400' : 'text-[#8B949E]'}>{item.complete ? '✓' : '○'}</span><span className={item.complete ? 'text-[#A8A49E]' : 'text-[#F0EDE6]'}>{item.label}</span></div>)}</div>
+                    <button type="button" onClick={() => setProfileSection('edit')} className="w-full rounded-xl border border-[#3B424C] py-2.5 text-xs font-semibold">Complete your profile</button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button type="button" onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><Camera className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Photos & videos</span><span className="block text-[11px] text-[#A8A49E] mt-1">Manage your profile media</span></button>
+                    <button type="button" onClick={() => setProfileSection('discovery')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><EyeOff className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Discovery controls</span><span className="block text-[11px] text-[#A8A49E] mt-1">Control who can find you</span></button>
+                    <button type="button" onClick={() => setProfileSection('privacy')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><Shield className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Privacy & safety</span><span className="block text-[11px] text-[#A8A49E] mt-1">Hidden people and safety</span></button>
+                    <button type="button" onClick={() => setProfileSection('verification')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><ShieldCheck className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Verification</span><span className="block text-[11px] text-[#A8A49E] mt-1">Build trust on KINN</span></button>
+                  </div>
+                  <button type="button" onClick={() => setProfileSection('settings')} className="w-full rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex items-center justify-between text-left"><span><span className="block text-sm font-bold">All settings</span><span className="block text-[11px] text-[#A8A49E] mt-1">Preferences, notifications, account and more</span></span><span className="text-[#E94057] text-lg">›</span></button>
+                  <button type="button" onClick={() => setActiveTab('serious')} className="w-full rounded-xl bg-[#1A1A2E] border border-[#C9A84C]/30 py-3 text-sm font-semibold text-[#C9A84C]"><Heart className="inline w-4 h-4 mr-2"/> {t('marriage.title')}</button>
+                </section>
               )}
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
@@ -4906,18 +4873,20 @@ export default function AppScreen() {
                 </section>
               )}
               {profileSection === 'settings' && (
-                <section className="grid grid-cols-2 gap-3">
+                <section className="flex flex-col gap-3">
+                  <p className="text-xs text-[#A8A49E]">Manage your KINN experience. Your profile, privacy and account controls are organised here.</p>
                   {[
-                    { key: 'edit', title: 'Edit profile', detail: 'Personal details, bio, interests and voice intro' },
-                    { key: 'media', title: 'Photos & media', detail: 'Manage profile photos' },
-                    { key: 'discovery', title: 'Discovery', detail: 'Availability, travel passport and visibility' },
-                    { key: 'privacy', title: 'Privacy & safety', detail: 'Incognito, blocked contacts and hidden people' },
-                    { key: 'preferences', title: 'App preferences', detail: 'Language and installation' },
-                    { key: 'verification', title: 'Verification', detail: 'Selfie review and verification status' },
-                    { key: 'membership', title: 'Membership', detail: 'Marriage Room access and plans' },
-                    { key: 'account', title: 'Account', detail: 'Sign out and account access' },
-                  ].map((item) => <button key={item.key} type="button" onClick={() => { setProfileSection(item.key as any); if (item.key === 'media') void refreshManagedPhotos(); }} className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 text-left">
-                    <span className="block text-sm font-semibold text-[#F0EDE6]">{item.title}</span><span className="mt-1 block text-[11px] text-[#A8A49E]">{item.detail}</span>
+                    { key: 'edit', title: 'Personal information', detail: 'Name, birthday, bio, interests and lifestyle', icon: User },
+                    { key: 'media', title: 'Photos & videos', detail: 'Upload, reorder and remove profile media', icon: Camera },
+                    { key: 'discovery', title: 'Discovery controls', detail: 'Snooze, availability and travel passport', icon: EyeOff },
+                    { key: 'privacy', title: 'Privacy & safety', detail: 'Incognito, hidden people and blocked contacts', icon: Shield },
+                    { key: 'preferences', title: 'App preferences', detail: 'Language and app experience', icon: Globe },
+                    { key: 'verification', title: 'Verification', detail: 'Identity and selfie verification', icon: ShieldCheck },
+                    { key: 'membership', title: 'Membership', detail: 'Marriage Room and premium access', icon: Star },
+                    { key: 'account', title: 'Account & security', detail: 'Sign out and account access', icon: Lock },
+                  ].map((item) => <button key={item.key} type="button" onClick={() => { setProfileSection(item.key as any); if (item.key === 'media') void refreshManagedPhotos(); }} className="w-full rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex items-center gap-3 text-left hover:border-[#E94057]/60 transition-colors">
+                    <span className="w-10 h-10 rounded-xl bg-[#E94057]/10 flex items-center justify-center shrink-0"><item.icon className="w-5 h-5 text-[#E94057]"/></span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#F0EDE6]">{item.title}</span><span className="mt-1 block text-[11px] text-[#A8A49E]">{item.detail}</span></span><span className="text-[#8B949E] text-lg">›</span>
                   </button>)}
                 </section>
               )}
