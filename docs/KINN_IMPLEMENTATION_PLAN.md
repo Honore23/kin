@@ -60,3 +60,15 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 - Request eligibility, anti-spam limits, duplicate protection and reciprocal match creation remain server-authoritative.
 - Every schema change is a reviewed, versioned Supabase migration. Render pre-deploy migration execution must succeed before release; never use an unreviewed schema push against production.
 - Do not claim a feature is complete until API, persistence, authorization, UI and tests are all present.
+
+## Implementation log — 2026-11-29
+
+- Added the profile overview/media/settings sections to the web app.
+- Added authenticated profile photo loading, JPEG upload and deletion using existing media endpoints.
+- Split the Chats view into Messages and Matches, filtering message-less matches out of Messages.
+- Added discovery snooze controls (24 hours, 3 days, 7 days, resume) and a hidden-people manager to Settings.
+- Added a Hide action to People discovery cards; existing matches and chats are intentionally retained.
+- Enforced candidate snooze expiry and Incognito visibility in the People discovery API.
+- Kept timed snooze separate from the account-wide pause flag so expiry restores discovery automatically.
+- GitHub main-to-deployment-repository synchronization workflow completed successfully for commit `1b634353fc2bcfe10be31b60d1721706d4a70b54`.
+- **Not yet verified:** production database migration execution, Render deployment health, full TypeScript/build checks, and end-to-end privacy tests.
