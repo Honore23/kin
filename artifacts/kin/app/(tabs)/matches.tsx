@@ -40,7 +40,10 @@ export default function MatchesScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop, paddingHorizontal: 24 }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("matches.tabTitle")}</Text>
+        <View style={{ gap: 3 }}>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Chats</Text>
+          <Text style={{ color: colors.mutedForeground, fontSize: 12 }}>Your connections and conversations</Text>
+        </View>
       </View>
 
       <FlatList

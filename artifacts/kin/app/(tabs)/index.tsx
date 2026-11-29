@@ -2,9 +2,6 @@ import { Feather } from "@expo/vector-icons";
 import {
   useGetMatchQueue,
   useGetMe,
-  useGetPendingRequests,
-  useAcceptTalkRequest,
-  useDeclineTalkRequest,
 } from "@workspace/api-client-react";
 import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
@@ -24,9 +21,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { KLogo } from "@/components/KLogo";
 import { TeaserCandidate, TeaserSwipeDeck } from "@/components/TeaserSwipeDeck";
-import { PostsFeed } from "@/components/PostsFeed";
-import { PendingRequestCard, type PendingRequestItem } from "@/components/PendingRequestCard";
-import { StoriesBar } from "@/components/StoriesBar";
 import { Colors } from "@/constants/colors";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation, changeLanguage, getCurrentLanguage } from "@workspace/i18n";
@@ -35,9 +29,8 @@ type ReactionType = "campus" | "coffee" | "serious";
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
-  const { token, userId } = useAuth();
+  const { token } = useAuth();
   const { t } = useTranslation();
-  const [selectedSegment, setSelectedSegment] = useState<"requests" | "forYou" | "swipe">("forYou");
   const [mainMenuOpen, setMainMenuOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
@@ -85,54 +78,6 @@ export default function DiscoverScreen() {
       } as any,
     }
   );
-
-  const {
-    data: pendingRequests = [],
-    refetch: refetchRequests,
-    isLoading: isLoadingRequests,
-  } = useGetPendingRequests(
-    {
-      query: {
-        enabled: Boolean(token),
-        staleTime: 30_000,
-        refetchOnMount: true,
-      } as any,
-    }
-  );
-
-  const { mutate: acceptRequest, isPending: isAcceptingRequest } = useAcceptTalkRequest();
-  const { mutate: declineRequest, isPending: isDecliningRequest } = useDeclineTalkRequest();
-
-  const currentPendingRequest =
-    Array.isArray(pendingRequests) && pendingRequests.length > 0
-      ? (pendingRequests[0] as PendingRequestItem)
-      : null;
-
-  const handleAcceptRequest = (requestId: string) => {
-    acceptRequest(
-      { requestId },
-      {
-        onSuccess: (data: any) => {
-          refetchRequests();
-          refetch();
-          if (data?.matchId) {
-            router.push(`/match/${data.matchId}`);
-          }
-        },
-      }
-    );
-  };
-
-  const handleDeclineRequest = (requestId: string) => {
-    declineRequest(
-      { requestId },
-      {
-        onSuccess: () => {
-          refetchRequests();
-        },
-      }
-    );
-  };
 
   const [matchNotification, setMatchNotification] = useState<string | null>(null);
   const [swipesRemaining, setSwipesRemaining] = useState<number>(25);
@@ -429,43 +374,15 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      {/* Discover modes */}
-      <View style={styles.segmentContainer}>
-        <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "requests" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("requests")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[styles.segmentBtnText, selectedSegment === "requests" && styles.segmentBtnTextActive]}
-          >
-            {t("discover.requestsTab")}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "forYou" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("forYou")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[styles.segmentBtnText, selectedSegment === "forYou" && styles.segmentBtnTextActive]}
-          >
-            {t("discover.forYouTab")}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.segmentBtn, selectedSegment === "swipe" && styles.segmentBtnActive]}
-          onPress={() => setSelectedSegment("swipe")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[styles.segmentBtnText, selectedSegment === "swipe" && styles.segmentBtnTextActive]}
-          >
-            {t("discover.swipeTab")}
-          </Text>
-        </TouchableOpacity>
+      <View style={styles.discoveryIntro}>
+        <View>
+          <Text style={styles.discoveryTitle}>{t("discover.tabTitle")}</Text>
+          <Text style={styles.discoverySubtitle}>Meet people worth knowing.</Text>
+        </View>
+        <View style={styles.swipeCountPill}>
+          <Feather name="zap" size={12} color={Colors.gold} />
+          <Text style={styles.swipeCountText}>{swipesRemaining} left</Text>
+        </View>
       </View>
 
       {/* MATCH NOTIFICATION OVERLAY */}
@@ -490,39 +407,6 @@ export default function DiscoverScreen() {
               {t("discover.completeProfile")}
             </Text>
           </TouchableOpacity>
-        </View>
-      ) : selectedSegment === "requests" ? currentPendingRequest ? (
-        <PendingRequestCard
-          request={currentPendingRequest}
-          onAccept={handleAcceptRequest}
-          onDecline={handleDeclineRequest}
-          isAccepting={isAcceptingRequest}
-          isDeclining={isDecliningRequest}
-        />
-      ) : isLoadingRequests ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={Colors.trust} size="large" />
-        </View>
-      ) : (
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 32 }}>
-          <Feather name="message-circle" size={36} color={Colors.boneDim} />
-          <Text style={{ color: Colors.boneDim, fontFamily: "Inter_500Medium", fontSize: 14, textAlign: "center" }}>
-            {t("requests.emptyTitle")}
-          </Text>
-          <TouchableOpacity
-            onPress={() => setSelectedSegment("swipe")}
-            style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: Colors.inkRaised, borderWidth: 1, borderColor: Colors.goldDim }}
-            activeOpacity={0.8}
-          >
-            <Text style={{ color: Colors.gold, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
-              {t("discover.swipeTab")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : selectedSegment === "forYou" ? (
-        <View style={{ flex: 1 }}>
-          <StoriesBar />
-          <PostsFeed apiBaseUrl={apiBaseUrl} token={token} userId={userId ?? null} />
         </View>
       ) : isLoading ? (
         <View style={styles.center}>
@@ -589,7 +473,6 @@ export default function DiscoverScreen() {
               )}
             </View>
           )}
-          <StoriesBar />
           <TeaserSwipeDeck
             candidates={candidates}
             onSwipeRight={handleSwipeRight}
@@ -899,6 +782,42 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 14,
     color: Colors.boneDim,
+  },
+  discoveryIntro: {
+    paddingHorizontal: 20,
+    paddingTop: 2,
+    paddingBottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  discoveryTitle: {
+    color: Colors.bone,
+    fontFamily: "Fraunces_700Bold",
+    fontSize: 23,
+    letterSpacing: -0.3,
+  },
+  discoverySubtitle: {
+    color: Colors.boneDim,
+    fontFamily: "Inter_400Regular",
+    fontSize: 11,
+    marginTop: 2,
+  },
+  swipeCountPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: Colors.inkRaised,
+    borderWidth: 1,
+    borderColor: Colors.goldDim,
+  },
+  swipeCountText: {
+    color: Colors.gold,
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 11,
   },
   segmentContainer: {
     flexDirection: "row",
