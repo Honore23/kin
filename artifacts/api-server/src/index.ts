@@ -19,6 +19,31 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function ensureDatabaseSchema() {
   try {
+    // Keep the live Render/Postgres schema aligned with every profile field
+    // selected by Drizzle. These statements are idempotent and safe on existing data.
+    await pool.query(`
+      ALTER TABLE profiles
+        ADD COLUMN IF NOT EXISTS discovery_snoozed_until TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS language TEXT NOT NULL DEFAULT 'en',
+        ADD COLUMN IF NOT EXISTS read_receipts_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS hide_from_people BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS preferred_gender TEXT NOT NULL DEFAULT 'any',
+        ADD COLUMN IF NOT EXISTS preferred_min_age SMALLINT NOT NULL DEFAULT 18,
+        ADD COLUMN IF NOT EXISTS preferred_max_age SMALLINT NOT NULL DEFAULT 99,
+        ADD COLUMN IF NOT EXISTS preferred_distance_km INTEGER NOT NULL DEFAULT 100,
+        ADD COLUMN IF NOT EXISTS marriage_room_until TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS bio TEXT,
+        ADD COLUMN IF NOT EXISTS tags TEXT[],
+        ADD COLUMN IF NOT EXISTS lifestyle_drinking TEXT[],
+        ADD COLUMN IF NOT EXISTS lifestyle_smoking TEXT[],
+        ADD COLUMN IF NOT EXISTS lifestyle_exercise TEXT[],
+        ADD COLUMN IF NOT EXISTS lifestyle_pets TEXT[],
+        ADD COLUMN IF NOT EXISTS voice_intro_path TEXT,
+        ADD COLUMN IF NOT EXISTS voice_intro_duration_ms INTEGER,
+        ADD COLUMN IF NOT EXISTS profile_active BOOLEAN NOT NULL DEFAULT TRUE,
+        ADD COLUMN IF NOT EXISTS profile_paused BOOLEAN NOT NULL DEFAULT FALSE,
+        ADD COLUMN IF NOT EXISTS onboarding_complete BOOLEAN NOT NULL DEFAULT FALSE;
+    `);
     await pool.query("ALTER TABLE profiles ALTER COLUMN phone_number DROP NOT NULL;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bonus_swipes_today INTEGER DEFAULT 0;");
     await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bonus_swipes_date TEXT;");
