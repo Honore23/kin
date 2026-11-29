@@ -38,6 +38,9 @@ export default function OnboardingOccupation() {
 
   const [occupation, setOccupation] = useState('');
   const [intent, setIntent] = useState('');
+  const [lifestyle, setLifestyle] = useState<Record<string, string[]>>({
+    lifestyleDrinking: [], lifestyleSmoking: [], lifestyleExercise: [], lifestylePets: [],
+  });
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -98,6 +101,14 @@ export default function OnboardingOccupation() {
 
         if (initialOcc && !occupation) setOccupation(initialOcc);
         if (initialIntent) setIntent(initialIntent);
+        if (profile) {
+          setLifestyle({
+            lifestyleDrinking: profile.lifestyleDrinking || [],
+            lifestyleSmoking: profile.lifestyleSmoking || [],
+            lifestyleExercise: profile.lifestyleExercise || [],
+            lifestylePets: profile.lifestylePets || [],
+          });
+        }
       } catch {}
     }
 
@@ -170,6 +181,9 @@ export default function OnboardingOccupation() {
           ...(occupationValue ? { occupation: occupationValue } : {}),
           ...(intentValue ? { primaryGoal: intentValue } : {}),
           ...(occupationValue ? { locationType: occupationValue === 'Student' ? 'Campus' : 'City' } : {}),
+          ...(!skipOptional ? lifestyle : {
+            lifestyleDrinking: [], lifestyleSmoking: [], lifestyleExercise: [], lifestylePets: [],
+          }),
         }),
       });
 
@@ -266,6 +280,47 @@ export default function OnboardingOccupation() {
             ))}
           </div>
         </div>
+
+
+        {/* Optional lifestyle compatibility */}
+        <section className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[#F0EDE6]">Your lifestyle</h2>
+            <span className="text-[10px] text-[#8B949E]">All optional · Choose any that fit</span>
+          </div>
+          {([
+            { key: 'lifestyleDrinking', title: 'Drinking', options: ['Never', 'Socially', 'Often', 'Prefer not to say'] },
+            { key: 'lifestyleSmoking', title: 'Smoking', options: ['Never', 'Sometimes', 'Regularly', 'Prefer not to say'] },
+            { key: 'lifestyleExercise', title: 'Exercise', options: ['Often', 'Sometimes', 'Rarely', 'Prefer not to say'] },
+            { key: 'lifestylePets', title: 'Pets', options: ['Love pets', 'Have pets', 'No pets', 'Allergic', 'Prefer not to say'] },
+          ] as const).map((question) => (
+            <div key={question.key} className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#A8A49E]">{question.title}</h3>
+              <div className="flex flex-wrap gap-2">
+                {question.options.map((option) => {
+                  const selected = lifestyle[question.key].includes(option);
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setLifestyle((current) => {
+                        const values = current[question.key];
+                        const next = selected ? values.filter((item) => item !== option) : [...values.filter((item) => item !== 'Prefer not to say' && option !== 'Prefer not to say'), option];
+                        return { ...current, [question.key]: next };
+                      })}
+                      className={`px-3 py-2 rounded-full border text-xs font-medium transition-all ${
+                        selected ? 'border-[#E94057] bg-[#E94057]/15 text-white' : 'border-[#30363D] bg-[#161B22] text-[#B8C0CC]'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </section>
 
         {/* Mandatory Profile Photo */}
         <div className="flex flex-col gap-1.5">
