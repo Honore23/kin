@@ -160,6 +160,10 @@ export default function OnboardingOccupation() {
 
   async function handleSubmit(e: React.FormEvent, skipOptional = false) {
     e.preventDefault();
+    if (!skipOptional && lifestyleAnswered < 4) {
+      setError('Answer all four lifestyle questions or choose Skip.');
+      return;
+    }
     if (!hasPhoto) {
       setError(t('onboarding.occupation.photoRequired'));
       return;
@@ -265,4 +269,5 @@ export default function OnboardingOccupation() {
         </button>
       </footer>
     </div>
-  );}
+  );
+}
