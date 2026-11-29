@@ -286,7 +286,7 @@ export default function OnboardingOccupation() {
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[#F0EDE6]">Your lifestyle</h2>
-            <span className="text-[10px] text-[#8B949E]">All optional · Choose any that fit</span>
+            <span className="text-[10px] text-[#8B949E]">All optional · Choose one per question</span>
           </div>
           {([
             { key: 'lifestyleDrinking', title: 'Drinking', options: ['Never', 'Socially', 'Often', 'Prefer not to say'] },
@@ -306,7 +306,7 @@ export default function OnboardingOccupation() {
                       aria-pressed={selected}
                       onClick={() => setLifestyle((current) => {
                         const values = current[question.key];
-                        const next = selected ? values.filter((item) => item !== option) : [...values.filter((item) => item !== 'Prefer not to say' && option !== 'Prefer not to say'), option];
+                        const next = selected ? [] : [option];
                         return { ...current, [question.key]: next };
                       })}
                       className={`px-3 py-2 rounded-full border text-xs font-medium transition-all ${
