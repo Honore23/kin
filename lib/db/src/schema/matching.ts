@@ -62,3 +62,13 @@ export type Pass = typeof passesTable.$inferSelect;
 export type InsertPass = typeof passesTable.$inferInsert;
 export type Match = typeof matchesTable.$inferSelect;
 export type InsertMatch = typeof matchesTable.$inferInsert;
+
+
+export const hiddenProfilesTable = pgTable("hidden_profiles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
+  hiddenUserId: uuid("hidden_user_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  unique("unique_hidden_profile_pair").on(table.userId, table.hiddenUserId),
+]);
