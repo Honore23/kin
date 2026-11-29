@@ -6,6 +6,9 @@ export const API_BASE =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) ||
   DEFAULT_API_URL;
 
+let refreshInFlight: Promise<string | null> | null = null;
+let authExpiryNotified = false;
+
 export function apiUrl(path: string): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   if (cleanPath.startsWith("http://") || cleanPath.startsWith("https://")) {
@@ -14,22 +17,64 @@ export function apiUrl(path: string): string {
   return `${API_BASE}${cleanPath}`;
 }
 
-export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  const headers = new Headers(init?.headers);
+async function currentAccessToken(): Promise<string | null> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
 
-  if (!headers.has("Authorization")) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.access_token) {
-        headers.set("Authorization", `Bearer ${session.access_token}`);
+async function refreshAccessToken(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const { data, error } = await supabase.auth.refreshSession();
+        if (error || !data.session?.access_token) return null;
+        return data.session.access_token;
+      } catch {
+        return null;
+      } finally {
+        refreshInFlight = null;
       }
-    } catch {
-      // Ignore session fetch errors
-    }
+    })();
+  }
+  return refreshInFlight;
+}
+
+function notifySessionExpired() {
+  if (authExpiryNotified || typeof window === "undefined") return;
+  authExpiryNotified = true;
+  window.dispatchEvent(new CustomEvent("kinn:session-expired"));
+}
+
+/**
+ * Authenticated API requests get one silent Supabase refresh/retry on 401.
+ * A second 401 ends the session once; other HTTP failures are left untouched.
+ */
+export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const url = apiUrl(path);
+  const originalHeaders = new Headers(init?.headers);
+  const token = await currentAccessToken();
+  if (token) originalHeaders.set("Authorization", `Bearer ${token}`);
+
+  const firstResponse = await fetch(url, { ...init, headers: originalHeaders });
+  if (firstResponse.status !== 401) {
+    if (firstResponse.ok) authExpiryNotified = false;
+    return firstResponse;
   }
 
-  return fetch(apiUrl(path), {
-    ...init,
-    headers,
-  });
+  const refreshedToken = await refreshAccessToken();
+  if (!refreshedToken) {
+    notifySessionExpired();
+    return firstResponse;
+  }
+
+  const retryHeaders = new Headers(init?.headers);
+  retryHeaders.set("Authorization", `Bearer ${refreshedToken}`);
+  const retryResponse = await fetch(url, { ...init, headers: retryHeaders });
+  if (retryResponse.status === 401) notifySessionExpired();
+  else if (retryResponse.ok) authExpiryNotified = false;
+  return retryResponse;
 }
