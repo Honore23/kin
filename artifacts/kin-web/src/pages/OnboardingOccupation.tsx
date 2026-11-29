@@ -37,7 +37,7 @@ export default function OnboardingOccupation() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [occupation, setOccupation] = useState('');
-  const [intent, setIntent] = useState<'marriage' | 'long_term' | 'casual'>('marriage');
+  const [intent, setIntent] = useState('');
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -87,7 +87,7 @@ export default function OnboardingOccupation() {
         }
 
         if (initialOcc && !occupation) setOccupation(initialOcc);
-        if (initialIntent && !intent) setIntent(initialIntent as any);
+        if (initialIntent) setIntent(initialIntent);
       } catch {}
     }
 
@@ -138,10 +138,6 @@ export default function OnboardingOccupation() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!occupation.trim()) {
-      setError(t('onboarding.occupation.selectOccupation'));
-      return;
-    }
     if (!hasPhoto) {
       setError(t('onboarding.occupation.photoRequired'));
       return;
@@ -159,9 +155,9 @@ export default function OnboardingOccupation() {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          occupation: occupation.trim(),
-          primaryGoal: intent,
-          locationType: occupation === 'Student' ? 'Campus' : 'City',
+          ...(occupation.trim() ? { occupation: occupation.trim() } : {}),
+          ...(intent ? { primaryGoal: intent } : {}),
+          ...(occupation.trim() ? { locationType: occupation === 'Student' ? 'Campus' : 'City' } : {}),
         }),
       });
 
@@ -225,62 +221,37 @@ export default function OnboardingOccupation() {
           />
         </div>
 
-        {/* Intent Cards */}
+        {/* Optional relationship intention */}
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#A8A49E]">
-            {t('onboarding.occupation.intentLabel')}
-          </label>
-
-          {/* Option 1: Marriage */}
-          <div
-            onClick={() => setIntent('marriage')}
-            className={`p-3.5 rounded-xl border-1.5 flex items-center gap-3 cursor-pointer transition-all ${
-              intent === 'marriage'
-                ? 'border-[#C9A84C] bg-[#C9A84C]/10'
-                : 'border-[#21262D] bg-[#1A1A2E]/60 hover:border-[#A8A49E]/40'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${intent === 'marriage' ? 'bg-[#C9A84C] text-[#0D1117]' : 'bg-[#242438] text-[#C9A84C]'}`}>
-              <Heart className="w-4 h-4 fill-current" />
-            </div>
-            <div className="flex-1 flex items-center justify-between">
-              <span className="font-semibold text-sm text-[#F0EDE6]">{t('onboarding.occupation.seriousMarriage')}</span>
-              <span className="text-[10px] font-bold text-[#C9A84C] bg-[#C9A84C]/20 px-2 py-0.5 rounded">{t('onboarding.occupation.tier1Badge')}</span>
-            </div>
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#A8A49E]">
+              What are you looking for?
+            </label>
+            <span className="text-[10px] text-[#8B949E]">Optional</span>
           </div>
-
-          {/* Option 2: Long-term */}
-          <div
-            onClick={() => setIntent('long_term')}
-            className={`p-3.5 rounded-xl border-1.5 flex items-center gap-3 cursor-pointer transition-all ${
-              intent === 'long_term'
-                ? 'border-[#2563EB] bg-[#2563EB]/10'
-                : 'border-[#21262D] bg-[#1A1A2E]/60 hover:border-[#A8A49E]/40'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${intent === 'long_term' ? 'bg-[#2563EB] text-[#F0EDE6]' : 'bg-[#242438] text-[#2563EB]'}`}>
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div className="flex-1">
-              <span className="font-semibold text-sm text-[#F0EDE6]">{t('onboarding.occupation.longTerm')}</span>
-            </div>
-          </div>
-
-          {/* Option 3: Casual */}
-          <div
-            onClick={() => setIntent('casual')}
-            className={`p-3.5 rounded-xl border-1.5 flex items-center gap-3 cursor-pointer transition-all ${
-              intent === 'casual'
-                ? 'border-[#A8A49E] bg-white/5'
-                : 'border-[#21262D] bg-[#1A1A2E]/60 hover:border-[#A8A49E]/40'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${intent === 'casual' ? 'bg-[#A8A49E] text-[#0D1117]' : 'bg-[#242438] text-[#A8A49E]'}`}>
-              <Coffee className="w-4 h-4" />
-            </div>
-            <div className="flex-1">
-              <span className="font-semibold text-sm text-[#F0EDE6]">{t('onboarding.occupation.casualDating')}</span>
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {[
+              { value: 'long_term_partner', label: 'Long-term partner' },
+              { value: 'long_term_open_short', label: 'Long-term, open to short' },
+              { value: 'short_term_open_long', label: 'Short-term, open to long' },
+              { value: 'short_term_fun', label: 'Short-term fun' },
+              { value: 'new_friends', label: 'New friends' },
+              { value: 'figuring_it_out', label: 'Still figuring it out' },
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={intent === option.value}
+                onClick={() => { setIntent(intent === option.value ? '' : option.value); setError(''); }}
+                className={`min-h-20 p-3 rounded-2xl border text-sm font-medium text-center transition-all ${
+                  intent === option.value
+                    ? 'border-[#E94057] bg-[#E94057]/15 text-white'
+                    : 'border-[#30363D] bg-[#161B22] text-[#E6EDF3] hover:border-[#8B949E]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -333,18 +304,22 @@ export default function OnboardingOccupation() {
         {error && <span className="text-xs text-[#FF6B6B] font-medium mt-1">{error}</span>}
       </form>
 
-      {/* Continue Button */}
-      <div className="pb-2">
+      {/* Continue or skip optional compatibility questions */}
+      <div className="pb-2 flex flex-col gap-3">
         <button
           onClick={handleSubmit}
           disabled={isPending || isUploadingPhoto || !hasPhoto}
-          className="w-full h-13.5 bg-[#2563EB] text-[#F0EDE6] rounded-full font-bold text-[15px] flex items-center justify-center gap-2 hover:bg-[#1A4DB8] active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-lg"
+          className="w-full h-13.5 bg-[#E94057] text-white rounded-full font-bold text-[15px] flex items-center justify-center gap-2 hover:bg-[#D92D48] active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-lg"
         >
-          {isPending ? (
-            <Loader2 className="w-5 h-5 animate-spin text-white" />
-          ) : (
-            <span>{t('onboarding.occupation.finish')}</span>
-          )}
+          {isPending ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : <span>Continue</span>}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setOccupation(''); setIntent(''); void handleSubmit(new Event('submit') as unknown as React.FormEvent); }}
+          disabled={isPending || isUploadingPhoto || !hasPhoto}
+          className="w-full py-2 text-sm font-semibold text-[#A1A1AA] hover:text-white disabled:opacity-40"
+        >
+          Skip optional questions
         </button>
       </div>
     </div>
