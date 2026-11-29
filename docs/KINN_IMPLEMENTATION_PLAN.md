@@ -79,3 +79,28 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 - **Still pending:** wire full profile completion and public-profile preview; implement server-backed video management only after video APIs/schema are verified; complete account security/deactivation/deletion only with supported backend workflows; relocate name search into Discover and trending content into Social; verify typecheck/build and deployment health.
 
 - Added direct Photos access from the Profile overview and reset Profile to its overview whenever the Profile primary destination is selected.
+
+## Implementation pass — 2026-11-29 (continued)
+
+### Completed in this pass
+- Repaired the Profile section JSX structure and added a data-derived profile-strength checklist. The checklist uses fields already returned by the authenticated profile endpoint and does not make optional answers onboarding requirements.
+- Added a public-profile preview using the signed-in member's currently available profile data and managed photo previews.
+- Added a Social sub-navigation for Community and Trending, bringing Trending under Social instead of requiring a separate primary destination.
+- Preserved the five primary destinations: Discover, Social, Likes, Chats, Profile.
+- Added a GitHub Actions validation workflow that installs the pinned workspace dependencies, builds workspace library declarations, and runs the KINN web production build.
+- Confirmed the source-to-deployment-repository sync workflow completed successfully for commit `a4c111c46481d91e3d1e66ee2dad204d0be66fa0`. Newer commits are being synchronized separately.
+
+### Verification notes
+- The first validation attempt found JSX structure errors in AppScreen; those were corrected before this entry.
+- The next type-check attempt parsed AppScreen without reporting errors but exposed existing React type-version conflicts in `src/components/ui/calendar.tsx` and `src/components/ui/spinner.tsx`, plus unbuilt workspace declaration output for `@workspace/api-client-react`.
+- The validation workflow was adjusted to build workspace declarations first and then run the production Vite build. This verifies compilation/bundling but is not a substitute for a clean full TypeScript type-check.
+- Production database migrations, Render health, media privacy, full end-to-end flows and Android APK build remain unverified.
+
+### Remaining product work before declaring the agreed batch complete
+1. Profile: verify every edit field persists and reloads; add safe photo ordering/primary-photo support only if the API supports it; add video management only after video storage, moderation, upload and deletion endpoints exist; finish notifications, membership/payment history, account export/deactivation/deletion only with server-backed implementations.
+2. Discover: complete filter controls and ensure recommendations use mutual preferences, country-aware location and explicit cross-border consent; move people/name search into Discover if the existing search endpoint supports it.
+3. Likes: verify incoming likes, sent likes, compliments and match requests are separate, correctly counted and server-authoritative; keep paywall behaviour from obscuring basic connection intent without a clear product decision.
+4. Chats: verify Messages and Matches tabs, unread states, real-time delivery, reactions, voice notes, read-receipt preferences, report/block and match-request handoff.
+5. Social: keep stories, posts, comments/reactions and Trending within Social; preserve the distinction between social follows and dating matches.
+6. International EAC readiness: do not advertise international support until country-aware phone verification, country/city discovery, language coverage (English, Kinyarwanda, Kiswahili, French), currency/payment handling, time zones and country-specific safety operations are implemented and tested.
+7. Release: require successful web build, source-to-deployment sync, production migration verification and user-reported Render smoke test before calling the batch production-ready.
