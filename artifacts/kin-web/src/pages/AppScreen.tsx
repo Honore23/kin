@@ -360,6 +360,10 @@ export default function AppScreen() {
   const selfieStreamRef = useRef<MediaStream | null>(null);
   const selfieFileInputRef = useRef<HTMLInputElement | null>(null);
   const [isIncognito, setIsIncognito] = useState(false);
+  const [discoverySnoozedUntil, setDiscoverySnoozedUntil] = useState<string | null>(null);
+  const [hiddenPeople, setHiddenPeople] = useState<Array<{ userId: string; fullName: string | null }>>([]);
+  const [privacyBusy, setPrivacyBusy] = useState(false);
+  const [privacyError, setPrivacyError] = useState('');
   const [dateModalOpen, setDateModalOpen] = useState(false);
   const [dateSpots, setDateSpots] = useState<Array<{ id: string; name: string; area: string; emoji: string }>>([]);
   const [dateTimeText, setDateTimeText] = useState('Saturday 4:00 PM');
@@ -2243,10 +2247,52 @@ export default function AppScreen() {
           if (typeof data.voiceIntroDurationMs === 'number') setVoiceIntroDurationMs(data.voiceIntroDurationMs);
           if (typeof data.readReceiptsEnabled === 'boolean') setReadReceiptsEnabled(data.readReceiptsEnabled);
           if (typeof data.hideFromPeople === 'boolean') setHideFromPeople(data.hideFromPeople);
+          if (typeof data.discoverySnoozedUntil === 'string') setDiscoverySnoozedUntil(data.discoverySnoozedUntil);
+          else setDiscoverySnoozedUntil(null);
+          if (typeof data.isIncognito === 'boolean') setIsIncognito(data.isIncognito);
         }
       })
       .catch(() => {});
   }, [token]);
+
+  useEffect(() => {
+    if (!token || activeTab !== 'profile' || profileSection !== 'settings') return;
+    apiFetch('/api/me/hidden', { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => response.ok ? response.json() : [])
+      .then((rows) => setHiddenPeople(Array.isArray(rows) ? rows : []))
+      .catch(() => setHiddenPeople([]));
+  }, [token, activeTab, profileSection]);
+
+  async function handleDiscoverySnooze(durationHours: number | null) {
+    if (!token) return;
+    setPrivacyBusy(true); setPrivacyError('');
+    try {
+      const response = await apiFetch('/api/me/snooze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ durationHours }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || 'Could not update discovery snooze.');
+      setDiscoverySnoozedUntil(data.discoverySnoozedUntil || null);
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not update discovery snooze.');
+    } finally { setPrivacyBusy(false); }
+  }
+
+  async function handleUnhidePerson(targetUserId: string) {
+    if (!token) return;
+    setPrivacyBusy(true); setPrivacyError('');
+    try {
+      const response = await apiFetch(`/api/me/hidden/${encodeURIComponent(targetUserId)}`, {
+        method: 'DELETE', headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Could not unhide this person.');
+      setHiddenPeople((current) => current.filter((person) => person.userId !== targetUserId));
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not unhide this person.');
+    } finally { setPrivacyBusy(false); }
+  }
 
   async function handleToggleReadReceipts() {
     const nextVal = !readReceiptsEnabled;
@@ -5226,6 +5272,20 @@ export default function AppScreen() {
                   <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Incognito mode</span><button type="button" onClick={handleToggleIncognito} className="text-xs font-bold text-[#E94057]">{isIncognito ? 'On · Turn off' : 'Off · Turn on'}</button></div>
                   <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Read receipts</span><button type="button" onClick={handleToggleReadReceipts} className="text-xs font-bold text-[#E94057]">{readReceiptsEnabled ? 'On · Turn off' : 'Off · Turn on'}</button></div>
                   <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Hide me from discovery</span><button type="button" onClick={handleToggleHideFromPeople} className="text-xs font-bold text-[#E94057]">{hideFromPeople ? 'On · Turn off' : 'Off · Turn on'}</button></div>
+                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Snooze discovery</span><span className="text-[10px] text-[#A8A49E]">{discoverySnoozedUntil ? `Until ${new Date(discoverySnoozedUntil).toLocaleString()}` : 'Currently visible'}</span></div>
+                    <p className="text-[11px] text-[#A8A49E]">Temporarily stop appearing to new people. Existing matches and chats stay available.</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[{ hours: 24, label: '24 hours' }, { hours: 72, label: '3 days' }, { hours: 168, label: '7 days' }].map((option) => <button key={option.hours} type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(option.hours)} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{option.label}</button>)}
+                      {discoverySnoozedUntil && <button type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(null)} className="rounded-full bg-[#E94057] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Resume discovery</button>}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2">
+                    <span className="text-sm font-semibold">Hidden people</span>
+                    <p className="text-[11px] text-[#A8A49E]">People you hide won't appear in your discovery feed. You can undo this here.</p>
+                    {hiddenPeople.length === 0 ? <span className="text-xs text-[#8B949E]">You haven't hidden anyone.</span> : hiddenPeople.map((person) => <div key={person.userId} className="flex items-center justify-between gap-2"><span className="text-xs truncate">{person.fullName || 'KINN member'}</span><button type="button" disabled={privacyBusy} onClick={() => void handleUnhidePerson(person.userId)} className="text-xs font-semibold text-[#E94057]">Unhide</button></div>)}
+                  </div>
+                  {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
                   <button type="button" onClick={() => setProfileSection('overview')} className="rounded-xl border border-[#30363D] py-3 text-sm">Back to profile</button>
                 </section>
               )}
