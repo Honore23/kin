@@ -58,13 +58,8 @@ router.get("/match-queue", requireAuth, async (req, res) => {
     return;
   }
 
-  if (myProfile.selfieStatus !== "verified") {
-    res.json({
-      status: "selfie_verification_required",
-      matches: [],
-    });
-    return;
-  }
+  // Users may use discovery after submitting a selfie; only approved profiles
+  // are eligible to appear as candidates in other users' discovery decks.
 
   if (!myProfile.onboardingComplete) {
     res.json({
