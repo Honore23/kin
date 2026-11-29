@@ -117,3 +117,11 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 - Applied the same server-side rule to the Social post feed, legacy feed endpoint and Stories list. Members still see their own posts/stories while incognito.
 - Kept timed Snooze and hide-person distinct from Incognito; Snooze affects new discovery, hide is a reversible one-way exclusion, and Incognito controls visibility to non-liked members.
 - **Still requires runtime verification:** test with two accounts in each direction (A incognito → B not liked; B likes A; A likes B; hidden; snoozed; matched) and confirm no alternate API endpoint leaks a profile or story.
+
+
+### Profile media — video preparation UI
+- Added a Photos / Videos switch inside Profile → Photos & videos.
+- Kept the existing photo upload, preview and delete flow unchanged.
+- Added a clear Videos preparation notice and a disabled upload action. This is intentionally a status/placeholder panel, not a fake uploader: video upload, playback and deletion remain disabled until secure storage, schema, moderation and authenticated APIs are implemented.
+- Added transparent wording that Google Drive is only being evaluated as a possible storage option; it is not connected and KINN does not currently store videos there.
+- Next: assess storage providers and Google Drive API constraints, then implement a provider abstraction with private object access, signed playback URLs, file validation, moderation, deletion and retention policies before enabling video uploads.
