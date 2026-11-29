@@ -262,7 +262,12 @@ export default function AppScreen() {
   const [chatSection, setChatSection] = useState<'messages' | 'matches'>('messages');
   const [sendingLikeRequestId, setSendingLikeRequestId] = useState<string | null>(null);
   const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
-  const [profileSection, setProfileSection] = useState<'profile' | 'settings'>('profile');
+  const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings'>('overview');
+  const [managedPhotos, setManagedPhotos] = useState<any[]>([]);
+  const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
+  const [managedPhotosError, setManagedPhotosError] = useState('');
+  const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
+  const profilePhotoInputRef = useRef<HTMLInputElement | null>(null);
   const [chatMessages, setChatMessages] = useState<WebChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isSendingMessage, setIsSendingMessage] = useState(false);
@@ -1777,6 +1782,54 @@ export default function AppScreen() {
     selfieStreamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
+
+  async function refreshManagedPhotos() {
+    if (!token) return;
+    setManagedPhotosLoading(true); setManagedPhotosError('');
+    try {
+      const response = await apiFetch('/me/photos', { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error('Could not load your photos.');
+      const rows = await response.json();
+      const photos = await Promise.all((Array.isArray(rows) ? rows : []).map(async (photo: any) => {
+        try {
+          const signed = await apiFetch(`/media/photo/${encodeURIComponent(photo.id)}/url`, { headers: { Authorization: `Bearer ${token}` } });
+          const data = signed.ok ? await signed.json() : {};
+          return { ...photo, previewUrl: data.url || photo.publicUrl || '' };
+        } catch { return { ...photo, previewUrl: photo.publicUrl || '' }; }
+      }));
+      setManagedPhotos(photos);
+    } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Could not load your photos.'); }
+    finally { setManagedPhotosLoading(false); }
+  }
+
+  async function handleProfilePhotoUpload(file?: File) {
+    if (!file || !token) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setManagedPhotosError('Choose a JPEG, PNG or WebP image.'); return; }
+    setPhotoUploadBusy(true); setManagedPhotosError('');
+    try {
+      const slotIndex = Math.min(managedPhotos.length, 2);
+      const request = await apiFetch('/media/photo/upload-url', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ slotIndex }) });
+      const upload = await request.json().catch(() => ({}));
+      if (!request.ok) throw new Error(upload.message || 'Could not start photo upload.');
+      const uploaded = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: await file.arrayBuffer() });
+      if (!uploaded.ok) throw new Error('Photo upload failed. Please try again.');
+      const confirm = await apiFetch('/media/photo/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ path: upload.path, slotIndex: upload.slotIndex }) });
+      const result = await confirm.json().catch(() => ({}));
+      if (!confirm.ok) throw new Error(result.message || 'Could not save the uploaded photo.');
+      await refreshManagedPhotos();
+    } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Photo upload failed.'); }
+    finally { setPhotoUploadBusy(false); if (profilePhotoInputRef.current) profilePhotoInputRef.current.value = ''; }
+  }
+
+  async function handleDeleteProfilePhoto(photoId: string) {
+    if (!token || !window.confirm('Delete this photo permanently?')) return;
+    setManagedPhotosError('');
+    try {
+      const response = await apiFetch(`/me/photos/${encodeURIComponent(photoId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error('Could not delete this photo.');
+      setManagedPhotos((current) => current.filter((photo) => photo.id !== photoId));
+    } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Could not delete this photo.'); }
+  }
 
   async function handleToggleIncognito() {
     const next = !isIncognito;
@@ -4672,10 +4725,17 @@ export default function AppScreen() {
           <div className="flex-1 flex flex-col p-5 gap-4 justify-between">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'profile' ? t('profile.myProfile') : 'Settings'}</h2>
-                <button type="button" onClick={() => setProfileSection(profileSection === 'profile' ? 'settings' : 'profile')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'profile' ? 'Settings' : 'My profile'}</button>
+                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : 'Settings'}</h2>
+                <button type="button" onClick={() => setProfileSection(profileSection === 'settings' ? 'overview' : 'settings')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'settings' ? 'My profile' : 'Settings'}</button>
               </div>
 
+              {profileSection === 'overview' && (
+              <>
+              <div className="grid grid-cols-3 gap-2">
+                <button type="button" onClick={() => setProfileSection('overview')} className="rounded-xl bg-[#1A1A2E] border border-[#21262D] p-3 text-xs font-semibold text-[#F0EDE6]">Overview</button>
+                <button type="button" onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }} className="rounded-xl bg-[#1A1A2E] border border-[#21262D] p-3 text-xs font-semibold text-[#F0EDE6]">Photos & media</button>
+                <button type="button" onClick={() => setProfileSection('settings')} className="rounded-xl bg-[#1A1A2E] border border-[#21262D] p-3 text-xs font-semibold text-[#F0EDE6]">Settings</button>
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href="/onboarding/personal?edit=1"
@@ -5157,6 +5217,34 @@ export default function AppScreen() {
               </div>
             </div>
 
+              </>
+              )}
+              {profileSection === 'media' && (
+                <section className="flex flex-col gap-3">
+                  <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Up to three photos are supported.</p>
+                  <input ref={profilePhotoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
+                  <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 3} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
+                  {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
+                  {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
+                  <div className="grid grid-cols-2 gap-3">
+                    {managedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
+                      {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
+                      <div className="p-2 flex items-center justify-between gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div>
+                    </div>)}
+                  </div>
+                  {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
+                  <p className="text-[11px] text-[#8B949E]">The current server enforces a three-photo limit and a 500 KB JPEG storage limit. Video management will be added when secure video storage and moderation APIs exist.</p>
+                </section>
+              )}
+              {profileSection === 'settings' && (
+                <section className="flex flex-col gap-3">
+                  <p className="text-xs text-[#A8A49E]">Manage your privacy and messaging controls here. Existing matches and conversations are retained.</p>
+                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Incognito mode</span><button type="button" onClick={handleToggleIncognito} className="text-xs font-bold text-[#E94057]">{isIncognito ? 'On · Turn off' : 'Off · Turn on'}</button></div>
+                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Read receipts</span><button type="button" onClick={handleToggleReadReceipts} className="text-xs font-bold text-[#E94057]">{readReceiptsEnabled ? 'On · Turn off' : 'Off · Turn on'}</button></div>
+                  <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex items-center justify-between"><span className="text-sm">Hide me from discovery</span><button type="button" onClick={handleToggleHideFromPeople} className="text-xs font-bold text-[#E94057]">{hideFromPeople ? 'On · Turn off' : 'Off · Turn on'}</button></div>
+                  <button type="button" onClick={() => setProfileSection('overview')} className="rounded-xl border border-[#30363D] py-3 text-sm">Back to profile</button>
+                </section>
+              )}
             {/* Sign Out Button */}
             <button
               onClick={handleSignOut}
