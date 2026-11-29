@@ -2263,6 +2263,24 @@ export default function AppScreen() {
       .catch(() => setHiddenPeople([]));
   }, [token, activeTab, profileSection]);
 
+  async function handleHideDiscoveredPerson(targetUserId: string) {
+    if (!token) return;
+    const confirmed = window.confirm('Hide this person from your discovery? You will no longer see each other in new discovery, but existing matches and chats are kept.');
+    if (!confirmed) return;
+    try {
+      const response = await apiFetch('/api/me/hide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ targetUserId }),
+      });
+      if (!response.ok) throw new Error('Could not hide this person.');
+      setPeople((current) => current.filter((person) => person.id !== targetUserId));
+      setHiddenPeople((current) => current.some((person) => person.userId === targetUserId) ? current : [...current, { userId: targetUserId, fullName: 'KINN member' }]);
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not hide this person.');
+    }
+  }
+
   async function handleDiscoverySnooze(durationHours: number | null) {
     if (!token) return;
     setPrivacyBusy(true); setPrivacyError('');
@@ -3200,8 +3218,15 @@ export default function AppScreen() {
                             </div>
                           )}
 
-                          {/* Action Buttons: Approach and Request */}
+                          {/* Action Buttons: Approach, Request and Hide */}
                           <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void handleHideDiscoveredPerson(person.id)}
+                              className="px-3 py-2.5 rounded-xl border border-[#30363D] text-[#A8A49E] text-xs font-semibold hover:border-[#E94057] hover:text-[#E94057]"
+                            >
+                              Hide
+                            </button>
                             <button
                               onClick={() => handleWebApproach(person)}
                               disabled={person.hasInterested || isApproaching}
