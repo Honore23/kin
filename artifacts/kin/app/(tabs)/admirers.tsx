@@ -289,7 +289,7 @@ export default function AdmirersScreen() {
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Feather name="bell" size={20} color={Colors.gold} />
-          <Text style={styles.title}>Likes</Text>
+          <Text style={styles.title}>{t("activity.likes")}</Text>
           {unreadCount > 0 && (
             <View style={styles.countBadge}>
               <Text style={styles.countText}>{unreadCount > 99 ? "99+" : unreadCount}</Text>
