@@ -265,6 +265,7 @@ export default function AppScreen() {
   const [likeRequestSentIds, setLikeRequestSentIds] = useState<Set<string>>(new Set());
   const [profileSection, setProfileSection] = useState<'overview' | 'media' | 'settings' | 'edit' | 'discovery' | 'privacy' | 'preferences' | 'account' | 'preview' | 'verification' | 'membership'>('overview');
   const [managedPhotos, setManagedPhotos] = useState<any[]>([]);
+  const [profileMediaTab, setProfileMediaTab] = useState<'photos' | 'videos'>('photos');
   const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
   const [managedPhotosError, setManagedPhotosError] = useState('');
   const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
@@ -4841,19 +4842,40 @@ export default function AppScreen() {
               )}
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
-                  <p className="text-xs text-[#A8A49E]">Manage the photos people see on your dating profile. Add up to six photos. At least two are required to complete your dating profile.</p>
-                  <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
-                  <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 6} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
-                  {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
-                  {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
-                  <div className="grid grid-cols-2 gap-3">
-                    {managedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
-                      {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
-                      <div className="p-2 flex items-center justify-between gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div>
-                    </div>)}
+                  <p className="text-xs text-[#A8A49E]">Manage the photos and videos people may see on your dating profile.</p>
+                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#0D1117] p-1 border border-[#30363D]">
+                    <button type="button" onClick={() => setProfileMediaTab('photos')} className={`rounded-lg py-2 text-xs font-bold transition-colors ${profileMediaTab === 'photos' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Photos</button>
+                    <button type="button" onClick={() => setProfileMediaTab('videos')} className={`rounded-lg py-2 text-xs font-bold transition-colors ${profileMediaTab === 'videos' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Videos</button>
                   </div>
-                  {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
-                  <p className="text-[11px] text-[#8B949E]">You can add up to six JPEG photos (500 KB maximum each). Keep at least two photos on your profile; one will be your primary photo. Video management will be added when secure video storage and moderation APIs exist.</p>
+                  {profileMediaTab === 'photos' ? (
+                    <>
+                      <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
+                      <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 6} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
+                      {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
+                      {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
+                      <div className="grid grid-cols-2 gap-3">
+                        {managedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
+                          {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
+                          <div className="p-2 flex items-center justify-between gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div>
+                        </div>)}
+                      </div>
+                      {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
+                      <p className="text-[11px] text-[#8B949E]">Add up to six JPEG photos (500 KB maximum each). Keep at least two photos on your profile; one will be your primary photo.</p>
+                    </>
+                  ) : (
+                    <div className="rounded-2xl border border-[#C9A84C]/35 bg-[#1A1A2E] p-4 flex flex-col gap-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-10 h-10 rounded-xl bg-[#C9A84C]/10 flex items-center justify-center"><Play className="w-5 h-5 text-[#C9A84C]" /></div>
+                        <div className="min-w-0"><h3 className="text-sm font-bold text-[#F0EDE6]">Profile videos</h3><p className="text-[11px] text-[#C9A84C] font-semibold">Storage preparation in progress</p></div>
+                      </div>
+                      <p className="text-xs leading-5 text-[#D1D5DB]">Video uploads are not available yet. We are preparing secure video storage, playback, moderation and deletion support before enabling this feature.</p>
+                      <div className="rounded-xl bg-[#0D1117]/70 border border-[#30363D] p-3">
+                        <p className="text-[11px] font-semibold text-[#F0EDE6] mb-1">Storage provider</p>
+                        <p className="text-[11px] leading-5 text-[#A8A49E]">Google Drive is being evaluated as one possible option. It is not connected yet, and no videos are stored there through KINN today.</p>
+                      </div>
+                      <button type="button" disabled className="w-full rounded-xl border border-[#3B424C] py-3 text-xs font-bold text-[#8B949E] cursor-not-allowed">Video uploads coming later</button>
+                    </div>
+                  )}
                 </section>
               )}
               {profileSection === 'preview' && (
