@@ -86,6 +86,7 @@ export const profilesTable = pgTable("profiles", {
   vibeGetaway: text("vibe_getaway"),
   profileActive: boolean("profile_active").default(true),
   profilePaused: boolean("profile_paused").default(false),
+  discoverySnoozedUntil: timestamp("discovery_snoozed_until", { withTimezone: true }),
 
   onboardingComplete: boolean("onboarding_complete").default(false),
   language: text("language").$type<"en" | "rw">().default("en"),
