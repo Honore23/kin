@@ -44,6 +44,7 @@ export default function SignInScreen() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [isPendingGoogle, setIsPendingGoogle] = useState(false);
+  const sessionExpired = new URLSearchParams(window.location.search).get('reason') === 'session-expired';
 
   useEffect(() => {
     if (!isLoading && user) {
@@ -136,6 +137,12 @@ export default function SignInScreen() {
           {t('auth.signIn.title')}
         </h1>
       </div>
+
+      {sessionExpired && (
+        <div role="status" className="mb-3 rounded-xl border border-[#C9A84C]/40 bg-[#C9A84C]/10 px-4 py-3 text-sm text-[#F0EDE6]">
+          Your session expired. Sign in again to continue. Your saved onboarding draft remains on this device.
+        </div>
+      )}
 
       {/* Form Area */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 my-auto py-4">
