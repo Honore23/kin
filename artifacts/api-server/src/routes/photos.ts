@@ -39,22 +39,28 @@ router.patch("/me/photos/reorder", requireAuth, async (req, res) => {
     return;
   }
 
-  const photos = await db.select().from(profilePhotosTable)
-    .where(eq(profilePhotosTable.userId, userId));
-  if (photoIds.length !== photos.length || photoIds.length < 2 || photoIds.length > 6 ||
-      photoIds.some((id: string) => !photos.some((photo) => photo.id === id))) {
+  const updated = await db.transaction(async (tx) => {
+    const photos = await tx.select().from(profilePhotosTable)
+      .where(eq(profilePhotosTable.userId, userId));
+    if (photoIds.length !== photos.length || photoIds.length < 2 || photoIds.length > 6 ||
+        photoIds.some((id: string) => !photos.some((photo) => photo.id === id))) {
+      return null;
+    }
+
+    for (const [index, photoId] of photoIds.entries()) {
+      await tx.update(profilePhotosTable)
+        .set({ sortOrder: index, isPrimary: index === 0, isBlurred: index !== 0 })
+        .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)));
+    }
+
+    return tx.select().from(profilePhotosTable)
+      .where(eq(profilePhotosTable.userId, userId));
+  });
+
+  if (!updated) {
     res.status(400).json({ error: "bad_request", code: "INVALID_PHOTO_ORDER" });
     return;
   }
-
-  for (const [index, photoId] of photoIds.entries()) {
-    await db.update(profilePhotosTable)
-      .set({ sortOrder: index as any, isPrimary: index === 0, isBlurred: index !== 0 })
-      .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)));
-  }
-
-  const updated = await db.select().from(profilePhotosTable)
-    .where(eq(profilePhotosTable.userId, userId));
   res.json(updated
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map(mapPhoto));
@@ -64,27 +70,29 @@ router.patch("/me/photos/reorder", requireAuth, async (req, res) => {
 router.patch("/me/photos/:photoId/primary", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
   const photoId = String(req.params.photoId);
-  const [target] = await db.select().from(profilePhotosTable)
-    .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)))
-    .limit(1);
-  if (!target) {
+  const updated = await db.transaction(async (tx) => {
+    const photos = await tx.select().from(profilePhotosTable)
+      .where(eq(profilePhotosTable.userId, userId));
+    const target = photos.find((photo) => photo.id === photoId);
+    if (!target) return null;
+
+    const ordered = [target, ...photos.filter((photo) => photo.id !== target.id)
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))];
+    for (const [index, photo] of ordered.entries()) {
+      await tx.update(profilePhotosTable)
+        .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index })
+        .where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
+    }
+    const [primary] = await tx.select().from(profilePhotosTable)
+      .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)))
+      .limit(1);
+    return primary ?? null;
+  });
+  if (!updated) {
     res.status(404).json({ error: "not_found", code: "PHOTO_NOT_FOUND" });
     return;
   }
-
-  const photos = await db.select().from(profilePhotosTable)
-    .where(eq(profilePhotosTable.userId, userId));
-  const ordered = [target, ...photos.filter((photo) => photo.id !== target.id)
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))];
-  for (const [index, photo] of ordered.entries()) {
-    await db.update(profilePhotosTable)
-      .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index as any })
-      .where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
-  }
-  const [updated] = await db.select().from(profilePhotosTable)
-    .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)))
-    .limit(1);
-  res.json(mapPhoto(updated!));
+  res.json(mapPhoto(updated));
 });
 
 // POST /me/photos — accepts Supabase Storage URL or legacy base64
