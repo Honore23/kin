@@ -1891,16 +1891,23 @@ export default function AppScreen() {
   }
 
   async function handleToggleIncognito() {
+    if (!token || privacyBusy) return;
     const next = !isIncognito;
-    setIsIncognito(next);
-    if (!token) return;
+    setPrivacyBusy(true);
+    setPrivacyError('');
     try {
-      await apiFetch('/api/me/privacy', {
+      const response = await apiFetch('/api/me/privacy', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ isIncognito: next }),
       });
-    } catch {}
+      if (!response.ok) throw new Error('Could not save incognito setting.');
+      setIsIncognito(next);
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not save incognito setting.');
+    } finally {
+      setPrivacyBusy(false);
+    }
   }
 
   const [blockedContacts, setBlockedContacts] = useState<{ id: string; blockedPhone: string }[]>([]);
@@ -2368,33 +2375,43 @@ export default function AppScreen() {
   }
 
   async function handleToggleReadReceipts() {
+    if (!token || privacyBusy) return;
     const nextVal = !readReceiptsEnabled;
-    setReadReceiptsEnabled(nextVal);
+    setPrivacyBusy(true);
+    setPrivacyError('');
     try {
-      await apiFetch('/api/me', {
+      const response = await apiFetch('/api/me', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ readReceiptsEnabled: nextVal }),
       });
-    } catch {}
+      if (!response.ok) throw new Error('Could not save read receipt setting.');
+      setReadReceiptsEnabled(nextVal);
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not save read receipt setting.');
+    } finally {
+      setPrivacyBusy(false);
+    }
   }
 
   async function handleToggleHideFromPeople() {
+    if (!token || privacyBusy) return;
     const nextVal = !hideFromPeople;
-    setHideFromPeople(nextVal);
+    setPrivacyBusy(true);
+    setPrivacyError('');
     try {
-      await apiFetch('/api/me', {
+      const response = await apiFetch('/api/me', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ hideFromPeople: nextVal }),
       });
-    } catch {}
+      if (!response.ok) throw new Error('Could not save People visibility setting.');
+      setHideFromPeople(nextVal);
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not save People visibility setting.');
+    } finally {
+      setPrivacyBusy(false);
+    }
   }
 
   function toggleTag(tag: string) {
