@@ -1,5 +1,9 @@
 # KINN product implementation plan
 
+
+> **Current execution priority — updated 4 December 2026:** Finish and verify the agreed Profile v1 scope before moving to new feature work. This temporary priority supersedes the older execution ordering below; the detailed requirements remain applicable. After Profile acceptance, resume the core navigation roadmap with Discover, then Social, Likes and Chats. Use the root [README](../README.md) and [development board](../TODO.md) for the current status snapshot.
+
+
 Working branch: `main` (the product owner's explicit instruction is to push completed batches directly to main).
 Primary navigation, in exact order: **Discover → Social → Likes → Chats → Profile**.
 Test target: deployed web/PWA first; retain Android APK build support.
@@ -125,3 +129,15 @@ Profile is the home for everything a member can edit, complete, remove, pause, o
 - Added a clear Videos preparation notice and a disabled upload action. This is intentionally a status/placeholder panel, not a fake uploader: video upload, playback and deletion remain disabled until secure storage, schema, moderation and authenticated APIs are implemented.
 - Added transparent wording that Google Drive is only being evaluated as a possible storage option; it is not connected and KINN does not currently store videos there.
 - Next: assess storage providers and Google Drive API constraints, then implement a provider abstraction with private object access, signed playback URLs, file validation, moderation, deletion and retention policies before enabling video uploads.
+
+
+## Development update — 2026-12-04
+
+- Added the repository root README as the project overview, architecture guide, development entry point and current status snapshot.
+- Replaced the stale root TODO list with a development board aligned to the current Profile v1 milestone and the subsequent Discover, Social, Likes and Chats work.
+- Profile photo reordering and primary-photo changes now update transactionally; photo deletion and remaining-photo ordering are also transactionally updated while preserving the two-photo minimum.
+- Profile privacy preference handlers now wait for successful API responses before changing local state and surface save errors instead of silently ignoring them.
+- The Profile preview UI now visually treats secondary photos as locked until a mutual match. This still requires comparison with the actual candidate-facing profile and media authorization.
+- Added a Profile Account pause/resume control using the existing authenticated `POST /me/pause` endpoint.
+- Confirmed the web/API validation workflow succeeded for commit `c27293564be4cb9241cf5312ad2f18c630463730`, and the source-to-deployment sync workflow completed with matching `main` refs.
+- **Not yet verified:** live-account photo lifecycle and storage cleanup; candidate-facing photo privacy; two-account privacy and chat-continuity tests; verification lifecycle; full Profile localization; production deployment health and database state. The successful build is not an end-to-end test.
