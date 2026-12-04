@@ -602,131 +602,90 @@ export function TeaserSwipeDeck({
             </View>
           </View>
 
-          {/* TIKTOK-STYLE VERTICAL RIGHT RAIL */}
-          <View
+          {/* Profile details */}
+          <TouchableOpacity
+            onPress={() => setInfoModalVisible(true)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t("discover.fullProfile")}
             style={{
               position: "absolute",
-              right: 12,
-              bottom: 20,
+              top: photos.length > 1 ? 54 : 42,
+              right: 14,
               zIndex: 30,
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: "rgba(16,16,16,0.78)",
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.22)",
               alignItems: "center",
-              gap: 12,
+              justifyContent: "center",
             }}
           >
-            {/* 💚 Like */}
-            <TouchableOpacity
-              onPress={() => triggerLikeVibeSelect(currentCandidate)}
-              activeOpacity={0.85}
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
-                backgroundColor: "rgba(63,185,80,0.22)",
-                borderWidth: 1.5,
-                borderColor: "#3FB950",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Feather name="heart" size={22} color="#3FB950" />
-            </TouchableOpacity>
-
-            {/* Free photo compliment */}
-            <TouchableOpacity
-              onPress={() => {
-                setComplimentSent(false);
-                setComplimentModalVisible(true);
-              }}
-              activeOpacity={0.85}
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                backgroundColor: "rgba(13,17,23,0.72)",
-                borderWidth: 1,
-                borderColor: "rgba(201,168,76,0.6)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Feather name="message-circle" size={18} color={Colors.gold} />
-            </TouchableOpacity>
-
-            {/* 🔗 Share with Bestie */}
-            <TouchableOpacity
-              onPress={() => {
-                const { Share } = require("react-native");
-                Share.share({
-                  message: `https://kinn.ink/p/${currentCandidate.id}`,
-                }).catch(() => {});
-              }}
-              activeOpacity={0.85}
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                backgroundColor: "rgba(13,17,23,0.72)",
-                borderWidth: 1,
-                borderColor: "rgba(255,255,255,0.2)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Feather name="share-2" size={17} color={Colors.bone} />
-            </TouchableOpacity>
-
-            {/* ℹ️ Profile Info */}
-            <TouchableOpacity
-              onPress={() => setInfoModalVisible(true)}
-              activeOpacity={0.85}
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                backgroundColor: "rgba(13,17,23,0.72)",
-                borderWidth: 1,
-                borderColor: "rgba(255,255,255,0.2)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Feather name="info" size={17} color={Colors.bone} />
-            </TouchableOpacity>
-          </View>
+            <Feather name="info" size={17} color={Colors.bone} />
+          </TouchableOpacity>
         </Animated.View>
       </GestureDetector>
 
-      {/* BOTTOM UTILITY BAR: Rewind, Pass, Spark */}
+      {/* Primary profile actions */}
       <View style={styles.actionButtonsRow}>
-        {/* Rewind (Undo) */}
         <TouchableOpacity
-          style={[styles.actionBtn, styles.softPassBtn, { opacity: currentIndex > 0 ? 1 : 0.35 }]}
+          style={[styles.actionBtn, styles.softPassBtn, { width: 42, height: 42, borderRadius: 21, opacity: currentIndex > 0 ? 1 : 0.35 }]}
           onPress={handleRewindLast}
           disabled={currentIndex <= 0}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t("discover.rewind")}
         >
-          <Feather name="rotate-ccw" size={20} color="#F59E0B" />
+          <Feather name="rotate-ccw" size={18} color={Colors.gold} />
         </TouchableOpacity>
 
-        {/* Pass */}
         <TouchableOpacity
-          style={[styles.actionBtn, styles.rejectBtn]}
+          style={[styles.actionBtn, styles.rejectBtn, { width: 52, height: 52, borderRadius: 26 }]}
           onPress={() => handleHardReject(currentCandidate)}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t("discover.pass")}
         >
-          <Feather name="x" size={26} color={Colors.danger} />
+          <Feather name="x" size={25} color={Colors.danger} />
         </TouchableOpacity>
 
-        {/* Super Like (Golden Bid) */}
         <TouchableOpacity
-          style={[styles.actionBtn, styles.goldenBidBtn]}
+          style={[styles.actionBtn, styles.softPassBtn, { width: 42, height: 42, borderRadius: 21 }]}
+          onPress={() => {
+            setComplimentSent(false);
+            setComplimentModalVisible(true);
+          }}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t("compliment.title")}
+        >
+          <Feather name="message-circle" size={17} color={Colors.gold} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.likeBtn, { width: 60, height: 60, borderRadius: 30, backgroundColor: Colors.gold, borderColor: Colors.gold }]}
+          onPress={() => triggerLikeVibeSelect(currentCandidate)}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={t("discover.like")}
+        >
+          <Feather name="heart" size={25} color={Colors.night} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.goldenBidBtn, { width: 42, height: 42, borderRadius: 21 }]}
           onPress={() => {
             setUseGoldenBid(true);
             triggerLikeVibeSelect(currentCandidate);
           }}
+          disabled={goldenBidsRemaining <= 0}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t("discover.superLike")}
         >
-          <Feather name="star" size={22} color="#38BDF8" />
+          <Feather name="star" size={18} color={Colors.gold} />
         </TouchableOpacity>
       </View>
 
@@ -812,9 +771,21 @@ export function TeaserSwipeDeck({
                   <Feather name="check-circle" size={18} color="#38BDF8" />
                 )}
               </View>
-              <TouchableOpacity onPress={() => setInfoModalVisible(false)}>
-                <Feather name="x" size={22} color={Colors.boneDim} />
-              </TouchableOpacity>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    const { Share } = require("react-native");
+                    Share.share({ message: `https://kinn.ink/p/${currentCandidate.id}` }).catch(() => {});
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("deck.shareProfile")}
+                >
+                  <Feather name="share-2" size={18} color={Colors.boneDim} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setInfoModalVisible(false)}>
+                  <Feather name="x" size={22} color={Colors.boneDim} />
+                </TouchableOpacity>
+              </View>
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               <View style={{ backgroundColor: Colors.inkRaised, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
@@ -1108,7 +1079,7 @@ const styles = StyleSheet.create({
     right: 0,
     padding: 20,
     paddingTop: 40,
-    backgroundColor: "rgba(10, 14, 23, 0.85)",
+    backgroundColor: "rgba(16, 16, 16, 0.88)",
     gap: 8,
   },
   nameRow: {
@@ -1166,8 +1137,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 18,
-    marginTop: 18,
+    gap: 10,
+    marginTop: 14,
   },
   actionBtn: {
     width: 56,
@@ -1182,7 +1153,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(229, 83, 75, 0.4)",
   },
   softPassBtn: {
-    borderColor: "rgba(201, 168, 76, 0.4)",
+    borderColor: "rgba(255, 198, 41, 0.4)",
   },
   goldenBidBtn: {
     borderColor: Colors.coral,
@@ -1335,7 +1306,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     gap: 6,
     backgroundColor: "rgba(13, 17, 23, 0.75)",
-    borderColor: "rgba(201, 168, 76, 0.4)",
+    borderColor: "rgba(255, 198, 41, 0.4)",
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 5,

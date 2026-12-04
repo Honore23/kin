@@ -3613,13 +3613,37 @@ export default function AppScreen() {
                               {t('discover.trustBadge', { score: currentProfile.trustScore })}
                             </span>
                           </div>
-                          <span className="bg-[#101010]/80 backdrop-blur-sm text-[#F7F5EF] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-[#353535]">
-                            {getIntentBadgeLabel(currentProfile.intent, t)}
-                          </span>
+                          <div className="flex items-center gap-1.5 pointer-events-auto">
+                            <span className="bg-[#101010]/80 backdrop-blur-sm text-[#F7F5EF] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-[#353535]">
+                              {getIntentBadgeLabel(currentProfile.intent, t)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const url = `https://kinn.ink/p/${currentProfile.id}`;
+                                if (navigator.share) navigator.share({ url }).catch(() => {});
+                                else window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+                              }}
+                              title={t('deck.shareProfile')}
+                              aria-label={t('deck.shareProfile')}
+                              className="w-8 h-8 rounded-full bg-[#101010]/80 border border-white/20 text-[#F7F5EF] flex items-center justify-center hover:border-[#FFC629] transition-colors cursor-pointer"
+                            >
+                              <Share2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowProfileDetail(true)}
+                              title={t('discover.fullProfile')}
+                              aria-label={t('discover.fullProfile')}
+                              className="w-8 h-8 rounded-full bg-[#101010]/80 border border-white/20 text-[#F7F5EF] flex items-center justify-center hover:border-[#FFC629] transition-colors cursor-pointer"
+                            >
+                              <Info className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
 
                         {/* Dark Bottom Gradient + Rich Info Overlay (TikTok-style bottom-left) */}
-                        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#101010] via-[#101010]/85 to-transparent pt-16 pb-4 pl-4 pr-16 flex flex-col gap-1.5 pointer-events-none">
+                        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#101010] via-[#101010]/85 to-transparent pt-16 pb-4 pl-4 pr-4 flex flex-col gap-1.5 pointer-events-none">
                           <div className="flex items-end justify-between gap-2">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
@@ -3702,99 +3726,60 @@ export default function AppScreen() {
                           )}
                         </div>
 
-                        {/* TIKTOK-STYLE VERTICAL RIGHT RAIL */}
-                        <div className="flex flex-col items-center gap-3 absolute right-3 bottom-5 z-30">
-                          {/* 💚 Like */}
-                          <button
-                            type="button"
-                            onClick={() => handleSwipe('like')}
-                            title={t('discover.like')}
-                            aria-label={t('discover.like')}
-                            className="w-12 h-12 rounded-full bg-[#3FB950]/20 backdrop-blur-md border-2 border-[#3FB950] text-[#3FB950] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer"
-                          >
-                            <Heart className="w-6 h-6 fill-current" />
-                          </button>
 
-                          {/* Free photo compliment */}
-                          <button
-                            type="button"
-                            onClick={() => setComplimentModalOpen(true)}
-                            title={t('compliment.title')}
-                            aria-label={t('compliment.title')}
-                            className="w-10 h-10 rounded-full bg-[#101010]/75 backdrop-blur-md border border-[#FFC629]/60 text-[#FFC629] flex items-center justify-center hover:border-[#FFC629] active:scale-95 transition-all shadow-md cursor-pointer"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                          </button>
-
-                          {/* 🔗 Share with Bestie */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const url = `https://kinn.ink/p/${currentProfile.id}`;
-                              if (navigator.share) {
-                                navigator.share({ url }).catch(() => {});
-                              } else {
-                                window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
-                              }
-                            }}
-                            title={t('deck.shareProfile')}
-                            aria-label={t('deck.shareProfile')}
-                            className="w-10 h-10 rounded-full bg-[#101010]/75 backdrop-blur-md border border-white/20 text-[#F7F5EF] flex items-center justify-center hover:border-white/50 active:scale-95 transition-all shadow-md cursor-pointer"
-                          >
-                            <Share2 className="w-4 h-4" />
-                          </button>
-
-                          {/* ℹ️ Profile Info */}
-                          <button
-                            type="button"
-                            onClick={() => setShowProfileDetail(true)}
-                            title={t('discover.fullProfile')}
-                            aria-label={t('discover.fullProfile')}
-                            className="w-10 h-10 rounded-full bg-[#101010]/75 backdrop-blur-md border border-white/20 text-[#F7F5EF] flex items-center justify-center hover:border-white/50 active:scale-95 transition-all shadow-md cursor-pointer"
-                          >
-                            <Info className="w-4 h-4" />
-                          </button>
-                        </div>
                       </div>
                     </div>
                   );
                 })()}
 
-                {/* Bottom Utility Bar: Rewind, Pass, Super Like */}
-                <div className="flex items-center justify-center gap-6 py-3">
-                  {/* Rewind */}
+                {/* Primary profile actions */}
+                <div className="flex items-center justify-center gap-2.5 py-3">
                   <button
                     type="button"
                     onClick={handleRewind}
                     disabled={swipeHistory.length === 0}
                     title={t('discover.rewind')}
                     aria-label={t('discover.rewind')}
-                    className="w-11 h-11 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#F59E0B] flex items-center justify-center hover:border-[#F59E0B] active:scale-95 transition-all shadow-md disabled:opacity-35 cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#FFC629] flex items-center justify-center hover:border-[#FFC629] active:scale-95 transition-all shadow-md disabled:opacity-35 cursor-pointer"
                   >
-                    <RotateCcw className="w-5 h-5" />
+                    <RotateCcw className="w-4 h-4" />
                   </button>
-
-                  {/* Pass */}
                   <button
                     type="button"
                     onClick={() => handleSwipe('pass')}
                     title={t('discover.pass')}
                     aria-label={t('discover.pass')}
-                    className="w-14 h-14 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#FF6B6B] flex items-center justify-center hover:border-[#FF6B6B] active:scale-95 transition-all shadow-md cursor-pointer"
+                    className="w-12 h-12 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#FF6B6B] flex items-center justify-center hover:border-[#FF6B6B] active:scale-95 transition-all shadow-md cursor-pointer"
                   >
-                    <X className="w-7 h-7" />
+                    <X className="w-6 h-6" />
                   </button>
-
-                  {/* Super Like */}
+                  <button
+                    type="button"
+                    onClick={() => setComplimentModalOpen(true)}
+                    title={t('compliment.title')}
+                    aria-label={t('compliment.title')}
+                    className="w-10 h-10 rounded-full bg-[#1D1D1D] border border-[#FFC629]/60 text-[#FFC629] flex items-center justify-center hover:border-[#FFC629] active:scale-95 transition-all shadow-md cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwipe('like')}
+                    title={t('discover.like')}
+                    aria-label={t('discover.like')}
+                    className="w-14 h-14 rounded-full bg-[#FFC629] text-[#101010] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer"
+                  >
+                    <Heart className="w-6 h-6 fill-current" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleSwipe('bid')}
                     disabled={goldenBids <= 0}
                     title={t('discover.superLike')}
                     aria-label={t('discover.superLike')}
-                    className="w-11 h-11 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold active:scale-95 transition-all shadow-[0_0_16px_rgba(37,99,235,0.4)] disabled:opacity-40 cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#1D1D1D] border border-[#FFC629]/60 text-[#FFC629] flex items-center justify-center hover:border-[#FFC629] active:scale-95 transition-all shadow-md disabled:opacity-40 cursor-pointer"
                   >
-                    <Star className="w-5 h-5 fill-current" />
+                    <Star className="w-4 h-4 fill-current" />
                   </button>
                 </div>
 
