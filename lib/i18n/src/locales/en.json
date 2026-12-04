@@ -530,7 +530,9 @@
     "pauseVoice": "Pause",
     "deleteVoice": "Delete",
     "voiceDuration": "{{seconds}}s",
-    "voiceLimit": "Max 30s"
+    "voiceLimit": "Max 30s",
+    "movePhotoUp": "Move photo up",
+    "movePhotoDown": "Move photo down"
   },
   "tags": {
     "faith": "Faith",
