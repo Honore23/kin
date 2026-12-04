@@ -269,6 +269,7 @@ export default function AppScreen() {
   const [managedPhotosLoading, setManagedPhotosLoading] = useState(false);
   const [managedPhotosError, setManagedPhotosError] = useState('');
   const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
+  const [photoOrderBusy, setPhotoOrderBusy] = useState(false);
   const profilePhotoInputRef = useRef<HTMLInputElement | null>(null);
   const [chatMessages, setChatMessages] = useState<WebChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -1817,6 +1818,7 @@ export default function AppScreen() {
   async function handleProfilePhotoUpload(file?: File) {
     if (!file || !token) return;
     if (file.type !== 'image/jpeg') { setManagedPhotosError('Choose a JPEG image.'); return; }
+    if (file.size > 500 * 1024) { setManagedPhotosError('Photo must be 500 KB or smaller.'); return; }
     setPhotoUploadBusy(true); setManagedPhotosError('');
     try {
       const usedSlots = new Set(managedPhotos.map((photo: any) => Number(photo.sortOrder ?? 0)));
@@ -1845,6 +1847,31 @@ export default function AppScreen() {
       if (!response.ok) throw new Error(result.message || 'Could not delete this photo.');
       await refreshManagedPhotos();
     } catch (error) { setManagedPhotosError(error instanceof Error ? error.message : 'Could not delete this photo.'); }
+  }
+
+  async function handleMoveProfilePhoto(photoId: string, direction: -1 | 1) {
+    if (!token || photoOrderBusy) return;
+    const current = [...orderedManagedPhotos];
+    const index = current.findIndex((photo: any) => photo.id === photoId);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= current.length) return;
+    [current[index], current[nextIndex]] = [current[nextIndex], current[index]];
+    setPhotoOrderBusy(true);
+    setManagedPhotosError('');
+    try {
+      const response = await apiFetch('/me/photos/reorder', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ photoIds: current.map((photo: any) => photo.id) }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'Could not reorder your photos.');
+      await refreshManagedPhotos();
+    } catch (error) {
+      setManagedPhotosError(error instanceof Error ? error.message : 'Could not reorder your photos.');
+    } finally {
+      setPhotoOrderBusy(false);
+    }
   }
 
   async function handleSetPrimaryProfilePhoto(photoId: string) {
@@ -4879,7 +4906,19 @@ export default function AppScreen() {
                       <div className="grid grid-cols-2 gap-3">
                         {orderedManagedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
                           {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
-                          <div className="p-2 flex flex-col gap-2"><span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span><div className="flex items-center justify-between gap-2">{!photo.isPrimary && <button type="button" onClick={() => void handleSetPrimaryProfilePhoto(photo.id)} className="text-xs font-semibold text-[#E94057]">Make primary</button>}<button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button></div></div>
+                          <div className="p-2 flex flex-col gap-2">
+                            <span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <button type="button" aria-label={t('profile.movePhotoUp')} title={t('profile.movePhotoUp')} disabled={photoOrderBusy || index === 0} onClick={() => void handleMoveProfilePhoto(photo.id, -1)} className="rounded-lg border border-[#30363D] px-2 py-1 text-xs disabled:opacity-30">↑</button>
+                                <button type="button" aria-label={t('profile.movePhotoDown')} title={t('profile.movePhotoDown')} disabled={photoOrderBusy || index === orderedManagedPhotos.length - 1} onClick={() => void handleMoveProfilePhoto(photo.id, 1)} className="rounded-lg border border-[#30363D] px-2 py-1 text-xs disabled:opacity-30">↓</button>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {!photo.isPrimary && <button type="button" disabled={photoOrderBusy} onClick={() => void handleSetPrimaryProfilePhoto(photo.id)} className="text-xs font-semibold text-[#E94057] disabled:opacity-50">Make primary</button>}
+                                <button type="button" onClick={() => void handleDeleteProfilePhoto(photo.id)} className="text-xs font-semibold text-[#FF6B6B]">Delete</button>
+                              </div>
+                            </div>
+                          </div>
                         </div>)}
                       </div>
                       {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
