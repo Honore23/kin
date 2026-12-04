@@ -28,6 +28,38 @@ router.get("/me/photos", requireAuth, async (req, res) => {
   res.json(photos.map(mapPhoto));
 });
 
+// PATCH /me/photos/reorder — persist the member's chosen photo order
+router.patch("/me/photos/reorder", requireAuth, async (req, res) => {
+  const userId = (req as AuthedRequest).userId;
+  const photoIds = req.body?.photoIds;
+
+  if (!Array.isArray(photoIds) || photoIds.some((id: unknown) => typeof id !== "string") ||
+      new Set(photoIds).size !== photoIds.length) {
+    res.status(400).json({ error: "bad_request", code: "INVALID_PHOTO_ORDER" });
+    return;
+  }
+
+  const photos = await db.select().from(profilePhotosTable)
+    .where(eq(profilePhotosTable.userId, userId));
+  if (photoIds.length !== photos.length || photoIds.length < 2 || photoIds.length > 6 ||
+      photoIds.some((id: string) => !photos.some((photo) => photo.id === id))) {
+    res.status(400).json({ error: "bad_request", code: "INVALID_PHOTO_ORDER" });
+    return;
+  }
+
+  for (const [index, photoId] of photoIds.entries()) {
+    await db.update(profilePhotosTable)
+      .set({ sortOrder: index as any, isPrimary: index === 0, isBlurred: index !== 0 })
+      .where(and(eq(profilePhotosTable.id, photoId), eq(profilePhotosTable.userId, userId)));
+  }
+
+  const updated = await db.select().from(profilePhotosTable)
+    .where(eq(profilePhotosTable.userId, userId));
+  res.json(updated
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map(mapPhoto));
+});
+
 // PATCH /me/photos/:photoId/primary — make an owned photo the primary profile photo
 router.patch("/me/photos/:photoId/primary", requireAuth, async (req, res) => {
   const userId = (req as AuthedRequest).userId;
