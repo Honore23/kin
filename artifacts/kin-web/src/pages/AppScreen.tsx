@@ -2985,13 +2985,13 @@ export default function AppScreen() {
   }
 
   return (
-    <div className="flex-1 flex flex-col justify-between bg-[#0D1117] text-[#F0EDE6] select-none relative overflow-hidden">
+    <div className="flex-1 flex flex-col justify-between bg-[#101010] text-[#F7F5EF] select-none relative overflow-hidden">
       {/* App Top Bar (hidden during active chat so chat header sits at top: 0) */}
       {!(activeTab === 'matches' && selectedMatch) && (
-        <div className="px-4 h-[52px] border-b border-[#21262D] flex items-center justify-between bg-[#0D1117]/95 z-20 shrink-0">
+        <div className="px-4 h-[52px] border-b border-[#353535] flex items-center justify-between bg-[#101010]/95 z-20 shrink-0">
           <div className="flex items-center gap-2">
             <KinnLogo size={22} />
-            <span className="font-serif text-xl font-bold text-[#F0EDE6] tracking-tight">kinn</span>
+            <span className="font-serif text-xl font-bold text-[#F7F5EF] tracking-tight">kinn</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -2999,11 +2999,11 @@ export default function AppScreen() {
               type="button"
               onClick={() => setNotifOpen(true)}
               aria-label={t('activity.title')}
-              className="relative w-9 h-9 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#F0EDE6] flex items-center justify-center hover:border-[#C9A84C] transition-colors cursor-pointer"
+              className="relative w-9 h-9 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#F7F5EF] flex items-center justify-center hover:border-[#FFC629] transition-colors cursor-pointer"
             >
               <Bell className="w-4 h-4" />
               {unreadActivityCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF6B6B] text-[#0D1117] text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF6B6B] text-[#101010] text-[10px] font-bold flex items-center justify-center">
                   {unreadActivityCount > 99 ? '99+' : unreadActivityCount}
                 </span>
               )}
@@ -3012,7 +3012,7 @@ export default function AppScreen() {
               type="button"
               onClick={() => setMainMenuOpen(true)}
               aria-label={t('chatMenu.menu')}
-              className="w-9 h-9 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#F0EDE6] flex items-center justify-center hover:border-[#C9A84C] transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#F7F5EF] flex items-center justify-center hover:border-[#FFC629] transition-colors cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -3032,14 +3032,14 @@ export default function AppScreen() {
             )}
             {pendingLocation && !locationUnsupported && (
               <div className="mx-4 mt-2 px-3.5 py-2 rounded-xl bg-[#161B22] border border-[#38BDF8]/40 flex items-center justify-between gap-2 shrink-0">
-                <span className="text-xs font-semibold text-[#F0EDE6] truncate">
+                <span className="text-xs font-semibold text-[#F7F5EF] truncate">
                   📍 {pendingLocation.detectedNeighborhood}
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={handleConfirmLocation}
-                    className="px-2.5 py-1 rounded-lg bg-[#38BDF8] text-[#0D1117] text-[11px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#38BDF8] text-[#101010] text-[11px] font-bold cursor-pointer"
                   >
                     {pendingLocation.isTravelShift ? t('location.updateLocation') : t('location.confirmCta')}
                   </button>
@@ -3047,7 +3047,7 @@ export default function AppScreen() {
                     <button
                       type="button"
                       onClick={() => setPendingLocation(null)}
-                      className="px-2 py-1 rounded-lg bg-[#21262D] text-[#A8A49E] text-[11px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-[#353535] text-[#B7B4AC] text-[11px] font-bold cursor-pointer"
                     >
                       {t('location.keepCurrent')}
                     </button>
@@ -3060,21 +3060,21 @@ export default function AppScreen() {
                 <Suspense fallback={null}>
                   <StoriesBar token={token} />
                 </Suspense>
-                <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
-                  <button type="button" onClick={() => setSocialSegment('feed')} className={`flex-1 rounded-full py-2 text-xs font-semibold ${socialSegment === 'feed' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E] bg-[#161B22]'}`}>Community</button>
-                  <button type="button" onClick={() => setSocialSegment('trending')} className={`flex-1 rounded-full py-2 text-xs font-semibold ${socialSegment === 'trending' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E] bg-[#161B22]'}`}>Trending</button>
+                <div className="px-4 py-2 border-b border-[#353535] bg-[#101010]/80 flex gap-2 shrink-0">
+                  <button type="button" onClick={() => setSocialSegment('feed')} className={`flex-1 rounded-full py-2 text-xs font-semibold ${socialSegment === 'feed' ? 'bg-[#E94057] text-white' : 'text-[#B7B4AC] bg-[#161B22]'}`}>Community</button>
+                  <button type="button" onClick={() => setSocialSegment('trending')} className={`flex-1 rounded-full py-2 text-xs font-semibold ${socialSegment === 'trending' ? 'bg-[#E94057] text-white' : 'text-[#B7B4AC] bg-[#161B22]'}`}>Trending</button>
                 </div>
                 {socialSegment === 'trending' && <div className="flex-1 min-h-0 overflow-y-auto"><Suspense fallback={null}><TrendingView token={token} onOpenMatch={handleOpenMatchById} /></Suspense></div>}
               </>
             )}
             {/* Segmented Control */}
-            {activeTab === 'discover' && <div className="px-4 py-2 border-b border-[#21262D] bg-[#0D1117]/80 flex gap-2 shrink-0">
+            {activeTab === 'discover' && <div className="px-4 py-2 border-b border-[#353535] bg-[#101010]/80 flex gap-2 shrink-0">
               <button
                 onClick={() => setDiscoverSegment('requests')}
                 className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
                   discoverSegment === 'requests'
-                    ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
-                    : 'text-[#A8A49E] hover:text-[#F0EDE6]'
+                    ? 'bg-[#1D1D1D] text-[#FFC629] border border-[#FFC629]/40'
+                    : 'text-[#B7B4AC] hover:text-[#F7F5EF]'
                 }`}
               >
                 {t('discover.requestsTab')}
@@ -3083,8 +3083,8 @@ export default function AppScreen() {
                 onClick={() => setDiscoverSegment('forYou')}
                 className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
                   discoverSegment === 'forYou'
-                    ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
-                    : 'text-[#A8A49E] hover:text-[#F0EDE6]'
+                    ? 'bg-[#1D1D1D] text-[#FFC629] border border-[#FFC629]/40'
+                    : 'text-[#B7B4AC] hover:text-[#F7F5EF]'
                 }`}
               >
                 {t('discover.forYouTab')}
@@ -3093,8 +3093,8 @@ export default function AppScreen() {
                 onClick={() => setDiscoverSegment('swipe')}
                 className={`flex-1 px-2 py-2 text-xs text-center font-semibold rounded-lg transition-colors cursor-pointer ${
                   discoverSegment === 'swipe'
-                    ? 'bg-[#1A1A2E] text-[#C9A84C] border border-[#C9A84C]/40'
-                    : 'text-[#A8A49E] hover:text-[#F0EDE6]'
+                    ? 'bg-[#1D1D1D] text-[#FFC629] border border-[#FFC629]/40'
+                    : 'text-[#B7B4AC] hover:text-[#F7F5EF]'
                 }`}
               >
                 {t('discover.swipeTab')}
@@ -3103,7 +3103,7 @@ export default function AppScreen() {
 
             {discoverSegment === 'requests' && activeTab === 'discover' && isLoadingRequests ? (
               <div className="flex-1 flex justify-center items-center">
-                <Loader2 className="w-6 h-6 animate-spin text-[#C9A84C]" />
+                <Loader2 className="w-6 h-6 animate-spin text-[#FFC629]" />
               </div>
             ) : discoverSegment === 'feed' ? (
               <Suspense fallback={null}>
@@ -3125,11 +3125,11 @@ export default function AppScreen() {
             ) : (discoverSegment === 'forYou' || discoverSegment === 'posts') && (activeTab !== 'social' || socialSegment === 'feed') ? (
               <div className="flex-1 flex flex-col overflow-hidden">
                 {/* Notice bar & Create Post button */}
-                <div className="px-4 py-2 bg-[#161B22] border-b border-[#21262D] flex items-center justify-between text-xs text-[#A8A49E] shrink-0">
+                <div className="px-4 py-2 bg-[#161B22] border-b border-[#353535] flex items-center justify-between text-xs text-[#B7B4AC] shrink-0">
                   <span className="text-[11px]">🛡️ {t('posts.webCaptureNotice')}</span>
                   <button
                     onClick={() => setIsCreatePostModalOpen(true)}
-                    className="flex items-center gap-1.5 bg-[#C9A84C] text-[#0D1117] font-bold px-3 py-1 rounded-full hover:bg-[#C9A84C]/90 transition-colors shadow-sm cursor-pointer text-xs"
+                    className="flex items-center gap-1.5 bg-[#FFC629] text-[#101010] font-bold px-3 py-1 rounded-full hover:bg-[#FFC629]/90 transition-colors shadow-sm cursor-pointer text-xs"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{t('posts.createPost')}</span>
@@ -3140,14 +3140,14 @@ export default function AppScreen() {
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   {isLoadingPosts ? (
                     <div className="py-20 flex justify-center items-center">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#C9A84C]" />
+                      <Loader2 className="w-6 h-6 animate-spin text-[#FFC629]" />
                     </div>
                   ) : posts.length === 0 ? (
                     <div className="py-20 flex flex-col items-center justify-center text-center gap-3">
-                      <p className="text-[#A8A49E] font-medium text-sm">{t('posts.noPosts')}</p>
+                      <p className="text-[#B7B4AC] font-medium text-sm">{t('posts.noPosts')}</p>
                       <button
                         onClick={() => setIsCreatePostModalOpen(true)}
-                        className="flex items-center gap-1.5 bg-[#C9A84C] text-[#0D1117] font-bold px-4 py-2 rounded-full hover:bg-[#C9A84C]/90 transition-colors cursor-pointer text-xs"
+                        className="flex items-center gap-1.5 bg-[#FFC629] text-[#101010] font-bold px-4 py-2 rounded-full hover:bg-[#FFC629]/90 transition-colors cursor-pointer text-xs"
                       >
                         <Plus className="w-4 h-4" />
                         <span>{t('posts.createPost')}</span>
@@ -3157,34 +3157,34 @@ export default function AppScreen() {
                     posts.map((post) => (
                       <div
                         key={post.id}
-                        className="p-4 rounded-2xl bg-[#1A1A2E] border border-[#21262D] shadow-lg space-y-3"
+                        className="p-4 rounded-2xl bg-[#1D1D1D] border border-[#353535] shadow-lg space-y-3"
                       >
                         {/* Header */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-[#F0EDE6]">
+                            <span className="font-bold text-sm text-[#F7F5EF]">
                               {post.firstName}{post.age ? `, ${post.age}` : ''}
                             </span>
                             {post.isVerified && (
                               <ShieldCheck className="w-3.5 h-3.5 text-[#3FB950]" />
                             )}
                             {post.location && (
-                              <span className="text-xs text-[#A8A49E]">• {post.location}</span>
+                              <span className="text-xs text-[#B7B4AC]">• {post.location}</span>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-[#A8A49E]">
+                            <span className="text-[11px] text-[#B7B4AC]">
                               {formatWebRelativeTime(post.createdAt)}
                             </span>
                             <div className="relative">
                               <button
                                 onClick={() => setPostActionTarget(postActionTarget?.id === post.id ? null : post)}
-                                className="p-1 text-[#A8A49E] hover:text-[#F0EDE6] rounded transition-colors cursor-pointer"
+                                className="p-1 text-[#B7B4AC] hover:text-[#F7F5EF] rounded transition-colors cursor-pointer"
                               >
                                 <MoreHorizontal className="w-4 h-4" />
                               </button>
                               {postActionTarget?.id === post.id && (
-                                <div className="absolute right-0 top-full mt-1 w-36 bg-[#161B22] border border-[#21262D] rounded-xl shadow-xl z-20 py-1 overflow-hidden">
+                                <div className="absolute right-0 top-full mt-1 w-36 bg-[#161B22] border border-[#353535] rounded-xl shadow-xl z-20 py-1 overflow-hidden">
                                   {post.isOwn ? (
                                     <button
                                       onClick={() => handleDeletePost(post)}
@@ -3201,14 +3201,14 @@ export default function AppScreen() {
                                           setPostReportError('');
                                           setPostReportOpen(true);
                                         }}
-                                        className="w-full px-3 py-1.5 text-left text-xs text-[#F0EDE6] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3 py-1.5 text-left text-xs text-[#F7F5EF] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
                                       >
                                         <Flag className="w-3.5 h-3.5" />
                                         <span>{t('posts.report')}</span>
                                       </button>
                                       <button
                                         onClick={() => handleHidePostAuthor(post)}
-                                        className="w-full px-3 py-1.5 text-left text-xs text-[#F0EDE6] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3 py-1.5 text-left text-xs text-[#F7F5EF] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
                                       >
                                         <EyeOff className="w-3.5 h-3.5" />
                                         <span>{t('posts.hideAuthor')}</span>
@@ -3222,7 +3222,7 @@ export default function AppScreen() {
                         </div>
 
                         {/* Text */}
-                        <p className="text-sm text-[#F0EDE6] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-sm text-[#F7F5EF] leading-relaxed whitespace-pre-wrap">
                           {post.text}
                         </p>
 
@@ -3234,24 +3234,24 @@ export default function AppScreen() {
                                 key={idx}
                                 src={url}
                                 alt="Post"
-                                className="w-full h-52 object-cover rounded-lg bg-[#242438]"
+                                className="w-full h-52 object-cover rounded-lg bg-[#292929]"
                               />
                             ))}
                           </div>
                         )}
 
                         {/* Footer: Like */}
-                        <div className="pt-2 border-t border-[#21262D] flex items-center gap-4">
+                        <div className="pt-2 border-t border-[#353535] flex items-center gap-4">
                           <button
                             onClick={() => handleToggleLikePost(post.id)}
-                            className="flex items-center gap-1.5 text-xs text-[#A8A49E] hover:text-red-400 transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 text-xs text-[#B7B4AC] hover:text-red-400 transition-colors cursor-pointer"
                           >
                             <Heart
                               className={`w-4 h-4 ${post.isLiked ? 'fill-red-500 text-red-500' : ''}`}
                             />
                             {/* Viewers never see any count; author sees count ONLY when > 0 */}
                             {post.isOwn && typeof post.likeCount === 'number' && post.likeCount > 0 && (
-                              <span className="font-semibold text-xs text-[#F0EDE6]">{post.likeCount}</span>
+                              <span className="font-semibold text-xs text-[#F7F5EF]">{post.likeCount}</span>
                             )}
                           </button>
                         </div>
@@ -3263,7 +3263,7 @@ export default function AppScreen() {
             ) : discoverSegment === 'people' && isPeopleEnabled ? (
               <div className="flex-1 flex flex-col overflow-hidden">
                 {/* Notice bar */}
-                <div className="px-4 py-2 bg-[#161B22] border-b border-[#21262D] flex items-center justify-between text-xs text-[#A8A49E] shrink-0">
+                <div className="px-4 py-2 bg-[#161B22] border-b border-[#353535] flex items-center justify-between text-xs text-[#B7B4AC] shrink-0">
                   <span className="text-[11px]">🛡️ {t('posts.webCaptureNotice')}</span>
                 </div>
 
@@ -3274,8 +3274,8 @@ export default function AppScreen() {
                       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-[#2563EB]" />
                     </div>
                   ) : people.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-center text-[#A8A49E] space-y-2">
-                      <Users className="w-10 h-10 text-[#4A4742]" />
+                    <div className="flex flex-col items-center justify-center py-16 text-center text-[#B7B4AC] space-y-2">
+                      <Users className="w-10 h-10 text-[#6F6B63]" />
                       <p className="text-sm font-semibold">{t('people.emptyTitle')}</p>
                     </div>
                   ) : (
@@ -3290,7 +3290,7 @@ export default function AppScreen() {
                       return (
                         <div
                           key={person.id}
-                          className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3 shadow-sm"
+                          className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-3 shadow-sm"
                         >
                           {/* Card Header: Avatar, Name, Location */}
                           <div className="flex items-center gap-3">
@@ -3298,17 +3298,17 @@ export default function AppScreen() {
                               <img
                                 src={person.photoUrl}
                                 alt={person.firstName}
-                                className="w-12 h-12 rounded-full object-cover bg-[#242438] shrink-0"
+                                className="w-12 h-12 rounded-full object-cover bg-[#292929] shrink-0"
                               />
                             ) : (
-                              <div className="w-12 h-12 rounded-full bg-[#242438] flex items-center justify-center shrink-0">
-                                <User className="w-6 h-6 text-[#A8A49E]" />
+                              <div className="w-12 h-12 rounded-full bg-[#292929] flex items-center justify-center shrink-0">
+                                <User className="w-6 h-6 text-[#B7B4AC]" />
                               </div>
                             )}
 
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-base text-[#F0EDE6] truncate">
+                                <span className="font-bold text-base text-[#F7F5EF] truncate">
                                   {person.firstName}
                                   {person.age ? `, ${person.age}` : ''}
                                 </span>
@@ -3317,14 +3317,14 @@ export default function AppScreen() {
                                 )}
                               </div>
                               {locationStr && (
-                                <p className="text-xs text-[#A8A49E] truncate">{locationStr}</p>
+                                <p className="text-xs text-[#B7B4AC] truncate">{locationStr}</p>
                               )}
                             </div>
                           </div>
 
                           {/* Bio */}
                           {person.bio && (
-                            <p className="text-sm text-[#F0EDE6] leading-relaxed break-words whitespace-pre-wrap">
+                            <p className="text-sm text-[#F7F5EF] leading-relaxed break-words whitespace-pre-wrap">
                               {person.bio}
                             </p>
                           )}
@@ -3335,7 +3335,7 @@ export default function AppScreen() {
                               {person.tags.map((tag, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2 py-0.5 bg-[#242438] text-[11px] text-[#A8A49E] rounded-md font-medium"
+                                  className="px-2 py-0.5 bg-[#292929] text-[11px] text-[#B7B4AC] rounded-md font-medium"
                                 >
                                   #{tag}
                                 </span>
@@ -3348,7 +3348,7 @@ export default function AppScreen() {
                             <button
                               type="button"
                               onClick={() => void handleHideDiscoveredPerson(person.id)}
-                              className="px-3 py-2.5 rounded-xl border border-[#30363D] text-[#A8A49E] text-xs font-semibold hover:border-[#E94057] hover:text-[#E94057]"
+                              className="px-3 py-2.5 rounded-xl border border-[#30363D] text-[#B7B4AC] text-xs font-semibold hover:border-[#E94057] hover:text-[#E94057]"
                             >
                               Hide
                             </button>
@@ -3357,8 +3357,8 @@ export default function AppScreen() {
                               disabled={person.hasInterested || isApproaching}
                               className={`flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                                 person.hasInterested
-                                  ? 'bg-[#242438] text-[#A8A49E] border border-[#21262D] cursor-not-allowed'
-                                  : 'bg-[#2563EB] text-[#F0EDE6] hover:bg-[#1D4ED8]'
+                                  ? 'bg-[#292929] text-[#B7B4AC] border border-[#353535] cursor-not-allowed'
+                                  : 'bg-[#2563EB] text-[#F7F5EF] hover:bg-[#1D4ED8]'
                               }`}
                             >
                               {isApproaching ? (
@@ -3382,8 +3382,8 @@ export default function AppScreen() {
                                 disabled={sentRequestIds.has(person.id)}
                                 className={`flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                                   sentRequestIds.has(person.id)
-                                    ? 'bg-[#242438] text-[#A8A49E] border border-[#21262D] cursor-not-allowed'
-                                    : 'bg-[#C9A84C]/15 border border-[#C9A84C] text-[#C9A84C] hover:bg-[#C9A84C]/25'
+                                    ? 'bg-[#292929] text-[#B7B4AC] border border-[#353535] cursor-not-allowed'
+                                    : 'bg-[#FFC629]/15 border border-[#FFC629] text-[#FFC629] hover:bg-[#FFC629]/25'
                                 }`}
                               >
                                 {sentRequestIds.has(person.id) ? (
@@ -3411,7 +3411,7 @@ export default function AppScreen() {
                       <button
                         onClick={() => peopleOffset !== null && fetchWebPeople(peopleOffset)}
                         disabled={isLoadingPeople}
-                        className="px-4 py-2 bg-[#1A1A2E] border border-[#21262D] rounded-xl text-xs font-semibold text-[#A8A49E] hover:text-[#F0EDE6] transition-colors cursor-pointer"
+                        className="px-4 py-2 bg-[#1D1D1D] border border-[#353535] rounded-xl text-xs font-semibold text-[#B7B4AC] hover:text-[#F7F5EF] transition-colors cursor-pointer"
                       >
                         {isLoadingPeople ? (
                           <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-[#2563EB]" />
@@ -3427,15 +3427,15 @@ export default function AppScreen() {
               <div className="flex-1 flex flex-col px-4 py-3 justify-between relative">
                 {/* Match Toast Notification */}
                 {matchAlert && (
-                  <div className="absolute top-4 left-4 right-4 z-30 p-3 bg-[#3FB950] text-[#0D1117] rounded-xl font-bold text-center text-xs shadow-xl animate-bounce">
+                  <div className="absolute top-4 left-4 right-4 z-30 p-3 bg-[#3FB950] text-[#101010] rounded-xl font-bold text-center text-xs shadow-xl animate-bounce">
                     🎉 {matchAlert}
                   </div>
                 )}
 
                 {/* Pending Talk Request Card */}
-                <div className="w-full flex-1 rounded-3xl bg-[#1A1A2E] border-2 border-[#C9A84C]/60 overflow-hidden flex flex-col relative shadow-2xl">
+                <div className="w-full flex-1 rounded-3xl bg-[#1D1D1D] border-2 border-[#FFC629]/60 overflow-hidden flex flex-col relative shadow-2xl">
                   {/* Photo Area */}
-                  <div className="relative h-64 w-full bg-[#242438] overflow-hidden">
+                  <div className="relative h-64 w-full bg-[#292929] overflow-hidden">
                     {pendingRequests[0].photoUrl ? (
                       <img
                         src={pendingRequests[0].photoUrl}
@@ -3443,15 +3443,15 @@ export default function AppScreen() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-[#242438]">
-                        <User className="w-16 h-16 text-[#A8A49E]" />
+                      <div className="w-full h-full flex items-center justify-center bg-[#292929]">
+                        <User className="w-16 h-16 text-[#B7B4AC]" />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A2E] via-transparent to-black/30" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1D1D1D] via-transparent to-black/30" />
 
                     {/* Badge: Wants to talk */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0D1117]/85 border border-[#C9A84C] text-[#C9A84C] text-xs font-bold shadow">
-                      <Sparkles className="w-3.5 h-3.5 text-[#C9A84C]" />
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101010]/85 border border-[#FFC629] text-[#FFC629] text-xs font-bold shadow">
+                      <Sparkles className="w-3.5 h-3.5 text-[#FFC629]" />
                       <span>{t('requests.badge')}</span>
                     </div>
                   </div>
@@ -3460,7 +3460,7 @@ export default function AppScreen() {
                   <div className="p-4 flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-bold text-[#F0EDE6]">
+                        <h2 className="text-xl font-bold text-[#F7F5EF]">
                           {pendingRequests[0].firstName}
                           {pendingRequests[0].age ? `, ${pendingRequests[0].age}` : ''}
                         </h2>
@@ -3470,13 +3470,13 @@ export default function AppScreen() {
                       </div>
 
                       {(pendingRequests[0].campusName || pendingRequests[0].faculty || pendingRequests[0].city) && (
-                        <p className="text-xs text-[#A8A49E] mt-1">
+                        <p className="text-xs text-[#B7B4AC] mt-1">
                           {[pendingRequests[0].faculty, pendingRequests[0].campusName, pendingRequests[0].city].filter(Boolean).join(' · ')}
                         </p>
                       )}
 
                       {pendingRequests[0].bio && (
-                        <p className="text-sm text-[#F0EDE6] mt-3 leading-relaxed">
+                        <p className="text-sm text-[#F7F5EF] mt-3 leading-relaxed">
                           {pendingRequests[0].bio}
                         </p>
                       )}
@@ -3486,7 +3486,7 @@ export default function AppScreen() {
                           {pendingRequests[0].tags.map((tag, idx) => (
                             <span
                               key={idx}
-                              className="px-2 py-0.5 bg-[#242438] text-[11px] text-[#A8A49E] rounded-md font-medium"
+                              className="px-2 py-0.5 bg-[#292929] text-[11px] text-[#B7B4AC] rounded-md font-medium"
                             >
                               #{tag}
                             </span>
@@ -3496,7 +3496,7 @@ export default function AppScreen() {
                     </div>
 
                     {/* Action Buttons: Decline and Accept */}
-                    <div className="flex items-center gap-3 pt-4 border-t border-[#21262D]">
+                    <div className="flex items-center gap-3 pt-4 border-t border-[#353535]">
                       <button
                         onClick={() => handleDeclineTalkRequest(pendingRequests[0].id)}
                         disabled={isDecliningRequest || isAcceptingRequest}
@@ -3515,7 +3515,7 @@ export default function AppScreen() {
                       <button
                         onClick={() => handleAcceptTalkRequest(pendingRequests[0].id)}
                         disabled={isDecliningRequest || isAcceptingRequest}
-                        className="flex-1 py-3 bg-[#2563EB] text-[#F0EDE6] rounded-2xl font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1D4ED8] transition-colors cursor-pointer shadow-lg"
+                        className="flex-1 py-3 bg-[#2563EB] text-[#F7F5EF] rounded-2xl font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1D4ED8] transition-colors cursor-pointer shadow-lg"
                       >
                         {isAcceptingRequest ? (
                           <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-white" />
@@ -3533,11 +3533,11 @@ export default function AppScreen() {
             ) : discoverSegment === 'requests' ? (
               <div className="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
                 <MessageCircle className="w-9 h-9 text-[#8B949E]" />
-                <p className="text-sm font-semibold text-[#A8A49E]">{t('requests.emptyTitle')}</p>
+                <p className="text-sm font-semibold text-[#B7B4AC]">{t('requests.emptyTitle')}</p>
                 <button
                   type="button"
                   onClick={() => setDiscoverSegment('swipe')}
-                  className="px-4 py-2 rounded-full bg-[#1A1A2E] border border-[#C9A84C]/50 text-xs font-bold text-[#C9A84C] cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#1D1D1D] border border-[#FFC629]/50 text-xs font-bold text-[#FFC629] cursor-pointer"
                 >
                   {t('discover.swipeTab')}
                 </button>
@@ -3546,7 +3546,7 @@ export default function AppScreen() {
               <div className="flex-1 flex flex-col px-4 py-3 justify-between relative">
                 {/* Match Toast Notification */}
                 {matchAlert && (
-                  <div className="absolute top-4 left-4 right-4 z-30 p-3 bg-[#3FB950] text-[#0D1117] rounded-xl font-bold text-center text-xs shadow-xl animate-bounce">
+                  <div className="absolute top-4 left-4 right-4 z-30 p-3 bg-[#3FB950] text-[#101010] rounded-xl font-bold text-center text-xs shadow-xl animate-bounce">
                     🎉 {matchAlert}
                   </div>
                 )}
@@ -3556,9 +3556,9 @@ export default function AppScreen() {
                   const photos = currentProfile.photos?.length ? currentProfile.photos : [currentProfile.photoUrl];
                   const activePhoto = photos[cardPhotoIndex] || currentProfile.photoUrl;
                   return (
-                    <div className="w-full flex-1 rounded-3xl bg-[#1A1A2E] border border-[#21262D] overflow-hidden flex flex-col relative shadow-2xl min-h-[400px]">
+                    <div className="w-full flex-1 rounded-3xl bg-[#1D1D1D] border border-[#353535] overflow-hidden flex flex-col relative shadow-2xl min-h-[400px]">
                       {/* Full-bleed Photo Area with Story Tapping */}
-                      <div className="relative flex-1 w-full bg-[#242438] overflow-hidden">
+                      <div className="relative flex-1 w-full bg-[#292929] overflow-hidden">
                         <img
                           src={activePhoto}
                           alt={currentProfile.name}
@@ -3608,22 +3608,22 @@ export default function AppScreen() {
                                 {t('discover.urStudentBadge')}
                               </span>
                             )}
-                            <span className="bg-[#0D1117]/80 backdrop-blur-sm text-[#3FB950] text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border border-[#3FB950]/30">
+                            <span className="bg-[#101010]/80 backdrop-blur-sm text-[#3FB950] text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border border-[#3FB950]/30">
                               <ShieldCheck className="w-3 h-3" />
                               {t('discover.trustBadge', { score: currentProfile.trustScore })}
                             </span>
                           </div>
-                          <span className="bg-[#0D1117]/80 backdrop-blur-sm text-[#F0EDE6] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-[#21262D]">
+                          <span className="bg-[#101010]/80 backdrop-blur-sm text-[#F7F5EF] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-[#353535]">
                             {getIntentBadgeLabel(currentProfile.intent, t)}
                           </span>
                         </div>
 
                         {/* Dark Bottom Gradient + Rich Info Overlay (TikTok-style bottom-left) */}
-                        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0D1117] via-[#0D1117]/85 to-transparent pt-16 pb-4 pl-4 pr-16 flex flex-col gap-1.5 pointer-events-none">
+                        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#101010] via-[#101010]/85 to-transparent pt-16 pb-4 pl-4 pr-16 flex flex-col gap-1.5 pointer-events-none">
                           <div className="flex items-end justify-between gap-2">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <h2 className="text-2xl font-bold font-serif text-[#F0EDE6] truncate">
+                                <h2 className="text-2xl font-bold font-serif text-[#F7F5EF] truncate">
                                   {currentProfile.name}, {currentProfile.age}
                                 </h2>
                                 {(currentProfile.isVerified || currentProfile.isUrStudent) && (
@@ -3637,7 +3637,7 @@ export default function AppScreen() {
                                 </span>
                                 {currentProfile.occupation && (
                                   <span className="flex items-center gap-1">
-                                    <Briefcase className="w-3.5 h-3.5 text-[#C9A84C]" />
+                                    <Briefcase className="w-3.5 h-3.5 text-[#FFC629]" />
                                     {currentProfile.occupation}
                                   </span>
                                 )}
@@ -3665,7 +3665,7 @@ export default function AppScreen() {
                               {currentProfile.tags.slice(0, 4).map((tag) => (
                                 <span
                                   key={tag}
-                                  className="bg-white/12 backdrop-blur-sm text-[#F0EDE6] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-white/15"
+                                  className="bg-white/12 backdrop-blur-sm text-[#F7F5EF] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-white/15"
                                 >
                                   #{t(`tags.${tag}`, { defaultValue: tag })}
                                 </span>
@@ -3678,14 +3678,14 @@ export default function AppScreen() {
                             <button
                               type="button"
                               onClick={() => toggleCandidateVoice(currentProfile.voiceIntroPath!)}
-                              className="pointer-events-auto self-start flex items-center gap-1.5 bg-[#0D1117]/90 hover:bg-[#0D1117] border border-[#C9A84C]/40 px-2.5 py-1 rounded-full text-xs font-medium text-[#C9A84C] transition-colors cursor-pointer mt-1"
+                              className="pointer-events-auto self-start flex items-center gap-1.5 bg-[#101010]/90 hover:bg-[#101010] border border-[#FFC629]/40 px-2.5 py-1 rounded-full text-xs font-medium text-[#FFC629] transition-colors cursor-pointer mt-1"
                             >
                               {playingCandidateAudio ? (
                                 <Pause className="w-3.5 h-3.5 fill-current" />
                               ) : (
                                 <Play className="w-3.5 h-3.5 fill-current" />
                               )}
-                              <Volume2 className="w-3.5 h-3.5 text-[#A8A49E]" />
+                              <Volume2 className="w-3.5 h-3.5 text-[#B7B4AC]" />
                               <span>
                                 {t('profile.voiceDuration', {
                                   seconds: Math.max(1, Math.round((currentProfile.voiceIntroDurationMs || 5000) / 1000)),
@@ -3721,7 +3721,7 @@ export default function AppScreen() {
                             onClick={() => setComplimentModalOpen(true)}
                             title={t('compliment.title')}
                             aria-label={t('compliment.title')}
-                            className="w-10 h-10 rounded-full bg-[#0D1117]/75 backdrop-blur-md border border-[#C9A84C]/60 text-[#C9A84C] flex items-center justify-center hover:border-[#C9A84C] active:scale-95 transition-all shadow-md cursor-pointer"
+                            className="w-10 h-10 rounded-full bg-[#101010]/75 backdrop-blur-md border border-[#FFC629]/60 text-[#FFC629] flex items-center justify-center hover:border-[#FFC629] active:scale-95 transition-all shadow-md cursor-pointer"
                           >
                             <MessageCircle className="w-4 h-4" />
                           </button>
@@ -3739,7 +3739,7 @@ export default function AppScreen() {
                             }}
                             title={t('deck.shareProfile')}
                             aria-label={t('deck.shareProfile')}
-                            className="w-10 h-10 rounded-full bg-[#0D1117]/75 backdrop-blur-md border border-white/20 text-[#F0EDE6] flex items-center justify-center hover:border-white/50 active:scale-95 transition-all shadow-md cursor-pointer"
+                            className="w-10 h-10 rounded-full bg-[#101010]/75 backdrop-blur-md border border-white/20 text-[#F7F5EF] flex items-center justify-center hover:border-white/50 active:scale-95 transition-all shadow-md cursor-pointer"
                           >
                             <Share2 className="w-4 h-4" />
                           </button>
@@ -3750,7 +3750,7 @@ export default function AppScreen() {
                             onClick={() => setShowProfileDetail(true)}
                             title={t('discover.fullProfile')}
                             aria-label={t('discover.fullProfile')}
-                            className="w-10 h-10 rounded-full bg-[#0D1117]/75 backdrop-blur-md border border-white/20 text-[#F0EDE6] flex items-center justify-center hover:border-white/50 active:scale-95 transition-all shadow-md cursor-pointer"
+                            className="w-10 h-10 rounded-full bg-[#101010]/75 backdrop-blur-md border border-white/20 text-[#F7F5EF] flex items-center justify-center hover:border-white/50 active:scale-95 transition-all shadow-md cursor-pointer"
                           >
                             <Info className="w-4 h-4" />
                           </button>
@@ -3769,7 +3769,7 @@ export default function AppScreen() {
                     disabled={swipeHistory.length === 0}
                     title={t('discover.rewind')}
                     aria-label={t('discover.rewind')}
-                    className="w-11 h-11 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#F59E0B] flex items-center justify-center hover:border-[#F59E0B] active:scale-95 transition-all shadow-md disabled:opacity-35 cursor-pointer"
+                    className="w-11 h-11 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#F59E0B] flex items-center justify-center hover:border-[#F59E0B] active:scale-95 transition-all shadow-md disabled:opacity-35 cursor-pointer"
                   >
                     <RotateCcw className="w-5 h-5" />
                   </button>
@@ -3780,7 +3780,7 @@ export default function AppScreen() {
                     onClick={() => handleSwipe('pass')}
                     title={t('discover.pass')}
                     aria-label={t('discover.pass')}
-                    className="w-14 h-14 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#FF6B6B] flex items-center justify-center hover:border-[#FF6B6B] active:scale-95 transition-all shadow-md cursor-pointer"
+                    className="w-14 h-14 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#FF6B6B] flex items-center justify-center hover:border-[#FF6B6B] active:scale-95 transition-all shadow-md cursor-pointer"
                   >
                     <X className="w-7 h-7" />
                   </button>
@@ -3801,10 +3801,10 @@ export default function AppScreen() {
                 {/* Full Profile Details Slide-Up Modal */}
                 {showProfileDetail && (
                   <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-                    <div className="w-full max-w-md bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-3 max-h-[80vh] overflow-y-auto shadow-2xl">
+                    <div className="w-full max-w-md bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col gap-3 max-h-[80vh] overflow-y-auto shadow-2xl">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-serif text-xl font-bold text-[#F0EDE6]">
+                          <h3 className="font-serif text-xl font-bold text-[#F7F5EF]">
                             {currentProfile.name}, {currentProfile.age}
                           </h3>
                           {(currentProfile.isVerified || currentProfile.isUrStudent) && (
@@ -3814,13 +3814,13 @@ export default function AppScreen() {
                         <button
                           type="button"
                           onClick={() => setShowProfileDetail(false)}
-                          className="p-1.5 rounded-full bg-[#21262D] text-[#A8A49E] hover:text-white cursor-pointer"
+                          className="p-1.5 rounded-full bg-[#353535] text-[#B7B4AC] hover:text-white cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <span className="bg-[#0D1117] text-[#F0EDE6] text-xs font-semibold px-3 py-1 rounded-full border border-[#21262D]">
+                        <span className="bg-[#101010] text-[#F7F5EF] text-xs font-semibold px-3 py-1 rounded-full border border-[#353535]">
                           {getIntentBadgeLabel(currentProfile.intent, t)}
                         </span>
                         {currentProfile.isUrStudent && (
@@ -3836,13 +3836,13 @@ export default function AppScreen() {
                         </p>
                         {currentProfile.occupation && (
                           <p className="flex items-center gap-1.5">
-                            <Briefcase className="w-3.5 h-3.5 text-[#C9A84C]" />
+                            <Briefcase className="w-3.5 h-3.5 text-[#FFC629]" />
                             {currentProfile.occupation}
                           </p>
                         )}
                       </div>
                       {currentProfile.bio && (
-                        <p className="text-sm text-[#F0EDE6] leading-relaxed bg-[#0D1117] p-3 rounded-xl border border-[#21262D]">
+                        <p className="text-sm text-[#F7F5EF] leading-relaxed bg-[#101010] p-3 rounded-xl border border-[#353535]">
                           {currentProfile.bio}
                         </p>
                       )}
@@ -3851,7 +3851,7 @@ export default function AppScreen() {
                           {currentProfile.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="bg-[#1A1A2E] text-[#CBD5E1] text-xs px-2.5 py-1 rounded-full border border-[#21262D]"
+                              className="bg-[#1D1D1D] text-[#CBD5E1] text-xs px-2.5 py-1 rounded-full border border-[#353535]"
                             >
                               #{t(`tags.${tag}`, { defaultValue: tag })}
                             </span>
@@ -3865,18 +3865,18 @@ export default function AppScreen() {
                 {/* Out of Swipes Modal */}
                 {outOfSwipesOpen && (
                   <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-6 flex flex-col items-center text-center gap-4 shadow-2xl">
+                    <div className="w-full max-w-sm bg-[#161B22] border border-[#353535] rounded-3xl p-6 flex flex-col items-center text-center gap-4 shadow-2xl">
                       <div className="w-14 h-14 rounded-full bg-[#2563EB]/20 border border-[#2563EB] flex items-center justify-center text-[#38BDF8]">
                         <Flame className="w-7 h-7" />
                       </div>
-                      <h3 className="font-serif text-xl font-bold text-[#F0EDE6]">
+                      <h3 className="font-serif text-xl font-bold text-[#F7F5EF]">
                         {t('discover.outOfSwipesTitle')}
                       </h3>
                       <button
                         type="button"
                         onClick={handleClaimWhatsAppBonus}
                         disabled={claimingBonus}
-                        className="w-full py-3.5 px-4 bg-[#25D366] text-[#0D1117] rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer shadow-lg"
+                        className="w-full py-3.5 px-4 bg-[#25D366] text-[#101010] rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer shadow-lg"
                       >
                         <Share2 className="w-4 h-4" />
                         <span>{t('discover.inviteWhatsAppButton')}</span>
@@ -3884,7 +3884,7 @@ export default function AppScreen() {
                       <button
                         type="button"
                         onClick={() => setOutOfSwipesOpen(false)}
-                        className="text-xs text-[#8B949E] hover:text-[#F0EDE6] cursor-pointer"
+                        className="text-xs text-[#8B949E] hover:text-[#F7F5EF] cursor-pointer"
                       >
                         {t('chat.cancel')}
                       </button>
@@ -3899,15 +3899,15 @@ export default function AppScreen() {
         {/* TAB 2: MATCHES & 3-PHASE CHAT */}
         {activeTab === 'matches' && (
           <div className={selectedMatch ? 'flex-1 flex flex-col min-h-0' : 'flex-1 flex flex-col px-4 pt-2 pb-4 gap-3'}>
-            {!selectedMatch && <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#161B22] p-1 border border-[#21262D]">
-              <button type="button" onClick={() => setChatSection('messages')} className={`rounded-xl py-2.5 text-sm font-semibold ${chatSection === 'messages' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Messages</button>
-              <button type="button" onClick={() => setChatSection('matches')} className={`rounded-xl py-2.5 text-sm font-semibold ${chatSection === 'matches' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Matches</button>
+            {!selectedMatch && <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#161B22] p-1 border border-[#353535]">
+              <button type="button" onClick={() => setChatSection('messages')} className={`rounded-xl py-2.5 text-sm font-semibold ${chatSection === 'messages' ? 'bg-[#E94057] text-white' : 'text-[#B7B4AC]'}`}>Messages</button>
+              <button type="button" onClick={() => setChatSection('matches')} className={`rounded-xl py-2.5 text-sm font-semibold ${chatSection === 'matches' ? 'bg-[#E94057] text-white' : 'text-[#B7B4AC]'}`}>Matches</button>
             </div>}
             {selectedMatch ? (
               /* Active Conversation View */
               <div className="flex-1 flex flex-col min-h-0 relative">
                 {/* Chat Header */}
-                <div className="h-[52px] min-h-[52px] px-3 flex items-center justify-between gap-2 border-b border-[#21262D] bg-[#0D1117] shrink-0">
+                <div className="h-[52px] min-h-[52px] px-3 flex items-center justify-between gap-2 border-b border-[#353535] bg-[#101010] shrink-0">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <button
                       type="button"
@@ -3916,7 +3916,7 @@ export default function AppScreen() {
                     >
                       ←
                     </button>
-                    <div className="w-9 h-9 rounded-full bg-[#1A1A2E] border border-[#2563EB] overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-[#1D1D1D] border border-[#2563EB] overflow-hidden flex items-center justify-center shrink-0">
                       {selectedMatch.otherUserPrimaryPhoto || selectedMatch.photoUrl ? (
                         <img
                           src={selectedMatch.otherUserPrimaryPhoto || selectedMatch.photoUrl}
@@ -3924,12 +3924,12 @@ export default function AppScreen() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <User className="w-5 h-5 text-[#A8A49E]" />
+                        <User className="w-5 h-5 text-[#B7B4AC]" />
                       )}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="truncate max-w-[130px] sm:max-w-[200px] font-semibold text-base text-[#F0EDE6] leading-tight">
+                        <h3 className="truncate max-w-[130px] sm:max-w-[200px] font-semibold text-base text-[#F7F5EF] leading-tight">
                           {formatShortName(selectedMatch.otherUserName || selectedMatch.name)}
                         </h3>
                         {(selectedMatch.streakCount ?? 0) > 0 && (
@@ -3970,7 +3970,7 @@ export default function AppScreen() {
                       onClick={() => setChatMenuOpen(true)}
                       title={t('chatMenu.menu')}
                       aria-label={t('chatMenu.menu')}
-                      className="p-2 rounded-full border border-[#21262D] bg-[#1A1A2E] text-[#F0EDE6] hover:border-[#C9A84C] transition-all cursor-pointer"
+                      className="p-2 rounded-full border border-[#353535] bg-[#1D1D1D] text-[#F7F5EF] hover:border-[#FFC629] transition-all cursor-pointer"
                     >
                       <Menu className="w-4 h-4" />
                     </button>
@@ -3979,7 +3979,7 @@ export default function AppScreen() {
 
                 {/* Connection Status Line */}
                 {!wsConnected && (
-                  <div className="flex items-center justify-center gap-1.5 py-1 bg-[#161B22] border-b border-[#21262D] text-[11px] text-[#A8A49E]">
+                  <div className="flex items-center justify-center gap-1.5 py-1 bg-[#161B22] border-b border-[#353535] text-[11px] text-[#B7B4AC]">
                     <Loader2 className="w-3 h-3 animate-spin text-[#2563EB]" />
                     <span>{t('matches.reconnecting')}</span>
                   </div>
@@ -3999,15 +3999,15 @@ export default function AppScreen() {
                   >
                     {chatMessages.length === 0 ? (
                       <div className="my-auto flex flex-col items-center justify-center py-12 gap-3 text-center">
-                        <MessageCircle className="w-10 h-10 text-[#4A4742]" />
-                        <span className="text-sm font-semibold text-[#A8A49E]">{t('matches.noMessages')}</span>
+                        <MessageCircle className="w-10 h-10 text-[#6F6B63]" />
+                        <span className="text-sm font-semibold text-[#B7B4AC]">{t('matches.noMessages')}</span>
                       </div>
                     ) : (
                       webChatItems.map((item) => {
                         if (item.type === 'divider') {
                           return (
                             <div key={item.id} className="flex justify-center my-3">
-                              <span className="px-3 py-1 rounded-full bg-[#161B22] border border-[#21262D] text-[11px] font-semibold text-[#8B949E]">
+                              <span className="px-3 py-1 rounded-full bg-[#161B22] border border-[#353535] text-[11px] font-semibold text-[#8B949E]">
                                 {item.text}
                               </span>
                             </div>
@@ -4034,10 +4034,10 @@ export default function AppScreen() {
                                       <img
                                         src={partnerPhoto}
                                         alt={selectedMatch?.otherUserName || 'Partner'}
-                                        className="w-8 h-8 rounded-full object-cover border border-[#21262D]"
+                                        className="w-8 h-8 rounded-full object-cover border border-[#353535]"
                                       />
                                     ) : (
-                                      <div className="w-8 h-8 rounded-full bg-[#1A1A2E] border border-[#21262D] flex items-center justify-center text-xs font-bold text-[#A8A49E]">
+                                      <div className="w-8 h-8 rounded-full bg-[#1D1D1D] border border-[#353535] flex items-center justify-center text-xs font-bold text-[#B7B4AC]">
                                         {(selectedMatch?.otherUserName || 'K').charAt(0)}
                                       </div>
                                     )
@@ -4045,7 +4045,7 @@ export default function AppScreen() {
                                 </div>
                               )}
                             {isDeleted ? (
-                              <div className="px-3.5 py-1.5 rounded-2xl text-xs italic bg-[#161B22] border border-[#21262D] text-[#8B949E] flex items-center gap-1.5">
+                              <div className="px-3.5 py-1.5 rounded-2xl text-xs italic bg-[#161B22] border border-[#353535] text-[#8B949E] flex items-center gap-1.5">
                                 <Trash2 className="w-3 h-3 text-[#6E7681]" />
                                 <span>{t('chat.deletedMessage')}</span>
                               </div>
@@ -4055,11 +4055,11 @@ export default function AppScreen() {
                                 onDoubleClick={() => handleToggleReaction(msg.id, '❤️')}
                               >
                                 {msg.mediaType === 'gift' ? (
-                                  <div className="px-5 py-3 rounded-2xl bg-gradient-to-br from-[#C9A84C]/25 to-[#2563EB]/25 border border-[#C9A84C]/50 text-center shadow-lg">
+                                  <div className="px-5 py-3 rounded-2xl bg-gradient-to-br from-[#FFC629]/25 to-[#2563EB]/25 border border-[#FFC629]/50 text-center shadow-lg">
                                     <div className="text-3xl mb-1">
                                       {msg.mediaUrl === 'crown' ? '👑' : msg.mediaUrl === 'champagne' ? '🥂' : '🌹'}
                                     </div>
-                                    <div className="text-xs font-bold text-[#F0EDE6]">{msg.content}</div>
+                                    <div className="text-xs font-bold text-[#F7F5EF]">{msg.content}</div>
                                   </div>
                                 ) : msg.mediaType === 'voice' ? (
                                   <button
@@ -4067,8 +4067,8 @@ export default function AppScreen() {
                                     onClick={() => handlePlayChatVoice(msg.id, msg.mediaUrl)}
                                     className={`px-4 py-2.5 rounded-2xl flex items-center gap-2.5 text-xs font-semibold cursor-pointer ${
                                       isMe
-                                        ? 'bg-[#2563EB] text-[#F0EDE6]'
-                                        : 'bg-[#1A1A2E] border border-[#21262D] text-[#F0EDE6]'
+                                        ? 'bg-[#2563EB] text-[#F7F5EF]'
+                                        : 'bg-[#1D1D1D] border border-[#353535] text-[#F7F5EF]'
                                     }`}
                                   >
                                     {playingChatVoiceId === msg.id ? (
@@ -4084,7 +4084,7 @@ export default function AppScreen() {
                                     const status = msg.gameData.answers?.status || 'pending';
                                     const inviteId = msg.gameData.answers?.inviteId || msg.mediaUrl || '';
                                     return (
-                                      <div className="px-4 py-3 rounded-2xl bg-[#161B22] border border-[#38BDF8]/50 text-[#F0EDE6] space-y-2 min-w-[220px]">
+                                      <div className="px-4 py-3 rounded-2xl bg-[#161B22] border border-[#38BDF8]/50 text-[#F7F5EF] space-y-2 min-w-[220px]">
                                         <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#38BDF8] uppercase tracking-wider">
                                           <MapPin className="w-3.5 h-3.5" />
                                           <span>{t('dates.title')}</span>
@@ -4095,14 +4095,14 @@ export default function AppScreen() {
                                             <button
                                               type="button"
                                               onClick={() => handleRespondDateInvite(msg.id, inviteId, 'accept')}
-                                              className="flex-1 py-1.5 rounded-lg bg-[#3FB950] text-[#0D1117] text-xs font-bold cursor-pointer"
+                                              className="flex-1 py-1.5 rounded-lg bg-[#3FB950] text-[#101010] text-xs font-bold cursor-pointer"
                                             >
                                               {t('dates.accept')}
                                             </button>
                                             <button
                                               type="button"
                                               onClick={() => handleRespondDateInvite(msg.id, inviteId, 'decline')}
-                                              className="px-3 py-1.5 rounded-lg bg-[#21262D] text-[#A8A49E] text-xs font-bold cursor-pointer"
+                                              className="px-3 py-1.5 rounded-lg bg-[#353535] text-[#B7B4AC] text-xs font-bold cursor-pointer"
                                             >
                                               {t('dates.decline')}
                                             </button>
@@ -4144,8 +4144,8 @@ export default function AppScreen() {
                                     const otherAns = otherId ? answers[otherId] : Object.entries(answers).find(([k]) => k !== user?.id)?.[1];
                                     const bothAnswered = Boolean(myAns && otherAns);
                                     return (
-                                      <div className="px-4 py-3 rounded-2xl bg-[#161B22] border border-[#C9A84C]/50 text-[#F0EDE6] space-y-2 min-w-[220px]">
-                                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C9A84C] uppercase tracking-wider">
+                                      <div className="px-4 py-3 rounded-2xl bg-[#161B22] border border-[#FFC629]/50 text-[#F7F5EF] space-y-2 min-w-[220px]">
+                                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#FFC629] uppercase tracking-wider">
                                           <Dices className="w-3.5 h-3.5" />
                                           <span>{t('playground.questionGame')}</span>
                                         </div>
@@ -4153,9 +4153,9 @@ export default function AppScreen() {
                                           {msg.gameData.question}
                                         </p>
                                         {bothAnswered ? (
-                                          <div className="space-y-1.5 pt-1 border-t border-[#21262D] text-xs">
+                                          <div className="space-y-1.5 pt-1 border-t border-[#353535] text-xs">
                                             <p><span className="text-[#38BDF8] font-bold">You:</span> {myAns}</p>
-                                            <p><span className="text-[#C9A84C] font-bold">{selectedMatch?.otherUserName?.split(' ')[0] || 'Match'}:</span> {otherAns}</p>
+                                            <p><span className="text-[#FFC629] font-bold">{selectedMatch?.otherUserName?.split(' ')[0] || 'Match'}:</span> {otherAns}</p>
                                           </div>
                                         ) : myAns ? (
                                           <p className="text-[11px] text-[#8B949E]">{t('playground.waitingPartnerAnswer')}</p>
@@ -4166,12 +4166,12 @@ export default function AppScreen() {
                                               value={gameAnswersDraft[msg.id] || ''}
                                               onChange={(e) => setGameAnswersDraft((prev) => ({ ...prev, [msg.id]: e.target.value }))}
                                               placeholder={t('playground.yourAnswer')}
-                                              className="flex-1 bg-[#0D1117] border border-[#21262D] rounded-lg px-2.5 py-1.5 text-xs text-[#F0EDE6] outline-none"
+                                              className="flex-1 bg-[#101010] border border-[#353535] rounded-lg px-2.5 py-1.5 text-xs text-[#F7F5EF] outline-none"
                                             />
                                             <button
                                               type="button"
                                               onClick={() => handleSubmitGameAnswer(msg.id)}
-                                              className="px-2.5 py-1.5 rounded-lg bg-[#C9A84C] text-[#0D1117] text-xs font-bold cursor-pointer"
+                                              className="px-2.5 py-1.5 rounded-lg bg-[#FFC629] text-[#101010] text-xs font-bold cursor-pointer"
                                             >
                                               {t('playground.submitAnswer')}
                                             </button>
@@ -4184,8 +4184,8 @@ export default function AppScreen() {
                                   <div
                                     className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words whitespace-pre-wrap ${
                                       isMe
-                                        ? 'bg-[#2563EB] text-[#F0EDE6] rounded-br-xs'
-                                        : 'bg-[#1A1A2E] border border-[#21262D] text-[#F0EDE6] rounded-bl-xs'
+                                        ? 'bg-[#2563EB] text-[#F7F5EF] rounded-br-xs'
+                                        : 'bg-[#1D1D1D] border border-[#353535] text-[#F7F5EF] rounded-bl-xs'
                                     }`}
                                   >
                                     {msg.replyTo && (
@@ -4213,7 +4213,7 @@ export default function AppScreen() {
                                         className={`px-1.5 py-0.5 rounded-full text-[11px] border flex items-center gap-1 cursor-pointer ${
                                           user?.id && users.includes(user.id)
                                             ? 'bg-[#2563EB]/25 border-[#2563EB] text-white'
-                                            : 'bg-[#161B22] border-[#21262D] text-[#CBD5E1]'
+                                            : 'bg-[#161B22] border-[#353535] text-[#CBD5E1]'
                                         }`}
                                       >
                                         <span>{emoji}</span>
@@ -4227,7 +4227,7 @@ export default function AppScreen() {
                                 <div
                                   className={`absolute top-1/2 -translate-y-1/2 ${
                                     isMe ? '-left-36' : '-right-36'
-                                  } hidden group-hover/bubble:flex items-center gap-0.5 bg-[#161B22] border border-[#21262D] rounded-full px-1.5 py-0.5 shadow-md z-10`}
+                                  } hidden group-hover/bubble:flex items-center gap-0.5 bg-[#161B22] border border-[#353535] rounded-full px-1.5 py-0.5 shadow-md z-10`}
                                 >
                                   {['❤️', '😂', '🔥', '😮', '👏'].map((emoji) => (
                                     <button
@@ -4252,7 +4252,7 @@ export default function AppScreen() {
                                       type="button"
                                       onClick={() => handleStartEdit(msg)}
                                       title={t('chat.edit')}
-                                      className="p-1 hover:text-[#C9A84C] text-[#8B949E] transition-colors cursor-pointer"
+                                      className="p-1 hover:text-[#FFC629] text-[#8B949E] transition-colors cursor-pointer"
                                     >
                                       <Edit2 className="w-3.5 h-3.5" />
                                     </button>
@@ -4330,7 +4330,7 @@ export default function AppScreen() {
                         scrollToBottom(true);
                         setShowNewMessagesPill(false);
                       }}
-                      className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#2563EB] text-[#F0EDE6] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 hover:bg-[#1A4DB8] transition-all cursor-pointer z-20"
+                      className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#2563EB] text-[#F7F5EF] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 hover:bg-[#1A4DB8] transition-all cursor-pointer z-20"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                       <span>{t('matches.newMessages')}</span>
@@ -4348,7 +4348,7 @@ export default function AppScreen() {
                     <button
                       type="button"
                       onClick={() => setReplyingToMessage(null)}
-                      className="p-1 text-[#8B949E] hover:text-[#F0EDE6] cursor-pointer"
+                      className="p-1 text-[#8B949E] hover:text-[#F7F5EF] cursor-pointer"
                       title={t('chat.cancel')}
                     >
                       <X className="w-3.5 h-3.5" />
@@ -4358,10 +4358,10 @@ export default function AppScreen() {
 
                 {/* Editing banner */}
                 {editingMessage && (
-                  <div className="flex items-center justify-between px-3 py-1.5 bg-[#161B22] border-l-4 border-[#C9A84C] rounded-lg text-xs text-[#CBD5E1] mx-1 mb-1">
+                  <div className="flex items-center justify-between px-3 py-1.5 bg-[#161B22] border-l-4 border-[#FFC629] rounded-lg text-xs text-[#CBD5E1] mx-1 mb-1">
                     <div className="flex items-center gap-1.5 truncate">
-                      <Edit2 className="w-3.5 h-3.5 text-[#C9A84C]" />
-                      <span className="font-semibold text-[11px] text-[#C9A84C]">{t('chat.editing')}</span>
+                      <Edit2 className="w-3.5 h-3.5 text-[#FFC629]" />
+                      <span className="font-semibold text-[11px] text-[#FFC629]">{t('chat.editing')}</span>
                     </div>
                     <button
                       type="button"
@@ -4370,7 +4370,7 @@ export default function AppScreen() {
                         setInputMessage('');
                         if (textareaRef.current) textareaRef.current.style.height = 'auto';
                       }}
-                      className="p-1 text-[#8B949E] hover:text-[#F0EDE6] cursor-pointer"
+                      className="p-1 text-[#8B949E] hover:text-[#F7F5EF] cursor-pointer"
                       title={t('chat.cancel')}
                     >
                       <X className="w-3.5 h-3.5" />
@@ -4386,7 +4386,7 @@ export default function AppScreen() {
                         key={prompt}
                         type="button"
                         onClick={() => handleSendMessage(prompt)}
-                        className="shrink-0 px-3 py-1.5 rounded-full bg-[#1A1A2E] border border-[#2563EB]/40 text-xs font-medium text-[#F0EDE6] hover:border-[#2563EB] transition-colors cursor-pointer"
+                        className="shrink-0 px-3 py-1.5 rounded-full bg-[#1D1D1D] border border-[#2563EB]/40 text-xs font-medium text-[#F7F5EF] hover:border-[#2563EB] transition-colors cursor-pointer"
                       >
                         {prompt}
                       </button>
@@ -4405,27 +4405,27 @@ export default function AppScreen() {
 
                 {/* Expired Match Revive Banner OR Message Input Bar */}
                 {selectedMatch?.expiresAt && new Date(selectedMatch.expiresAt).getTime() < Date.now() && !selectedMatch?.isRevived ? (
-                  <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#21262D]">
+                  <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#353535]">
                     <span className="text-xs font-semibold text-[#FF6B6B]">
                       {t('playground.matchExpired')}
                     </span>
                     <button
                       type="button"
                       onClick={handleReviveMatch}
-                      className="px-4 py-2 rounded-full bg-[#C9A84C] text-[#0D1117] text-xs font-bold hover:opacity-90 cursor-pointer"
+                      className="px-4 py-2 rounded-full bg-[#FFC629] text-[#101010] text-xs font-bold hover:opacity-90 cursor-pointer"
                     >
                       {t('playground.reviveMatch')}
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-end gap-2 pt-2 border-t border-[#21262D]">
+                  <div className="flex items-end gap-2 pt-2 border-t border-[#353535]">
                     <button
                       type="button"
                       onClick={handleToggleChatVoiceRecord}
                       className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer shrink-0 mb-0.5 ${
                         chatRecording
                           ? 'bg-[#EF4444]/20 border-[#EF4444] text-[#EF4444] animate-pulse'
-                          : 'bg-[#1A1A2E] border-[#21262D] text-[#38BDF8] hover:border-[#38BDF8]'
+                          : 'bg-[#1D1D1D] border-[#353535] text-[#38BDF8] hover:border-[#38BDF8]'
                       }`}
                       title={chatRecording ? t('playground.recording') : t('playground.recordVoice')}
                     >
@@ -4456,7 +4456,7 @@ export default function AppScreen() {
                         } catch {}
                         setWingmanLoading(false);
                       }}
-                      className="w-9 h-9 rounded-full bg-[#1A1A2E] border border-[#21262D] text-[#A855F7] flex items-center justify-center hover:border-[#A855F7] transition-colors cursor-pointer shrink-0 mb-0.5 disabled:opacity-50"
+                      className="w-9 h-9 rounded-full bg-[#1D1D1D] border border-[#353535] text-[#A855F7] flex items-center justify-center hover:border-[#A855F7] transition-colors cursor-pointer shrink-0 mb-0.5 disabled:opacity-50"
                       title={t('chatMenu.wingman')}
                       aria-label={t('chatMenu.wingman')}
                     >
@@ -4487,13 +4487,13 @@ export default function AppScreen() {
                           }
                         }
                       }}
-                      className="flex-1 bg-[#1A1A2E] border border-[#21262D] focus:border-[#2563EB] rounded-2xl px-3.5 py-2 text-sm text-[#F0EDE6] placeholder-[#4A4742] outline-none resize-none max-h-[120px] leading-relaxed"
+                      className="flex-1 bg-[#1D1D1D] border border-[#353535] focus:border-[#2563EB] rounded-2xl px-3.5 py-2 text-sm text-[#F7F5EF] placeholder-[#6F6B63] outline-none resize-none max-h-[120px] leading-relaxed"
                     />
                     <button
                       type="button"
                       onClick={() => handleSendMessage()}
                       disabled={isSendingMessage || !inputMessage.trim()}
-                      className="w-9 h-9 rounded-full bg-[#2563EB] text-[#F0EDE6] flex items-center justify-center hover:bg-[#1A4DB8] transition-colors disabled:opacity-40 cursor-pointer shrink-0 mb-0.5"
+                      className="w-9 h-9 rounded-full bg-[#2563EB] text-[#F7F5EF] flex items-center justify-center hover:bg-[#1A4DB8] transition-colors disabled:opacity-40 cursor-pointer shrink-0 mb-0.5"
                       aria-label={t('matches.send')}
                     >
                       <Send className="w-4 h-4" />
@@ -4504,16 +4504,16 @@ export default function AppScreen() {
                 {/* Report User Modal */}
                 {reportingTarget && (
                   <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-                    <div className="bg-[#1A1A2E] border border-[#21262D] rounded-2xl p-5 max-w-sm w-full flex flex-col gap-4 shadow-xl">
+                    <div className="bg-[#1D1D1D] border border-[#353535] rounded-2xl p-5 max-w-sm w-full flex flex-col gap-4 shadow-xl">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-serif text-base font-bold text-[#F0EDE6] flex items-center gap-2">
+                        <h3 className="font-serif text-base font-bold text-[#F7F5EF] flex items-center gap-2">
                           <Flag className="w-4 h-4 text-[#FF6B6B]" />
                           <span>{t('chat.report')}</span>
                         </h3>
                         <button
                           type="button"
                           onClick={() => setReportingTarget(null)}
-                          className="text-[#8B949E] hover:text-[#F0EDE6] cursor-pointer"
+                          className="text-[#8B949E] hover:text-[#F7F5EF] cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -4522,7 +4522,7 @@ export default function AppScreen() {
                       {reportSuccess ? (
                         <div className="py-6 flex flex-col items-center justify-center gap-2 text-center">
                           <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                          <span className="text-sm font-semibold text-[#F0EDE6]">{t('chat.reportSubmitted')}</span>
+                          <span className="text-sm font-semibold text-[#F7F5EF]">{t('chat.reportSubmitted')}</span>
                         </div>
                       ) : (
                         <>
@@ -4543,8 +4543,8 @@ export default function AppScreen() {
                                   }}
                                   className={`py-2 px-3 rounded-xl border text-left text-xs font-medium transition-colors cursor-pointer ${
                                     reportReason === r
-                                      ? 'border-[#2563EB] bg-[#2563EB]/15 text-[#F0EDE6]'
-                                      : 'border-[#21262D] bg-[#0D1117] text-[#8B949E] hover:text-[#F0EDE6]'
+                                      ? 'border-[#2563EB] bg-[#2563EB]/15 text-[#F7F5EF]'
+                                      : 'border-[#353535] bg-[#101010] text-[#8B949E] hover:text-[#F7F5EF]'
                                   }`}
                                 >
                                   {t(labelKey)}
@@ -4558,7 +4558,7 @@ export default function AppScreen() {
                             <button
                               type="button"
                               onClick={() => setReportingTarget(null)}
-                              className="flex-1 py-2 px-3 border border-[#21262D] text-[#8B949E] hover:text-[#F0EDE6] rounded-xl text-xs font-semibold cursor-pointer"
+                              className="flex-1 py-2 px-3 border border-[#353535] text-[#8B949E] hover:text-[#F7F5EF] rounded-xl text-xs font-semibold cursor-pointer"
                             >
                               {t('chat.cancel')}
                             </button>
@@ -4581,12 +4581,12 @@ export default function AppScreen() {
             ) : (
               /* Match List */
               <>
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">
+                <h2 className="font-serif text-lg font-bold text-[#F7F5EF]">
                   {t('matches.guidedChatTitle')}
                 </h2>
 
                 {realMatches.filter((matchItem: any) => chatSection === 'messages' && !Boolean(matchItem.lastMessage || matchItem.lastMessageAt || Number(matchItem.unreadCount) > 0)).length === realMatches.length && (
-                  <div className="rounded-2xl border border-dashed border-[#30363D] p-8 text-center text-sm text-[#A8A49E]">
+                  <div className="rounded-2xl border border-dashed border-[#30363D] p-8 text-center text-sm text-[#B7B4AC]">
                     {chatSection === 'messages' ? 'No conversations yet. Open a match to start chatting.' : 'No matches yet. Discover people and connect.'}
                   </div>
                 )}
@@ -4596,9 +4596,9 @@ export default function AppScreen() {
                     <div
                       key={matchItem.id}
                       onClick={() => handleOpenMatch(matchItem)}
-                      className="p-3.5 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center gap-3.5 hover:border-[#2563EB]/50 transition-colors cursor-pointer"
+                      className="p-3.5 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex items-center gap-3.5 hover:border-[#2563EB]/50 transition-colors cursor-pointer"
                     >
-                      <div className="w-12 h-12 rounded-full overflow-hidden bg-[#242438] border border-[#2563EB] flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 rounded-full overflow-hidden bg-[#292929] border border-[#2563EB] flex items-center justify-center shrink-0">
                         {matchItem.otherUserPrimaryPhoto || matchItem.photoUrl ? (
                           <img
                             src={matchItem.otherUserPrimaryPhoto || matchItem.photoUrl}
@@ -4606,20 +4606,20 @@ export default function AppScreen() {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <User className="w-6 h-6 text-[#A8A49E]" />
+                          <User className="w-6 h-6 text-[#B7B4AC]" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
-                          <h3 className="font-bold text-sm text-[#F0EDE6] truncate">
+                          <h3 className="font-bold text-sm text-[#F7F5EF] truncate">
                             {matchItem.otherUserName || matchItem.name}
                             {matchItem.otherUserAge ? `, ${matchItem.otherUserAge}` : ''}
                           </h3>
-                          <span className="text-[10px] text-[#A8A49E] shrink-0 font-mono">
+                          <span className="text-[10px] text-[#B7B4AC] shrink-0 font-mono">
                             {t('matches.hoursLeft', { count: hoursLeft })}
                           </span>
                         </div>
-                        <p className="text-xs text-[#A8A49E] truncate mt-0.5">
+                        <p className="text-xs text-[#B7B4AC] truncate mt-0.5">
                           {matchItem.lastMessage || '...'}
                         </p>
                         <div className="flex items-center gap-2 mt-1.5">
@@ -4641,8 +4641,8 @@ export default function AppScreen() {
           <div className="flex-1 flex flex-col p-4 gap-4 overflow-y-auto relative">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#C9A84C]" />
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">
+                <Sparkles className="w-5 h-5 text-[#FFC629]" />
+                <h2 className="font-serif text-lg font-bold text-[#F7F5EF]">
                   {t('activity.title')}
                 </h2>
                 {unreadActivityCount > 0 && (
@@ -4674,8 +4674,8 @@ export default function AppScreen() {
                   onClick={() => setActivityFilter(pill.key)}
                   className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                     activityFilter === pill.key
-                      ? 'bg-[#C9A84C] text-[#0D1117] border-[#C9A84C]'
-                      : 'bg-[#1A1A2E] text-[#A8A49E] border-[#21262D]'
+                      ? 'bg-[#FFC629] text-[#101010] border-[#FFC629]'
+                      : 'bg-[#1D1D1D] text-[#B7B4AC] border-[#353535]'
                   }`}
                 >
                   {pill.label}
@@ -4698,7 +4698,7 @@ export default function AppScreen() {
 
             {(activityFilter === 'all' || activityFilter === 'likes') && sentProposals.length > 0 && (
               <section className="flex flex-col gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#C9A84C]">{t('activity.sentProposals')}</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[#FFC629]">{t('activity.sentProposals')}</h3>
                 {sentProposals.map((proposal) => {
                   const statusKey = {
                     unseen: 'proposalUnseen',
@@ -4713,14 +4713,14 @@ export default function AppScreen() {
                       type="button"
                       onClick={() => proposal.matchId && void handleOpenMatchById(proposal.matchId)}
                       disabled={!proposal.matchId}
-                      className="flex items-center gap-3 rounded-xl border border-[#21262D] bg-[#1A1A2E] p-2.5 text-left disabled:cursor-default"
+                      className="flex items-center gap-3 rounded-xl border border-[#353535] bg-[#1D1D1D] p-2.5 text-left disabled:cursor-default"
                     >
                       {proposal.photoUrl ? (
                         <img src={proposal.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
                       ) : (
-                        <div className="h-10 w-10 rounded-full bg-[#242438]" />
+                        <div className="h-10 w-10 rounded-full bg-[#292929]" />
                       )}
-                      <span className="flex-1 text-sm font-semibold text-[#F0EDE6]">{proposal.firstName}</span>
+                      <span className="flex-1 text-sm font-semibold text-[#F7F5EF]">{proposal.firstName}</span>
                       <span className={`text-xs ${proposal.status === 'rejected' ? 'text-[#FF6B6B]' : 'text-[#8B949E]'}`}>
                         {t(`activity.${statusKey}`)}
                       </span>
@@ -4736,23 +4736,23 @@ export default function AppScreen() {
                 {photoCompliments.map((c) => {
                   const isDrink = c.giftType === 'coffee' || c.giftType === 'cocktail';
                   return (
-                    <div key={c.id} className="p-3.5 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/40 flex items-center justify-between gap-2">
+                    <div key={c.id} className="p-3.5 rounded-2xl bg-[#FFC629]/10 border border-[#FFC629]/40 flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-[#C9A84C]">
+                          <span className="text-xs font-bold text-[#FFC629]">
                             {isDrink ? (c.giftType === 'cocktail' ? '🍸' : '☕') : '💬'} {c.senderFirstName}
                           </span>
                           {isDrink && (
                             <span className="text-[10px] font-semibold text-[#38BDF8]">{t('activity.gift')}</span>
                           )}
                         </div>
-                        <p className="text-xs text-[#F0EDE6] italic truncate mt-0.5">"{c.commentText}"</p>
+                        <p className="text-xs text-[#F7F5EF] italic truncate mt-0.5">"{c.commentText}"</p>
                       </div>
                       {c.senderId && (
                         <button
                           type="button"
                           onClick={() => handleInstantMatch(c.senderId!)}
-                          className="px-3 py-1.5 rounded-full bg-[#3FB950] text-[#0D1117] text-[11px] font-bold shrink-0 cursor-pointer"
+                          className="px-3 py-1.5 rounded-full bg-[#3FB950] text-[#101010] text-[11px] font-bold shrink-0 cursor-pointer"
                         >
                           {t('activity.matchReply')}
                         </button>
@@ -4771,12 +4771,12 @@ export default function AppScreen() {
                   value={searchQuery}
                   onChange={(e) => handleSearchName(e.target.value)}
                   placeholder={t('search.placeholder')}
-                  className="w-full bg-[#1A1A2E] border border-[#21262D] focus:border-[#2563EB] rounded-xl px-3.5 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none"
+                  className="w-full bg-[#1D1D1D] border border-[#353535] focus:border-[#2563EB] rounded-xl px-3.5 py-2 text-xs text-[#F7F5EF] placeholder-[#6F6B63] outline-none"
                 />
                 {searchResults.length > 0 && (
                   <div className="flex gap-2 overflow-x-auto pb-1">
                     {searchResults.map((r) => (
-                      <div key={r.id} className="shrink-0 px-3 py-1.5 rounded-xl bg-[#1A1A2E] border border-[#21262D] text-xs text-[#F0EDE6] flex items-center gap-1.5">
+                      <div key={r.id} className="shrink-0 px-3 py-1.5 rounded-xl bg-[#1D1D1D] border border-[#353535] text-xs text-[#F7F5EF] flex items-center gap-1.5">
                         <span className="font-semibold">{r.firstName}</span>
                         <span className="text-[10px] text-[#8B949E]">{r.campus}</span>
                       </div>
@@ -4784,9 +4784,9 @@ export default function AppScreen() {
                   </div>
                 )}
                 {searchCount > 0 && (
-                  <div className="p-3 rounded-2xl bg-[#161B22] border border-[#C9A84C]/40 flex items-center justify-between gap-2">
+                  <div className="p-3 rounded-2xl bg-[#161B22] border border-[#FFC629]/40 flex items-center justify-between gap-2">
                     <div className="flex flex-col">
-                      <span className="text-xs font-bold text-[#F0EDE6]">
+                      <span className="text-xs font-bold text-[#F7F5EF]">
                         🔎 {t('search.searchedYouCount', { count: searchCount })}
                       </span>
                       {searchesUnmasked && revealedSearchers.length > 0 && (
@@ -4799,7 +4799,7 @@ export default function AppScreen() {
                       <button
                         type="button"
                         onClick={handleRevealSearches}
-                        className="px-3 py-1.5 rounded-full bg-[#C9A84C] text-[#0D1117] text-[11px] font-bold cursor-pointer shrink-0"
+                        className="px-3 py-1.5 rounded-full bg-[#FFC629] text-[#101010] text-[11px] font-bold cursor-pointer shrink-0"
                       >
                         {t('search.revealCta')}
                       </button>
@@ -4811,17 +4811,17 @@ export default function AppScreen() {
 
             {(activityFilter === 'all' || activityFilter === 'likes') && (admirers.length === 0 ? (
               <div className="my-auto flex flex-col items-center justify-center py-14 gap-3 text-center">
-                <Heart className="w-10 h-10 text-[#4A4742]" />
-                <span className="text-sm font-semibold text-[#A8A49E]">{t('admirers.emptyTitle')}</span>
+                <Heart className="w-10 h-10 text-[#6F6B63]" />
+                <span className="text-sm font-semibold text-[#B7B4AC]">{t('admirers.emptyTitle')}</span>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 pb-20">
                 {admirers.map((adm) => (
                   <div
                     key={adm.id}
-                    className="rounded-2xl bg-[#1A1A2E] border border-[#21262D] overflow-hidden flex flex-col relative shadow-lg"
+                    className="rounded-2xl bg-[#1D1D1D] border border-[#353535] overflow-hidden flex flex-col relative shadow-lg"
                   >
-                    <div className="relative h-44 w-full bg-[#242438] overflow-hidden">
+                    <div className="relative h-44 w-full bg-[#292929] overflow-hidden">
                       {adm.photoUrl ? (
                         <img
                           src={adm.photoUrl}
@@ -4832,18 +4832,18 @@ export default function AppScreen() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <User className="w-10 h-10 text-[#4A4742]" />
+                          <User className="w-10 h-10 text-[#6F6B63]" />
                         </div>
                       )}
                       {!isAdmirersUnblurred && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <div className="w-10 h-10 rounded-full bg-[#0D1117]/80 border border-[#C9A84C] flex items-center justify-center text-[#C9A84C]">
+                          <div className="w-10 h-10 rounded-full bg-[#101010]/80 border border-[#FFC629] flex items-center justify-center text-[#FFC629]">
                             <Lock className="w-4 h-4" />
                           </div>
                         </div>
                       )}
                       <div className="absolute top-2 left-2 right-2 flex justify-between">
-                        <span className="bg-[#0D1117]/80 text-[#F0EDE6] text-[9px] font-semibold px-2 py-0.5 rounded-full">
+                        <span className="bg-[#101010]/80 text-[#F7F5EF] text-[9px] font-semibold px-2 py-0.5 rounded-full">
                           {getIntentBadgeLabel(adm.primaryIntent, t)}
                         </span>
                       </div>
@@ -4851,7 +4851,7 @@ export default function AppScreen() {
 
                     <div className="p-2.5 flex flex-col gap-1.5">
                       <div className="flex items-center gap-1">
-                        <span className="text-xs font-bold text-[#F0EDE6] truncate">
+                        <span className="text-xs font-bold text-[#F7F5EF] truncate">
                           {isAdmirersUnblurred
                             ? `${adm.displayName || t('admirers.secretAdmirer')}${adm.age ? `, ${adm.age}` : ''}`
                             : t('admirers.secretAdmirer')}
@@ -4859,11 +4859,11 @@ export default function AppScreen() {
                         {adm.isVerified && <BadgeCheck className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />}
                       </div>
                       <span className="text-[10px] text-[#8B949E] truncate">{adm.campus}</span>
-                      {adm.introduction && <p className="line-clamp-3 text-[11px] leading-4 text-[#F0EDE6]">{adm.introduction}</p>}
+                      {adm.introduction && <p className="line-clamp-3 text-[11px] leading-4 text-[#F7F5EF]">{adm.introduction}</p>}
                       <button type="button" onClick={() => void handleSendLikeMatchRequest(adm.id)} disabled={sendingLikeRequestId === adm.id || likeRequestSentIds.has(adm.id)} className="mt-1 w-full py-2 rounded-xl bg-[#E94057] text-white text-xs font-bold disabled:opacity-50">
                         {likeRequestSentIds.has(adm.id) ? 'Proposal sent' : sendingLikeRequestId === adm.id ? 'Sending…' : 'Send proposal'}
                       </button>
-                      {isAdmirersUnblurred && <button type="button" onClick={() => handleInstantMatch(adm.id)} disabled={matchingAdmirerId === adm.id} className="w-full py-1.5 rounded-xl bg-[#3FB950] text-[#0D1117] text-xs font-bold disabled:opacity-50">{matchingAdmirerId === adm.id ? '...' : 'Match now'}</button>}
+                      {isAdmirersUnblurred && <button type="button" onClick={() => handleInstantMatch(adm.id)} disabled={matchingAdmirerId === adm.id} className="w-full py-1.5 rounded-xl bg-[#3FB950] text-[#101010] text-xs font-bold disabled:opacity-50">{matchingAdmirerId === adm.id ? '...' : 'Match now'}</button>}
                     </div>
                   </div>
                 ))}
@@ -4871,13 +4871,13 @@ export default function AppScreen() {
             ))}
 
             {!isAdmirersUnblurred && admirers.length > 0 && (
-              <div className="sticky bottom-2 left-0 right-0 p-3 rounded-2xl bg-[#161B22]/95 backdrop-blur-md border border-[#C9A84C]/50 flex items-center justify-between gap-3 shadow-2xl">
-                <span className="text-xs font-bold text-[#C9A84C]">{t('admirers.momoPay')}</span>
+              <div className="sticky bottom-2 left-0 right-0 p-3 rounded-2xl bg-[#161B22]/95 backdrop-blur-md border border-[#FFC629]/50 flex items-center justify-between gap-3 shadow-2xl">
+                <span className="text-xs font-bold text-[#FFC629]">{t('admirers.momoPay')}</span>
                 <button
                   type="button"
                   onClick={handleUnblurAdmirers}
                   disabled={isUnblurringAdmirers}
-                  className="px-4 py-2 rounded-full bg-[#C9A84C] text-[#0D1117] text-xs font-bold hover:opacity-95 cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#FFC629] text-[#101010] text-xs font-bold hover:opacity-95 cursor-pointer"
                 >
                   {isUnblurringAdmirers ? '...' : t('admirers.unblurCta')}
                 </button>
@@ -4899,7 +4899,7 @@ export default function AppScreen() {
           <div className="flex-1 min-h-0 flex flex-col p-5 gap-4 overflow-y-auto">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-[#F0EDE6]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : profileSection === 'preview' ? 'Public profile preview' : profileSection === 'verification' ? 'Verification' : profileSection === 'membership' ? 'Membership' : 'Settings'}</h2>
+                <h2 className="font-serif text-lg font-bold text-[#F7F5EF]">{profileSection === 'overview' ? t('profile.myProfile') : profileSection === 'media' ? 'Your media' : profileSection === 'edit' ? 'Edit profile' : profileSection === 'discovery' ? 'Discovery preferences' : profileSection === 'privacy' ? 'Privacy & safety' : profileSection === 'preferences' ? 'App preferences' : profileSection === 'account' ? 'Account' : profileSection === 'preview' ? 'Public profile preview' : profileSection === 'verification' ? 'Verification' : profileSection === 'membership' ? 'Membership' : 'Settings'}</h2>
                 <button type="button" onClick={() => setProfileSection(profileSection === 'overview' ? 'settings' : 'overview')} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold">{profileSection === 'overview' ? 'Settings' : 'Back'}</button>
               </div>
 
@@ -4911,8 +4911,8 @@ export default function AppScreen() {
                         {orderedManagedPhotos[0]?.previewUrl ? <img src={orderedManagedPhotos[0].previewUrl} alt="Your primary profile" className="w-full h-full rounded-full object-cover" /> : String(marriageProfile?.fullName || user?.user_metadata?.full_name || user?.email || 'K').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-lg text-[#F0EDE6] truncate">{marriageProfile?.fullName || user?.user_metadata?.full_name || 'Your profile'}</h3>
-                        <p className="text-xs text-[#A8A49E] truncate">{[marriageProfile?.city, marriageProfile?.district].filter(Boolean).join(', ') || user?.email || 'Make your profile yours'}</p>
+                        <h3 className="font-bold text-lg text-[#F7F5EF] truncate">{marriageProfile?.fullName || user?.user_metadata?.full_name || 'Your profile'}</h3>
+                        <p className="text-xs text-[#B7B4AC] truncate">{[marriageProfile?.city, marriageProfile?.district].filter(Boolean).join(', ') || user?.email || 'Make your profile yours'}</p>
                         <div className="flex flex-wrap gap-2 mt-2">
                           {isSelfieVerified ? <span className="rounded-full bg-emerald-500/15 text-emerald-400 px-2 py-1 text-[10px] font-bold">Verified</span> : <button type="button" onClick={() => { setProfileSection('verification'); }} className="rounded-full bg-[#E94057] text-white px-2 py-1 text-[10px] font-bold">Get verified</button>}
                           <span className="rounded-full bg-white/10 text-[#D1D5DB] px-2 py-1 text-[10px]">KINN member</span>
@@ -4925,39 +4925,39 @@ export default function AppScreen() {
                     </div>
                   </div>
                   <div className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
-                    <div className="flex justify-between items-center"><div><h3 className="text-sm font-bold">Profile strength</h3><p className="text-[11px] text-[#A8A49E]">{completedProfileItems} of {profileCompletionItems.length} details completed</p></div><span className="text-xl font-bold text-[#E94057]">{profileCompletionPercent}%</span></div>
+                    <div className="flex justify-between items-center"><div><h3 className="text-sm font-bold">Profile strength</h3><p className="text-[11px] text-[#B7B4AC]">{completedProfileItems} of {profileCompletionItems.length} details completed</p></div><span className="text-xl font-bold text-[#E94057]">{profileCompletionPercent}%</span></div>
                     <div className="h-2 rounded-full bg-[#30363D] overflow-hidden"><div className="h-full rounded-full bg-[#E94057]" style={{ width: `${profileCompletionPercent}%` }} /></div>
-                    <div className="grid grid-cols-2 gap-2">{profileCompletionItems.map((item) => <div key={item.label} className="flex gap-1.5 items-center text-[10px]"><span className={item.complete ? 'text-emerald-400' : 'text-[#8B949E]'}>{item.complete ? '✓' : '○'}</span><span className={item.complete ? 'text-[#A8A49E]' : 'text-[#F0EDE6]'}>{item.label}</span></div>)}</div>
+                    <div className="grid grid-cols-2 gap-2">{profileCompletionItems.map((item) => <div key={item.label} className="flex gap-1.5 items-center text-[10px]"><span className={item.complete ? 'text-emerald-400' : 'text-[#8B949E]'}>{item.complete ? '✓' : '○'}</span><span className={item.complete ? 'text-[#B7B4AC]' : 'text-[#F7F5EF]'}>{item.label}</span></div>)}</div>
                     <button type="button" onClick={() => setProfileSection('edit')} className="w-full rounded-xl border border-[#3B424C] py-2.5 text-xs font-semibold">Complete your profile</button>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <button type="button" onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><Camera className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Photos & videos</span><span className="block text-[11px] text-[#A8A49E] mt-1">Manage your profile media</span></button>
-                    <button type="button" onClick={() => setProfileSection('discovery')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><EyeOff className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Discovery controls</span><span className="block text-[11px] text-[#A8A49E] mt-1">Control who can find you</span></button>
-                    <button type="button" onClick={() => setProfileSection('privacy')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><Shield className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Privacy & safety</span><span className="block text-[11px] text-[#A8A49E] mt-1">Hidden people and safety</span></button>
-                    <button type="button" onClick={() => setProfileSection('verification')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><ShieldCheck className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Verification</span><span className="block text-[11px] text-[#A8A49E] mt-1">Build trust on KINN</span></button>
+                    <button type="button" onClick={() => { setProfileSection('media'); void refreshManagedPhotos(); }} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><Camera className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Photos & videos</span><span className="block text-[11px] text-[#B7B4AC] mt-1">Manage your profile media</span></button>
+                    <button type="button" onClick={() => setProfileSection('discovery')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><EyeOff className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Discovery controls</span><span className="block text-[11px] text-[#B7B4AC] mt-1">Control who can find you</span></button>
+                    <button type="button" onClick={() => setProfileSection('privacy')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><Shield className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Privacy & safety</span><span className="block text-[11px] text-[#B7B4AC] mt-1">Hidden people and safety</span></button>
+                    <button type="button" onClick={() => setProfileSection('verification')} className="rounded-2xl border border-[#30363D] bg-[#161B22] p-4 text-left"><ShieldCheck className="w-5 h-5 text-[#E94057] mb-3"/><span className="block text-sm font-bold">Verification</span><span className="block text-[11px] text-[#B7B4AC] mt-1">Build trust on KINN</span></button>
                   </div>
-                  <button type="button" onClick={() => setProfileSection('settings')} className="w-full rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex items-center justify-between text-left"><span><span className="block text-sm font-bold">All settings</span><span className="block text-[11px] text-[#A8A49E] mt-1">Preferences, notifications, account and more</span></span><span className="text-[#E94057] text-lg">›</span></button>
-                  <button type="button" onClick={() => setActiveTab('serious')} className="w-full rounded-xl bg-[#1A1A2E] border border-[#C9A84C]/30 py-3 text-sm font-semibold text-[#C9A84C]"><Heart className="inline w-4 h-4 mr-2"/> {t('marriage.title')}</button>
+                  <button type="button" onClick={() => setProfileSection('settings')} className="w-full rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex items-center justify-between text-left"><span><span className="block text-sm font-bold">All settings</span><span className="block text-[11px] text-[#B7B4AC] mt-1">Preferences, notifications, account and more</span></span><span className="text-[#E94057] text-lg">›</span></button>
+                  <button type="button" onClick={() => setActiveTab('serious')} className="w-full rounded-xl bg-[#1D1D1D] border border-[#FFC629]/30 py-3 text-sm font-semibold text-[#FFC629]"><Heart className="inline w-4 h-4 mr-2"/> {t('marriage.title')}</button>
                 </section>
               )}
               {profileSection === 'media' && (
                 <section className="flex flex-col gap-3">
-                  <p className="text-xs text-[#A8A49E]">Manage the photos and videos people may see on your dating profile.</p>
-                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#0D1117] p-1 border border-[#30363D]">
-                    <button type="button" onClick={() => setProfileMediaTab('photos')} className={`rounded-lg py-2 text-xs font-bold transition-colors ${profileMediaTab === 'photos' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Photos</button>
-                    <button type="button" onClick={() => setProfileMediaTab('videos')} className={`rounded-lg py-2 text-xs font-bold transition-colors ${profileMediaTab === 'videos' ? 'bg-[#E94057] text-white' : 'text-[#A8A49E]'}`}>Videos</button>
+                  <p className="text-xs text-[#B7B4AC]">Manage the photos and videos people may see on your dating profile.</p>
+                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#101010] p-1 border border-[#30363D]">
+                    <button type="button" onClick={() => setProfileMediaTab('photos')} className={`rounded-lg py-2 text-xs font-bold transition-colors ${profileMediaTab === 'photos' ? 'bg-[#E94057] text-white' : 'text-[#B7B4AC]'}`}>Photos</button>
+                    <button type="button" onClick={() => setProfileMediaTab('videos')} className={`rounded-lg py-2 text-xs font-bold transition-colors ${profileMediaTab === 'videos' ? 'bg-[#E94057] text-white' : 'text-[#B7B4AC]'}`}>Videos</button>
                   </div>
                   {profileMediaTab === 'photos' ? (
                     <>
                       <input ref={profilePhotoInputRef} type="file" accept="image/jpeg" className="hidden" onChange={(event) => void handleProfilePhotoUpload(event.target.files?.[0])} />
                       <button type="button" onClick={() => profilePhotoInputRef.current?.click()} disabled={photoUploadBusy || managedPhotos.length >= 6} className="w-full rounded-xl bg-[#E94057] text-white py-3 text-sm font-bold disabled:opacity-50">{photoUploadBusy ? 'Uploading…' : 'Add a photo'}</button>
-                      {managedPhotosLoading && <p className="text-xs text-[#A8A49E]">Loading your photos…</p>}
+                      {managedPhotosLoading && <p className="text-xs text-[#B7B4AC]">Loading your photos…</p>}
                       {managedPhotosError && <p role="alert" className="text-xs text-[#FF6B6B]">{managedPhotosError}</p>}
                       <div className="grid grid-cols-2 gap-3">
                         {orderedManagedPhotos.map((photo: any, index: number) => <div key={photo.id} className="rounded-xl overflow-hidden border border-[#30363D] bg-[#161B22]">
-                          {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#A8A49E]">Preview unavailable</div>}
+                          {photo.previewUrl ? <img src={photo.previewUrl} alt={`Your profile photo ${index + 1}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4] flex items-center justify-center text-xs text-[#B7B4AC]">Preview unavailable</div>}
                           <div className="p-2 flex flex-col gap-2">
-                            <span className="text-[11px] text-[#A8A49E]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span>
+                            <span className="text-[11px] text-[#B7B4AC]">{photo.isPrimary ? 'Primary photo' : `Photo ${index + 1}`}</span>
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <button type="button" aria-label={t('profile.movePhotoUp')} title={t('profile.movePhotoUp')} disabled={photoOrderBusy || index === 0} onClick={() => void handleMoveProfilePhoto(photo.id, -1)} className="rounded-lg border border-[#30363D] px-2 py-1 text-xs disabled:opacity-30">↑</button>
@@ -4971,19 +4971,19 @@ export default function AppScreen() {
                           </div>
                         </div>)}
                       </div>
-                      {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#A8A49E] py-8">No photos uploaded yet.</p>}
+                      {!managedPhotosLoading && managedPhotos.length === 0 && <p className="text-center text-sm text-[#B7B4AC] py-8">No photos uploaded yet.</p>}
                       <p className="text-[11px] text-[#8B949E]">Add up to six JPEG photos (500 KB maximum each). Keep at least two photos on your profile; one will be your primary photo.</p>
                     </>
                   ) : (
-                    <div className="rounded-2xl border border-[#C9A84C]/35 bg-[#1A1A2E] p-4 flex flex-col gap-3">
+                    <div className="rounded-2xl border border-[#FFC629]/35 bg-[#1D1D1D] p-4 flex flex-col gap-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-xl bg-[#C9A84C]/10 flex items-center justify-center"><Play className="w-5 h-5 text-[#C9A84C]" /></div>
-                        <div className="min-w-0"><h3 className="text-sm font-bold text-[#F0EDE6]">Profile videos</h3><p className="text-[11px] text-[#C9A84C] font-semibold">Storage preparation in progress</p></div>
+                        <div className="w-10 h-10 rounded-xl bg-[#FFC629]/10 flex items-center justify-center"><Play className="w-5 h-5 text-[#FFC629]" /></div>
+                        <div className="min-w-0"><h3 className="text-sm font-bold text-[#F7F5EF]">Profile videos</h3><p className="text-[11px] text-[#FFC629] font-semibold">Storage preparation in progress</p></div>
                       </div>
                       <p className="text-xs leading-5 text-[#D1D5DB]">Video uploads are not available yet. We are preparing secure video storage, playback, moderation and deletion support before enabling this feature.</p>
-                      <div className="rounded-xl bg-[#0D1117]/70 border border-[#30363D] p-3">
-                        <p className="text-[11px] font-semibold text-[#F0EDE6] mb-1">Storage provider</p>
-                        <p className="text-[11px] leading-5 text-[#A8A49E]">Google Drive is being evaluated as one possible option. It is not connected yet, and no videos are stored there through KINN today.</p>
+                      <div className="rounded-xl bg-[#101010]/70 border border-[#30363D] p-3">
+                        <p className="text-[11px] font-semibold text-[#F7F5EF] mb-1">Storage provider</p>
+                        <p className="text-[11px] leading-5 text-[#B7B4AC]">Google Drive is being evaluated as one possible option. It is not connected yet, and no videos are stored there through KINN today.</p>
                       </div>
                       <button type="button" disabled className="w-full rounded-xl border border-[#3B424C] py-3 text-xs font-bold text-[#8B949E] cursor-not-allowed">Video uploads coming later</button>
                     </div>
@@ -4996,10 +4996,10 @@ export default function AppScreen() {
                     {orderedManagedPhotos[0]?.previewUrl ? <img src={orderedManagedPhotos[0].previewUrl} alt="Public profile primary photo" className="w-full max-h-[420px] object-cover" /> : <div className="aspect-[4/3] flex items-center justify-center text-sm text-[#8B949E]">Add a profile photo to complete your preview</div>}
                     <div className="p-4 flex flex-col gap-2">
                       <h3 className="text-xl font-bold">{marriageProfile?.fullName || 'Your name'}{marriageProfile?.age ? `, ${marriageProfile.age}` : ''}</h3>
-                      {(marriageProfile?.city || marriageProfile?.district) && <p className="text-xs text-[#A8A49E]">{[marriageProfile.city, marriageProfile.district].filter(Boolean).join(', ')}</p>}
+                      {(marriageProfile?.city || marriageProfile?.district) && <p className="text-xs text-[#B7B4AC]">{[marriageProfile.city, marriageProfile.district].filter(Boolean).join(', ')}</p>}
                       {marriageProfile?.bio && <p className="text-sm whitespace-pre-wrap">{marriageProfile.bio}</p>}
                       {Array.isArray(marriageProfile?.tags) && marriageProfile.tags.length > 0 && <div className="flex flex-wrap gap-2">{marriageProfile.tags.map((tag: string) => <span key={tag} className="rounded-full bg-[#30363D] px-3 py-1 text-xs">{tag}</span>)}</div>}
-                      <div className="text-[11px] text-[#A8A49E]">This preview shows profile information currently available to KINN. Discovery eligibility and privacy settings still apply.</div>
+                      <div className="text-[11px] text-[#B7B4AC]">This preview shows profile information currently available to KINN. Discovery eligibility and privacy settings still apply.</div>
                     </div>
                   </div>
                   {orderedManagedPhotos.length > 1 && (
@@ -5017,7 +5017,7 @@ export default function AppScreen() {
               )}
               {profileSection === 'settings' && (
                 <section className="flex flex-col gap-3">
-                  <p className="text-xs text-[#A8A49E]">Manage your KINN experience. Your profile, privacy and account controls are organised here.</p>
+                  <p className="text-xs text-[#B7B4AC]">Manage your KINN experience. Your profile, privacy and account controls are organised here.</p>
                   {[
                     { key: 'edit', title: 'Personal information', detail: 'Name, birthday, bio, interests and lifestyle', icon: User },
                     { key: 'media', title: 'Photos & videos', detail: 'Upload, reorder and remove profile media', icon: Camera },
@@ -5029,15 +5029,15 @@ export default function AppScreen() {
                     { key: 'account', title: 'Account & security', detail: 'Sign out and account access', icon: Lock },
                   ].map((item) => <button key={item.key} type="button" onClick={() => { setProfileSection(item.key as any); if (item.key === 'media') void refreshManagedPhotos(); }} className="w-full rounded-2xl border border-[#30363D] bg-[#161B22] p-4 flex items-center gap-3 text-left hover:border-[#E94057]/60 transition-colors">
                     <span className="w-10 h-10 rounded-xl bg-[#E94057]/10 flex items-center justify-center shrink-0"><item.icon className="w-5 h-5 text-[#E94057]"/></span>
-                    <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#F0EDE6]">{item.title}</span><span className="mt-1 block text-[11px] text-[#A8A49E]">{item.detail}</span></span><span className="text-[#8B949E] text-lg">›</span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#F7F5EF]">{item.title}</span><span className="mt-1 block text-[11px] text-[#B7B4AC]">{item.detail}</span></span><span className="text-[#8B949E] text-lg">›</span>
                   </button>)}
                 </section>
               )}
               {profileSection === 'edit' && <section className="flex flex-col gap-3">
                 <a href="/onboarding/personal?edit=1" className="rounded-xl border border-[#30363D] p-3 text-sm font-semibold">Edit personal details</a>
                               {/* Vibe Check & Faculty Flair */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
-                <span className="text-sm font-semibold text-[#F0EDE6]">{t('vibe.faculty')}</span>
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-3">
+                <span className="text-sm font-semibold text-[#F7F5EF]">{t('vibe.faculty')}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {['🩺 Medicine / CHUK', '⚖️ Law / UR Huye', '💻 Software Eng / CST', '📊 Business'].map((fl) => (
                     <button
@@ -5051,7 +5051,7 @@ export default function AppScreen() {
                           body: JSON.stringify({ facultyFlair: fl }),
                         }).catch(() => {});
                       }}
-                      className="px-2.5 py-1 rounded-full bg-[#161B22] border border-[#21262D] hover:border-[#38BDF8] text-[11px] font-semibold text-[#F0EDE6] cursor-pointer"
+                      className="px-2.5 py-1 rounded-full bg-[#161B22] border border-[#353535] hover:border-[#38BDF8] text-[11px] font-semibold text-[#F7F5EF] cursor-pointer"
                     >
                       {fl}
                     </button>
@@ -5068,7 +5068,7 @@ export default function AppScreen() {
                         body: JSON.stringify({ vibeWeekend: 'kimihurura' }),
                       }).catch(() => {});
                     }}
-                    className="py-1.5 rounded-xl bg-[#161B22] border border-[#21262D] text-[11px] font-semibold text-[#CBD5E1] cursor-pointer"
+                    className="py-1.5 rounded-xl bg-[#161B22] border border-[#353535] text-[11px] font-semibold text-[#CBD5E1] cursor-pointer"
                   >
                     {t('vibe.weekend')}
                   </button>
@@ -5082,7 +5082,7 @@ export default function AppScreen() {
                         body: JSON.stringify({ vibeFirstDate: 'coffee' }),
                       }).catch(() => {});
                     }}
-                    className="py-1.5 rounded-xl bg-[#161B22] border border-[#21262D] text-[11px] font-semibold text-[#CBD5E1] cursor-pointer"
+                    className="py-1.5 rounded-xl bg-[#161B22] border border-[#353535] text-[11px] font-semibold text-[#CBD5E1] cursor-pointer"
                   >
                     {t('vibe.firstDate')}
                   </button>
@@ -5096,7 +5096,7 @@ export default function AppScreen() {
                         body: JSON.stringify({ vibeGetaway: 'rubavu' }),
                       }).catch(() => {});
                     }}
-                    className="py-1.5 rounded-xl bg-[#161B22] border border-[#21262D] text-[11px] font-semibold text-[#CBD5E1] cursor-pointer"
+                    className="py-1.5 rounded-xl bg-[#161B22] border border-[#353535] text-[11px] font-semibold text-[#CBD5E1] cursor-pointer"
                   >
                     {t('vibe.getaway')}
                   </button>
@@ -5105,10 +5105,10 @@ export default function AppScreen() {
 
 
                               {/* Tags Section */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('profile.tagsTitle')}</span>
-                  <span className="text-xs text-[#A8A49E]">{selectedTags.length}/5</span>
+                  <span className="text-sm font-semibold text-[#F7F5EF]">{t('profile.tagsTitle')}</span>
+                  <span className="text-xs text-[#B7B4AC]">{selectedTags.length}/5</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {ALL_TAGS.map((tag) => {
@@ -5121,7 +5121,7 @@ export default function AppScreen() {
                         className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-[#2563EB] border-[#2563EB] text-white'
-                            : 'bg-[#0D1117] border-[#21262D] text-[#A8A49E] hover:text-[#F0EDE6]'
+                            : 'bg-[#101010] border-[#353535] text-[#B7B4AC] hover:text-[#F7F5EF]'
                         }`}
                       >
                         {t(`tags.${tag}`, { defaultValue: tag })}
@@ -5132,10 +5132,10 @@ export default function AppScreen() {
               </div>
 
               {/* Bio Section */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('profile.bioTitle')}</span>
-                  <span className="text-xs text-[#A8A49E]">{bioText.length}/140</span>
+                  <span className="text-sm font-semibold text-[#F7F5EF]">{t('profile.bioTitle')}</span>
+                  <span className="text-xs text-[#B7B4AC]">{bioText.length}/140</span>
                 </div>
                 <textarea
                   value={bioText}
@@ -5147,7 +5147,7 @@ export default function AppScreen() {
                   placeholder={t('profile.bioPlaceholder')}
                   maxLength={140}
                   rows={3}
-                  className="w-full bg-[#0D1117] border border-[#21262D] rounded-xl p-3 text-xs text-[#F0EDE6] placeholder-[#8B949E] resize-none focus:outline-none focus:border-[#2563EB]"
+                  className="w-full bg-[#101010] border border-[#353535] rounded-xl p-3 text-xs text-[#F7F5EF] placeholder-[#8B949E] resize-none focus:outline-none focus:border-[#2563EB]"
                 />
 
                 {extrasError && (
@@ -5171,7 +5171,7 @@ export default function AppScreen() {
                     type="button"
                     onClick={handleClearExtras}
                     disabled={isSavingExtras}
-                    className="py-2 px-4 bg-[#0D1117] border border-[#21262D] text-[#A8A49E] hover:text-[#F0EDE6] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                    className="py-2 px-4 bg-[#101010] border border-[#353535] text-[#B7B4AC] hover:text-[#F7F5EF] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                   >
                     {t('profile.clearExtras')}
                   </button>
@@ -5179,10 +5179,10 @@ export default function AppScreen() {
               </div>
 
               {/* Voice Intro Section */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('profile.voiceIntroTitle')}</span>
-                  <span className="text-xs text-[#A8A49E]">{t('profile.voiceLimit')}</span>
+                  <span className="text-sm font-semibold text-[#F7F5EF]">{t('profile.voiceIntroTitle')}</span>
+                  <span className="text-xs text-[#B7B4AC]">{t('profile.voiceLimit')}</span>
                 </div>
 
                 {voiceIntroPath ? (
@@ -5196,7 +5196,7 @@ export default function AppScreen() {
                       {isPlayingVoice ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
                       <span>{isPlayingVoice ? t('profile.pauseVoice') : t('profile.playVoice')}</span>
                     </button>
-                    <span className="bg-[#0D1117] border border-[#21262D] px-3 py-2 rounded-xl text-xs font-semibold text-[#C9A84C]">
+                    <span className="bg-[#101010] border border-[#353535] px-3 py-2 rounded-xl text-xs font-semibold text-[#FFC629]">
                       {t('profile.voiceDuration', {
                         seconds: Math.max(1, Math.round((voiceIntroDurationMs || 5000) / 1000)),
                       })}
@@ -5205,7 +5205,7 @@ export default function AppScreen() {
                       type="button"
                       onClick={handleDeleteVoice}
                       disabled={isSavingVoice}
-                      className="p-2 bg-[#0D1117] border border-[#FF6B6B]/40 hover:bg-[#FF6B6B]/10 text-[#FF6B6B] rounded-xl transition-colors cursor-pointer"
+                      className="p-2 bg-[#101010] border border-[#FF6B6B]/40 hover:bg-[#FF6B6B]/10 text-[#FF6B6B] rounded-xl transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -5213,10 +5213,10 @@ export default function AppScreen() {
                 ) : (
                   <div className="flex flex-col gap-2 mt-1">
                     {isRecording ? (
-                      <div className="flex items-center justify-between bg-[#0D1117] border border-[#FF6B6B]/40 rounded-xl p-3">
+                      <div className="flex items-center justify-between bg-[#101010] border border-[#FF6B6B]/40 rounded-xl p-3">
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B6B] animate-pulse" />
-                          <span className="text-xs font-medium text-[#F0EDE6]">{recordSeconds}s / 30s</span>
+                          <span className="text-xs font-medium text-[#F7F5EF]">{recordSeconds}s / 30s</span>
                         </div>
                         <button
                           type="button"
@@ -5233,7 +5233,7 @@ export default function AppScreen() {
                         type="button"
                         onClick={handleStartRecording}
                         disabled={isSavingVoice}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#0D1117] hover:bg-[#161B22] border border-[#21262D] text-[#F0EDE6] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#101010] hover:bg-[#161B22] border border-[#353535] text-[#F7F5EF] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Mic className="w-4 h-4" />
                         <span>{t('profile.recordVoice')}</span>
@@ -5252,14 +5252,14 @@ export default function AppScreen() {
               {profileSection === 'discovery' && <section className="flex flex-col gap-3">
                 {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
                               {/* Free Tonight Toggle */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#F0EDE6]">{t('deck.freeTonight')}</span>
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex items-center justify-between">
+                <span className="text-sm font-semibold text-[#F7F5EF]">{t('deck.freeTonight')}</span>
                 <button
                   type="button"
                   onClick={handleToggleFreeTonight}
                   disabled={privacyBusy}
                   className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
-                    isFreeTonight ? 'bg-[#3FB950]' : 'bg-[#21262D]'
+                    isFreeTonight ? 'bg-[#3FB950]' : 'bg-[#353535]'
                   }`}
                 >
                   <div
@@ -5271,9 +5271,9 @@ export default function AppScreen() {
               </div>
 
               {/* Free weekend travel passport */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-2">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('passport.title')}</span>
+                  <span className="text-sm font-semibold text-[#F7F5EF]">{t('passport.title')}</span>
                   {passportCity && (
                     <span className="text-[11px] font-bold text-[#38BDF8]">
                       {t('passport.activeIn', { city: passportCity })}
@@ -5288,8 +5288,8 @@ export default function AppScreen() {
                       onClick={() => handleActivatePassport(city)}
                       className={`flex-1 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                         passportCity === city
-                          ? 'bg-[#C9A84C] text-[#0D1117] border-[#C9A84C]'
-                          : 'bg-[#161B22] text-[#F0EDE6] border-[#21262D]'
+                          ? 'bg-[#FFC629] text-[#101010] border-[#FFC629]'
+                          : 'bg-[#161B22] text-[#F7F5EF] border-[#353535]'
                       }`}
                     >
                       {city}
@@ -5302,17 +5302,17 @@ export default function AppScreen() {
               </section>}
               {profileSection === 'privacy' && <section className="flex flex-col gap-3">
                               {/* Incognito Mode & PWA Install */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <EyeOff className="w-4 h-4 text-[#C9A84C]" />
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('trust.incognito')}</span>
+                  <EyeOff className="w-4 h-4 text-[#FFC629]" />
+                  <span className="text-sm font-semibold text-[#F7F5EF]">{t('trust.incognito')}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleToggleIncognito}
                   disabled={privacyBusy}
                   className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
-                    isIncognito ? 'bg-[#2563EB]' : 'bg-[#21262D]'
+                    isIncognito ? 'bg-[#2563EB]' : 'bg-[#353535]'
                   }`}
                 >
                   <div
@@ -5324,10 +5324,10 @@ export default function AppScreen() {
               </div>
 
               {/* Hide Friends & Block Contacts */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex flex-col gap-3">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex flex-col gap-3">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#C9A84C]" />
-                  <span className="text-sm font-semibold text-[#F0EDE6]">{t('contacts.title')}</span>
+                  <Shield className="w-4 h-4 text-[#FFC629]" />
+                  <span className="text-sm font-semibold text-[#F7F5EF]">{t('contacts.title')}</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -5335,13 +5335,13 @@ export default function AppScreen() {
                     value={blockPhoneInput}
                     onChange={(e) => setBlockPhoneInput(e.target.value)}
                     placeholder={t('contacts.placeholder')}
-                    className="flex-1 bg-[#161B22] border border-[#21262D] focus:border-[#C9A84C] rounded-xl px-3 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none"
+                    className="flex-1 bg-[#161B22] border border-[#353535] focus:border-[#FFC629] rounded-xl px-3 py-2 text-xs text-[#F7F5EF] placeholder-[#6F6B63] outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleBlockPhone}
                     disabled={blockingPhone || !blockPhoneInput.trim()}
-                    className="px-3.5 py-2 rounded-xl bg-[#C9A84C] text-[#0D1117] text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#FFC629] text-[#101010] text-xs font-bold disabled:opacity-50 cursor-pointer"
                   >
                     {t('contacts.block')}
                   </button>
@@ -5362,14 +5362,14 @@ export default function AppScreen() {
                     value={bulkPasteText}
                     onChange={(e) => setBulkPasteText(e.target.value)}
                     placeholder={t('contacts.bulkPastePlaceholder')}
-                    className="w-full bg-[#161B22] border border-[#21262D] focus:border-[#C9A84C] rounded-xl px-3 py-2 text-xs text-[#F0EDE6] placeholder-[#4A4742] outline-none resize-none"
+                    className="w-full bg-[#161B22] border border-[#353535] focus:border-[#FFC629] rounded-xl px-3 py-2 text-xs text-[#F7F5EF] placeholder-[#6F6B63] outline-none resize-none"
                   />
                   {bulkPasteText.trim().length > 0 && (
                     <button
                       type="button"
                       onClick={handleBulkBlockPaste}
                       disabled={blockingPhone}
-                      className="self-end px-3 py-1.5 rounded-xl bg-[#C9A84C] text-[#0D1117] text-[11px] font-bold cursor-pointer"
+                      className="self-end px-3 py-1.5 rounded-xl bg-[#FFC629] text-[#101010] text-[11px] font-bold cursor-pointer"
                     >
                       {t('contacts.blockSelected')}
                     </button>
@@ -5378,8 +5378,8 @@ export default function AppScreen() {
                 {blockedContacts.length > 0 && (
                   <div className="flex flex-col gap-1.5">
                     {blockedContacts.map((c) => (
-                      <div key={c.id} className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#161B22] border border-[#21262D]">
-                        <span className="text-xs text-[#F0EDE6] font-mono">{c.blockedPhone}</span>
+                      <div key={c.id} className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#161B22] border border-[#353535]">
+                        <span className="text-xs text-[#F7F5EF] font-mono">{c.blockedPhone}</span>
                         <button
                           type="button"
                           onClick={() => handleUnblockPhone(c.id)}
@@ -5397,17 +5397,17 @@ export default function AppScreen() {
 
 
                               {/* Read Receipts Setting Row */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <CheckCheck className="w-5 h-5 text-[#A8A49E]" />
-                  <span className="text-sm font-medium text-[#F0EDE6]">{t('profile.readReceipts')}</span>
+                  <CheckCheck className="w-5 h-5 text-[#B7B4AC]" />
+                  <span className="text-sm font-medium text-[#F7F5EF]">{t('profile.readReceipts')}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleToggleReadReceipts}
                   disabled={privacyBusy}
                   className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
-                    readReceiptsEnabled ? 'bg-[#2563EB]' : 'bg-[#21262D]'
+                    readReceiptsEnabled ? 'bg-[#2563EB]' : 'bg-[#353535]'
                   }`}
                 >
                   <div
@@ -5419,17 +5419,17 @@ export default function AppScreen() {
               </div>
 
               {/* Hide from People Setting Row */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <EyeOff className="w-5 h-5 text-[#A8A49E]" />
-                  <span className="text-sm font-medium text-[#F0EDE6]">{t('profile.hideFromPeople')}</span>
+                  <EyeOff className="w-5 h-5 text-[#B7B4AC]" />
+                  <span className="text-sm font-medium text-[#F7F5EF]">{t('profile.hideFromPeople')}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleToggleHideFromPeople}
                   disabled={privacyBusy}
                   className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
-                    hideFromPeople ? 'bg-[#2563EB]' : 'bg-[#21262D]'
+                    hideFromPeople ? 'bg-[#2563EB]' : 'bg-[#353535]'
                   }`}
                 >
                   <div
@@ -5441,14 +5441,14 @@ export default function AppScreen() {
               </div>
 
                 <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Snooze discovery</span><span className="text-[10px] text-[#A8A49E]">{discoverySnoozedUntil ? `Until ${new Date(discoverySnoozedUntil).toLocaleString()}` : 'Currently visible'}</span></div>
-                  <p className="text-[11px] text-[#A8A49E]">Temporarily stop appearing to new people. Existing matches and chats stay available.</p>
+                  <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Snooze discovery</span><span className="text-[10px] text-[#B7B4AC]">{discoverySnoozedUntil ? `Until ${new Date(discoverySnoozedUntil).toLocaleString()}` : 'Currently visible'}</span></div>
+                  <p className="text-[11px] text-[#B7B4AC]">Temporarily stop appearing to new people. Existing matches and chats stay available.</p>
                   <div className="flex flex-wrap gap-2">
                     {[{ hours: 24, label: '24 hours' }, { hours: 72, label: '3 days' }, { hours: 168, label: '7 days' }].map((option) => <button key={option.hours} type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(option.hours)} className="rounded-full border border-[#30363D] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{option.label}</button>)}
                     {discoverySnoozedUntil && <button type="button" disabled={privacyBusy} onClick={() => void handleDiscoverySnooze(null)} className="rounded-full bg-[#E94057] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Resume discovery</button>}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2"><span className="text-sm font-semibold">Hidden people</span><p className="text-[11px] text-[#A8A49E]">People you hide won't appear in your discovery feed.</p>
+                <div className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-2"><span className="text-sm font-semibold">Hidden people</span><p className="text-[11px] text-[#B7B4AC]">People you hide won't appear in your discovery feed.</p>
                   {hiddenPeople.length === 0 ? <span className="text-xs text-[#8B949E]">You haven't hidden anyone.</span> : hiddenPeople.map((person) => <div key={person.userId} className="flex items-center justify-between gap-2"><span className="text-xs truncate">{person.fullName || 'KINN member'}</span><button type="button" disabled={privacyBusy} onClick={() => void handleUnhidePerson(person.userId)} className="text-xs font-semibold text-[#E94057]">Unhide</button></div>)}
                 </div>
                 {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
@@ -5456,19 +5456,19 @@ export default function AppScreen() {
               {profileSection === 'preferences' && <section className="flex flex-col gap-3">
                 {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
                               {/* Language Setting Row */}
-              <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
+              <div className="p-4 bg-[#1D1D1D] border border-[#353535] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Globe className="w-5 h-5 text-[#A8A49E]" />
-                  <span className="text-sm font-medium text-[#F0EDE6]">{t('profile.language')}</span>
+                  <Globe className="w-5 h-5 text-[#B7B4AC]" />
+                  <span className="text-sm font-medium text-[#F7F5EF]">{t('profile.language')}</span>
                 </div>
-                <div className="flex items-center bg-[#0D1117] border border-[#21262D] rounded-full p-1 gap-1">
+                <div className="flex items-center bg-[#101010] border border-[#353535] rounded-full p-1 gap-1">
                   <button
                     type="button"
                     onClick={() => handleLanguageSelect('en')}
                     className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       currentLang === 'en'
-                        ? 'bg-[#2563EB] text-[#F0EDE6]'
-                        : 'text-[#8B949E] hover:text-[#F0EDE6]'
+                        ? 'bg-[#2563EB] text-[#F7F5EF]'
+                        : 'text-[#8B949E] hover:text-[#F7F5EF]'
                     }`}
                   >
                     {t('profile.languageEn')}
@@ -5478,8 +5478,8 @@ export default function AppScreen() {
                     onClick={() => handleLanguageSelect('rw')}
                     className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       currentLang === 'rw'
-                        ? 'bg-[#2563EB] text-[#F0EDE6]'
-                        : 'text-[#8B949E] hover:text-[#F0EDE6]'
+                        ? 'bg-[#2563EB] text-[#F7F5EF]'
+                        : 'text-[#8B949E] hover:text-[#F7F5EF]'
                     }`}
                   >
                     {t('profile.languageRw')}
@@ -5493,26 +5493,26 @@ export default function AppScreen() {
 
             {profileSection === 'verification' && (
               <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
-                <div className="flex items-center justify-between"><span className="text-sm font-bold">Selfie verification</span><span className={isSelfieVerified ? 'text-xs font-bold text-[#3FB950]' : marriageProfile?.selfieStatus === 'pending' ? 'text-xs font-bold text-[#C9A84C]' : 'text-xs font-bold text-[#A8A49E]'}>{isSelfieVerified ? 'Verified' : marriageProfile?.selfieStatus === 'pending' ? 'Under review' : marriageProfile?.selfieStatus === 'rejected' ? 'Needs resubmission' : 'Not submitted'}</span></div>
-                <p className="text-xs text-[#A8A49E]">{marriageProfile?.selfieStatus === 'pending' ? 'Your selfie has been submitted. You can continue using KINN while the review is pending.' : 'A private selfie helps protect the community and confirm that profiles represent real people.'}</p>
-                {!isSelfieVerified && marriageProfile?.selfieStatus !== 'pending' && <button type="button" onClick={() => { setSelfieModalOpen(true); void openSelfieCamera(); }} className="w-full rounded-xl bg-[#38BDF8] text-[#0D1117] py-3 text-sm font-bold">Open camera and submit selfie</button>}
+                <div className="flex items-center justify-between"><span className="text-sm font-bold">Selfie verification</span><span className={isSelfieVerified ? 'text-xs font-bold text-[#3FB950]' : marriageProfile?.selfieStatus === 'pending' ? 'text-xs font-bold text-[#FFC629]' : 'text-xs font-bold text-[#B7B4AC]'}>{isSelfieVerified ? 'Verified' : marriageProfile?.selfieStatus === 'pending' ? 'Under review' : marriageProfile?.selfieStatus === 'rejected' ? 'Needs resubmission' : 'Not submitted'}</span></div>
+                <p className="text-xs text-[#B7B4AC]">{marriageProfile?.selfieStatus === 'pending' ? 'Your selfie has been submitted. You can continue using KINN while the review is pending.' : 'A private selfie helps protect the community and confirm that profiles represent real people.'}</p>
+                {!isSelfieVerified && marriageProfile?.selfieStatus !== 'pending' && <button type="button" onClick={() => { setSelfieModalOpen(true); void openSelfieCamera(); }} className="w-full rounded-xl bg-[#38BDF8] text-[#101010] py-3 text-sm font-bold">Open camera and submit selfie</button>}
               </section>
             )}
             {profileSection === 'membership' && (
               <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-4 flex flex-col gap-3">
-                <div><h3 className="text-sm font-bold">Marriage Room</h3><p className="text-xs text-[#A8A49E] mt-1">{marriageProfile?.marriageRoomUntil && new Date(marriageProfile.marriageRoomUntil).getTime() > Date.now() ? `Access active until ${new Date(marriageProfile.marriageRoomUntil).toLocaleDateString()}` : 'No active Marriage Room access is recorded on your profile.'}</p></div>
-                <p className="text-xs text-[#A8A49E]">Manage access and view currently available options in Marriage Room. Payment history and cancellation controls will appear here when the payment backend exposes them.</p>
-                <button type="button" onClick={() => setActiveTab('serious')} className="w-full rounded-xl bg-[#C9A84C] text-[#0D1117] py-3 text-sm font-bold">Open Marriage Room</button>
+                <div><h3 className="text-sm font-bold">Marriage Room</h3><p className="text-xs text-[#B7B4AC] mt-1">{marriageProfile?.marriageRoomUntil && new Date(marriageProfile.marriageRoomUntil).getTime() > Date.now() ? `Access active until ${new Date(marriageProfile.marriageRoomUntil).toLocaleDateString()}` : 'No active Marriage Room access is recorded on your profile.'}</p></div>
+                <p className="text-xs text-[#B7B4AC]">Manage access and view currently available options in Marriage Room. Payment history and cancellation controls will appear here when the payment backend exposes them.</p>
+                <button type="button" onClick={() => setActiveTab('serious')} className="w-full rounded-xl bg-[#FFC629] text-[#101010] py-3 text-sm font-bold">Open Marriage Room</button>
               </section>
             )}
             {profileSection === 'account' && (
               <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-3">
-                <p className="text-xs text-[#A8A49E]">Manage access to your KINN account on this device.</p>
+                <p className="text-xs text-[#B7B4AC]">Manage access to your KINN account on this device.</p>
                 <div className="rounded-xl border border-[#30363D] p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#F0EDE6]">{marriageProfile?.profilePaused ? t('profile.resumeProfile') : t('profile.pauseProfile')}</p>
-                      <p className="text-[11px] text-[#A8A49E]">Pausing hides your profile from discovery. Your account and existing conversations remain available.</p>
+                      <p className="text-sm font-semibold text-[#F7F5EF]">{marriageProfile?.profilePaused ? t('profile.resumeProfile') : t('profile.pauseProfile')}</p>
+                      <p className="text-[11px] text-[#B7B4AC]">Pausing hides your profile from discovery. Your account and existing conversations remain available.</p>
                     </div>
                     <button type="button" disabled={accountActionBusy} onClick={() => void handleToggleProfilePause()} className="shrink-0 rounded-full bg-[#30363D] px-3 py-2 text-xs font-semibold disabled:opacity-50">
                       {accountActionBusy ? 'Saving…' : marriageProfile?.profilePaused ? t('profile.resumeProfile') : t('profile.pauseProfile')}
@@ -5536,12 +5536,12 @@ export default function AppScreen() {
         )}
 
       {/* Five primary destinations */}
-      <nav aria-label="Main navigation" className="h-16 px-2 bg-[#0D1117] border-t border-[#21262D] grid grid-cols-5 items-center z-20 shrink-0">
+      <nav aria-label="Main navigation" className="h-16 px-2 bg-[#101010] border-t border-[#353535] grid grid-cols-5 items-center z-20 shrink-0">
         <button
           type="button"
           onClick={() => { setActiveTab('discover'); setDiscoverSegment('swipe'); }}
           aria-current={activeTab === 'discover' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'discover' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[10px] font-semibold transition-all cursor-pointer ${activeTab === 'discover' ? 'bg-[#FFC629] text-[#101010]' : 'text-[#B7B4AC] hover:bg-[#292929]'}`}
         >
           <Flame className="w-5 h-5" />
           <span>Discover</span>
@@ -5550,7 +5550,7 @@ export default function AppScreen() {
           type="button"
           onClick={() => { setActiveTab('social'); setDiscoverSegment('forYou'); }}
           aria-current={activeTab === 'social' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'social' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[10px] font-semibold transition-all cursor-pointer ${activeTab === 'social' ? 'bg-[#FFC629] text-[#101010]' : 'text-[#B7B4AC] hover:bg-[#292929]'}`}
         >
           <Users className="w-5 h-5" />
           <span>Social</span>
@@ -5559,7 +5559,7 @@ export default function AppScreen() {
           type="button"
           onClick={() => setActiveTab('admirers')}
           aria-current={activeTab === 'admirers' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'admirers' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[10px] font-semibold transition-all cursor-pointer ${activeTab === 'admirers' ? 'bg-[#FFC629] text-[#101010]' : 'text-[#B7B4AC] hover:bg-[#292929]'}`}
         >
           <Heart className="w-5 h-5" />
           <span>Likes</span>
@@ -5568,7 +5568,7 @@ export default function AppScreen() {
           type="button"
           onClick={() => setActiveTab('matches')}
           aria-current={activeTab === 'matches' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'matches' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[10px] font-semibold transition-all cursor-pointer ${activeTab === 'matches' ? 'bg-[#FFC629] text-[#101010]' : 'text-[#B7B4AC] hover:bg-[#292929]'}`}
         >
           <MessageCircle className="w-5 h-5" />
           <span>Chats</span>
@@ -5577,7 +5577,7 @@ export default function AppScreen() {
           type="button"
           onClick={() => { setActiveTab('profile'); setProfileSection('overview'); }}
           aria-current={activeTab === 'profile' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${activeTab === 'profile' ? 'text-[#C9A84C]' : 'text-[#A8A49E]'}`}
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[10px] font-semibold transition-all cursor-pointer ${activeTab === 'profile' ? 'bg-[#FFC629] text-[#101010]' : 'text-[#B7B4AC] hover:bg-[#292929]'}`}
         >
           <User className="w-5 h-5" />
           <span>Profile</span>
@@ -5587,14 +5587,14 @@ export default function AppScreen() {
       {/* NOTIFICATION BELL MODAL (🔔) */}
       {notifOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl max-h-[75vh]">
-            <div className="flex items-center justify-between pb-2 border-b border-[#21262D]">
-              <span className="font-serif text-base font-bold text-[#F0EDE6]">{t('activity.title')}</span>
+          <div className="w-full max-w-sm bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl max-h-[75vh]">
+            <div className="flex items-center justify-between pb-2 border-b border-[#353535]">
+              <span className="font-serif text-base font-bold text-[#F7F5EF]">{t('activity.title')}</span>
               <button type="button" onClick={() => setNotifOpen(false)} className="text-[#8B949E] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-[#21262D]">
+            <div className="flex-1 overflow-y-auto divide-y divide-[#353535]">
               {admirers.length === 0 && photoCompliments.length === 0 && searchCount === 0 ? (
                 <p className="py-8 text-center text-xs text-[#8B949E]">{t('admirers.noAdmirers')}</p>
               ) : (
@@ -5603,7 +5603,7 @@ export default function AppScreen() {
                     <button
                       type="button"
                       onClick={() => { setNotifOpen(false); setActiveTab('admirers'); }}
-                      className="w-full py-2.5 text-left text-xs text-[#F0EDE6] hover:text-[#C9A84C] cursor-pointer"
+                      className="w-full py-2.5 text-left text-xs text-[#F7F5EF] hover:text-[#FFC629] cursor-pointer"
                     >
                       🔎 {t('search.badge', { count: searchCount })}
                     </button>
@@ -5613,7 +5613,7 @@ export default function AppScreen() {
                       key={c.id}
                       type="button"
                       onClick={() => { setNotifOpen(false); setActiveTab('admirers'); }}
-                      className="w-full py-2.5 text-left text-xs text-[#F0EDE6] hover:text-[#C9A84C] cursor-pointer"
+                      className="w-full py-2.5 text-left text-xs text-[#F7F5EF] hover:text-[#FFC629] cursor-pointer"
                     >
                       {c.giftType === 'coffee' ? '☕' : '💬'} <span className="font-bold">{c.senderFirstName || 'Someone'}</span>: {c.commentText}
                     </button>
@@ -5623,7 +5623,7 @@ export default function AppScreen() {
                       key={a.id}
                       type="button"
                       onClick={() => { setNotifOpen(false); setActiveTab('admirers'); }}
-                      className="w-full py-2.5 text-left text-xs text-[#F0EDE6] hover:text-[#C9A84C] cursor-pointer"
+                      className="w-full py-2.5 text-left text-xs text-[#F7F5EF] hover:text-[#FFC629] cursor-pointer"
                     >
                       ❤️ <span className="font-bold">{a.fullName || a.displayName || 'Someone'}</span>
                     </button>
@@ -5638,9 +5638,9 @@ export default function AppScreen() {
       {/* MAIN APP MASTER DRAWER (☰) */}
       {mainMenuOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-2.5 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-[#21262D]">
-              <span className="font-serif text-base font-bold text-[#F0EDE6]">kinn</span>
+          <div className="w-full max-w-sm bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col gap-2.5 shadow-2xl">
+            <div className="flex items-center justify-between pb-2 border-b border-[#353535]">
+              <span className="font-serif text-base font-bold text-[#F7F5EF]">kinn</span>
               <button type="button" onClick={() => setMainMenuOpen(false)} className="text-[#8B949E] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
@@ -5648,7 +5648,7 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setRushModalOpen(true); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
               <Flame className="w-4 h-4 text-[#FF6B6B]" />
               <span>{t('rush.title')}</span>
@@ -5656,15 +5656,15 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('social'); setSocialSegment('trending'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
-              <Trophy className="w-4 h-4 text-[#C9A84C]" />
+              <Trophy className="w-4 h-4 text-[#FFC629]" />
               <span>{t('leaderboard.title')}</span>
             </button>
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('serious'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
               <span>💍</span>
               <span>{t('marriage.title')}</span>
@@ -5672,7 +5672,7 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('profile'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
               <User className="w-4 h-4 text-[#38BDF8]" />
               <span>{t('profile.myProfile')}</span>
@@ -5680,7 +5680,7 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('admirers'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
               <span>💘</span>
               <span>{t('crush.title')}</span>
@@ -5688,7 +5688,7 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('profile'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
               <span>✈️</span>
               <span>{t('passport.title')}</span>
@@ -5696,15 +5696,15 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setActiveTab('profile'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] flex items-center gap-2.5 cursor-pointer"
             >
-              <Shield className="w-4 h-4 text-[#C9A84C]" />
+              <Shield className="w-4 h-4 text-[#FFC629]" />
               <span>{t('contacts.title')}</span>
             </button>
             <button
               type="button"
               onClick={() => { setMainMenuOpen(false); setSelfieModalOpen(true); void openSelfieCamera(); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#38BDF8] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#38BDF8] flex items-center gap-2.5 cursor-pointer"
             >
               <BadgeCheck className="w-4 h-4" />
               <span>{isSelfieVerified ? t('trust.verified') : t('trust.getVerified')}</span>
@@ -5713,14 +5713,14 @@ export default function AppScreen() {
               <button
                 type="button"
                 onClick={() => handleLanguageSelect('en')}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer ${currentLang === 'en' ? 'bg-[#C9A84C] text-[#0D1117] border-[#C9A84C]' : 'bg-[#1A1A2E] text-[#A8A49E] border-[#21262D]'}`}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer ${currentLang === 'en' ? 'bg-[#FFC629] text-[#101010] border-[#FFC629]' : 'bg-[#1D1D1D] text-[#B7B4AC] border-[#353535]'}`}
               >
                 English
               </button>
               <button
                 type="button"
                 onClick={() => handleLanguageSelect('rw')}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer ${currentLang === 'rw' ? 'bg-[#C9A84C] text-[#0D1117] border-[#C9A84C]' : 'bg-[#1A1A2E] text-[#A8A49E] border-[#21262D]'}`}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer ${currentLang === 'rw' ? 'bg-[#FFC629] text-[#101010] border-[#FFC629]' : 'bg-[#1D1D1D] text-[#B7B4AC] border-[#353535]'}`}
               >
                 Kinyarwanda
               </button>
@@ -5739,9 +5739,9 @@ export default function AppScreen() {
       {/* CHAT HAMBURGER DRAWER (☰) */}
       {chatMenuOpen && selectedMatch && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-[#21262D]">
-              <span className="font-serif text-base font-bold text-[#F0EDE6]">{selectedMatch.otherUserName || selectedMatch.name}</span>
+          <div className="w-full max-w-sm bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl">
+            <div className="flex items-center justify-between pb-2 border-b border-[#353535]">
+              <span className="font-serif text-base font-bold text-[#F7F5EF]">{selectedMatch.otherUserName || selectedMatch.name}</span>
               <button type="button" onClick={() => setChatMenuOpen(false)} className="text-[#8B949E] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
@@ -5750,7 +5750,7 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setChatMenuOpen(false); setActiveTab('serious'); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#C9A84C] flex items-center gap-2.5 cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#FFC629] flex items-center gap-2.5 cursor-pointer"
             >
               <Heart className="w-4 h-4" />
               <span>{t('marriage.title')}</span>
@@ -5760,7 +5760,7 @@ export default function AppScreen() {
             <button
               type="button"
               onClick={() => { setChatMenuOpen(false); setDateModalOpen(true); }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#F0EDE6] cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#F7F5EF] cursor-pointer"
             >
               📍 {t('dates.title')}
             </button>
@@ -5771,17 +5771,17 @@ export default function AppScreen() {
                 if (liveLocationActive) handleStopLiveLocation();
                 else handleShareLiveLocation();
               }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#3FB950] cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#3FB950] cursor-pointer"
             >
               {liveLocationActive ? `${t('location.sharingActive')} · ${t('location.stopSharing')}` : t('location.shareLive')}
             </button>
 
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C9A84C] pt-1">{t('chatMenu.games')}</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#FFC629] pt-1">{t('chatMenu.games')}</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => { setChatMenuOpen(false); handleSendGamePrompt(); }}
-                className="py-2.5 px-3 rounded-xl bg-[#1A1A2E] text-xs font-bold text-[#F0EDE6] cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#1D1D1D] text-xs font-bold text-[#F7F5EF] cursor-pointer"
               >
                 🎲 {t('playground.questionGame')}
               </button>
@@ -5804,7 +5804,7 @@ export default function AppScreen() {
                   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
                 }
               }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1A1A2E] text-left text-xs font-bold text-[#38BDF8] cursor-pointer"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-[#1D1D1D] text-left text-xs font-bold text-[#38BDF8] cursor-pointer"
             >
               {t('safety.shareDateBestie')}
             </button>
@@ -5828,7 +5828,7 @@ export default function AppScreen() {
                     matchId: selectedMatch.id,
                   });
                 }}
-                className="py-2.5 px-3 rounded-xl bg-[#1A1A2E] text-xs font-bold text-[#A8A49E] cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#1D1D1D] text-xs font-bold text-[#B7B4AC] cursor-pointer"
               >
                 🚩 {t('chat.report')}
               </button>
@@ -5840,16 +5840,16 @@ export default function AppScreen() {
       {/* CREATE POST MODAL */}
       {isCreatePostModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#161B22] border border-[#21262D] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+          <div className="w-full max-w-md bg-[#161B22] border border-[#353535] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
             {/* Modal Header */}
-            <div className="px-5 py-3 border-b border-[#21262D] flex items-center justify-between">
-              <span className="font-bold text-sm text-[#F0EDE6]">{t('posts.newPost')}</span>
+            <div className="px-5 py-3 border-b border-[#353535] flex items-center justify-between">
+              <span className="font-bold text-sm text-[#F7F5EF]">{t('posts.newPost')}</span>
               <button
                 onClick={() => {
                   setIsCreatePostModalOpen(false);
                   setCreatePostError(null);
                 }}
-                className="p-1 text-[#A8A49E] hover:text-[#F0EDE6] cursor-pointer"
+                className="p-1 text-[#B7B4AC] hover:text-[#F7F5EF] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -5869,17 +5869,17 @@ export default function AppScreen() {
                 onChange={(e) => setCreatePostText(e.target.value)}
                 maxLength={200}
                 placeholder={t('posts.textPlaceholder')}
-                className="w-full h-28 bg-[#0D1117] border border-[#21262D] rounded-xl p-3 text-sm text-[#F0EDE6] placeholder-[#A8A49E]/60 focus:outline-none focus:border-[#C9A84C]/60 resize-none"
+                className="w-full h-28 bg-[#101010] border border-[#353535] rounded-xl p-3 text-sm text-[#F7F5EF] placeholder-[#B7B4AC]/60 focus:outline-none focus:border-[#FFC629]/60 resize-none"
               />
 
-              <div className="flex justify-end text-[11px] text-[#A8A49E]">
+              <div className="flex justify-end text-[11px] text-[#B7B4AC]">
                 <span>{createPostText.length}/200</span>
               </div>
 
               {/* Photo Preview & Upload */}
               <div className="flex items-center gap-3">
                 {createPostPhotoPreviews.map((url, idx) => (
-                  <div key={idx} className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#21262D]">
+                  <div key={idx} className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#353535]">
                     <img src={url} alt="Preview" className="w-full h-full object-cover" />
                     <button
                       onClick={() => handleRemovePhoto(idx)}
@@ -5891,7 +5891,7 @@ export default function AppScreen() {
                 ))}
 
                 {createPostPhotos.length < 2 && (
-                  <label className="w-20 h-20 rounded-xl border border-dashed border-[#21262D] hover:border-[#C9A84C]/50 flex flex-col items-center justify-center gap-1 cursor-pointer text-[#A8A49E] hover:text-[#C9A84C] transition-colors">
+                  <label className="w-20 h-20 rounded-xl border border-dashed border-[#353535] hover:border-[#FFC629]/50 flex flex-col items-center justify-center gap-1 cursor-pointer text-[#B7B4AC] hover:text-[#FFC629] transition-colors">
                     <Camera className="w-5 h-5" />
                     <span className="text-[10px] font-semibold">{t('posts.addPhoto')}</span>
                     <input
@@ -5906,20 +5906,20 @@ export default function AppScreen() {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 py-3 border-t border-[#21262D] bg-[#0D1117] flex justify-end gap-3">
+            <div className="px-5 py-3 border-t border-[#353535] bg-[#101010] flex justify-end gap-3">
               <button
                 onClick={() => {
                   setIsCreatePostModalOpen(false);
                   setCreatePostError(null);
                 }}
-                className="px-4 py-1.5 text-xs font-semibold text-[#A8A49E] hover:text-[#F0EDE6] cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold text-[#B7B4AC] hover:text-[#F7F5EF] cursor-pointer"
               >
                 {t('matches.cancel')}
               </button>
               <button
                 onClick={handleCreatePost}
                 disabled={!createPostText.trim() || isSubmittingPost}
-                className="flex items-center gap-1.5 bg-[#C9A84C] text-[#0D1117] font-bold px-4 py-1.5 rounded-full text-xs hover:bg-[#C9A84C]/90 transition-colors disabled:opacity-40 cursor-pointer shadow-md"
+                className="flex items-center gap-1.5 bg-[#FFC629] text-[#101010] font-bold px-4 py-1.5 rounded-full text-xs hover:bg-[#FFC629]/90 transition-colors disabled:opacity-40 cursor-pointer shadow-md"
               >
                 {isSubmittingPost && <Loader2 className="w-3 h-3 animate-spin" />}
                 <span>{t('posts.publish')}</span>
@@ -5932,8 +5932,8 @@ export default function AppScreen() {
       {/* POST REPORT MODAL */}
       {postReportOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-2xl shadow-2xl p-5 space-y-4">
-            <span className="font-bold text-sm text-[#F0EDE6] block">{t('posts.report')}</span>
+          <div className="w-full max-w-sm bg-[#161B22] border border-[#353535] rounded-2xl shadow-2xl p-5 space-y-4">
+            <span className="font-bold text-sm text-[#F7F5EF] block">{t('posts.report')}</span>
             <div className="space-y-2">
               {[
                 { id: 'harassment', label: t('matches.reasonHarassment') },
@@ -5946,8 +5946,8 @@ export default function AppScreen() {
                   onClick={() => setPostReportReason(r.id)}
                   className={`w-full p-2.5 rounded-xl text-left text-xs flex items-center justify-between cursor-pointer border transition-colors ${
                     postReportReason === r.id
-                      ? 'border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C] font-bold'
-                      : 'border-[#21262D] text-[#F0EDE6] hover:bg-white/5'
+                      ? 'border-[#FFC629] bg-[#FFC629]/10 text-[#FFC629] font-bold'
+                      : 'border-[#353535] text-[#F7F5EF] hover:bg-white/5'
                   }`}
                 >
                   <span>{r.label}</span>
@@ -5960,14 +5960,14 @@ export default function AppScreen() {
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setPostReportOpen(false)}
-                className="px-3 py-1.5 text-xs text-[#A8A49E] hover:text-[#F0EDE6] cursor-pointer"
+                className="px-3 py-1.5 text-xs text-[#B7B4AC] hover:text-[#F7F5EF] cursor-pointer"
               >
                 {t('matches.cancel')}
               </button>
               <button
                 onClick={handleReportPost}
                 disabled={isSubmittingPostReport || !postReportReason}
-                className="bg-[#C9A84C] text-[#0D1117] font-bold px-4 py-1.5 rounded-full text-xs hover:bg-[#C9A84C]/90 transition-colors cursor-pointer"
+                className="bg-[#FFC629] text-[#101010] font-bold px-4 py-1.5 rounded-full text-xs hover:bg-[#FFC629]/90 transition-colors cursor-pointer"
               >
                 {isSubmittingPostReport ? <Loader2 className="w-3 h-3 animate-spin" /> : t('matches.report')}
               </button>
@@ -5978,7 +5978,7 @@ export default function AppScreen() {
 
       {/* Compliment Sent Toast */}
       {complimentSentToast && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#3FB950] text-[#0D1117] text-xs font-bold shadow-xl">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#3FB950] text-[#101010] text-xs font-bold shadow-xl">
           {t('compliment.sent')}
         </div>
       )}
@@ -5986,9 +5986,9 @@ export default function AppScreen() {
       {/* Free photo compliment modal */}
       {complimentModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl">
+          <div className="w-full max-w-sm bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col gap-3 shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="font-serif text-base font-bold text-[#F0EDE6]">{t('compliment.title')}</span>
+              <span className="font-serif text-base font-bold text-[#F7F5EF]">{t('compliment.title')}</span>
               <button type="button" onClick={() => setComplimentModalOpen(false)} className="text-[#8B949E] cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
@@ -5999,13 +5999,13 @@ export default function AppScreen() {
               value={complimentText}
               onChange={(e) => setComplimentText(e.target.value)}
               placeholder={t('compliment.placeholder')}
-              className="w-full bg-[#0D1117] border border-[#21262D] rounded-xl px-3.5 py-2.5 text-sm text-[#F0EDE6] outline-none"
+              className="w-full bg-[#101010] border border-[#353535] rounded-xl px-3.5 py-2.5 text-sm text-[#F7F5EF] outline-none"
             />
             <button
               type="button"
               onClick={handleSendPhotoCompliment}
               disabled={!complimentText.trim()}
-              className="w-full py-2.5 rounded-full bg-[#C9A84C] text-[#0D1117] font-bold text-xs cursor-pointer disabled:opacity-40"
+              className="w-full py-2.5 rounded-full bg-[#FFC629] text-[#101010] font-bold text-xs cursor-pointer disabled:opacity-40"
             >
               {t('compliment.send')}
             </button>
@@ -6016,9 +6016,9 @@ export default function AppScreen() {
       {/* Curated Kigali Date Spot Picker Modal */}
       {dateModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col gap-3 max-h-[80vh] overflow-y-auto shadow-2xl">
+          <div className="w-full max-w-md bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col gap-3 max-h-[80vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="font-serif text-base font-bold text-[#F0EDE6]">📍 {t('dates.title')}</span>
+              <span className="font-serif text-base font-bold text-[#F7F5EF]">📍 {t('dates.title')}</span>
               <button type="button" onClick={() => setDateModalOpen(false)} className="text-[#8B949E] cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
@@ -6028,7 +6028,7 @@ export default function AppScreen() {
               value={dateTimeText}
               onChange={(e) => setDateTimeText(e.target.value)}
               placeholder={t('dates.timePlaceholder')}
-              className="w-full bg-[#0D1117] border border-[#21262D] rounded-xl px-3.5 py-2 text-xs text-[#F0EDE6] outline-none"
+              className="w-full bg-[#101010] border border-[#353535] rounded-xl px-3.5 py-2 text-xs text-[#F7F5EF] outline-none"
             />
             <div className="flex flex-col gap-2">
               {dateSpots.map((spot) => (
@@ -6036,10 +6036,10 @@ export default function AppScreen() {
                   key={spot.id}
                   type="button"
                   onClick={() => handleSendDateInvite(spot)}
-                  className="w-full p-3 rounded-2xl bg-[#1A1A2E] border border-[#21262D] hover:border-[#38BDF8] flex items-center justify-between text-left cursor-pointer"
+                  className="w-full p-3 rounded-2xl bg-[#1D1D1D] border border-[#353535] hover:border-[#38BDF8] flex items-center justify-between text-left cursor-pointer"
                 >
                   <div>
-                    <div className="text-sm font-bold text-[#F0EDE6]">{spot.emoji} {spot.name}</div>
+                    <div className="text-sm font-bold text-[#F7F5EF]">{spot.emoji} {spot.name}</div>
                     <div className="text-[11px] text-[#8B949E]">{spot.area}</div>
                   </div>
                   <span className="text-xs font-bold text-[#38BDF8]">{t('dates.sendInvite')}</span>
@@ -6055,7 +6055,7 @@ export default function AppScreen() {
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-[#161B22] border border-[#30363D] rounded-3xl p-5 flex flex-col gap-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-[#F0EDE6]">{t('trust.smileCamera')}</h3>
+              <h3 className="font-bold text-[#F7F5EF]">{t('trust.smileCamera')}</h3>
               <button type="button" onClick={() => { stopSelfieCamera(); setSelfieModalOpen(false); }} className="text-[#8B949E] p-2" aria-label="Close camera"><X className="w-5 h-5" /></button>
             </div>
             <p className="text-sm text-[#A1A1AA]">Take a live selfie using your front camera. Your image is submitted privately for verification.</p>
@@ -6066,9 +6066,9 @@ export default function AppScreen() {
             {selfieCameraError && <p role="alert" className="text-sm text-red-400">{selfieCameraError}</p>}
             <input ref={selfieFileInputRef} type="file" accept="image/*" capture="user" onChange={handleSelfieFileChange} className="hidden" />
             {!selfieCameraReady ? (
-              <button type="button" onClick={openSelfieCamera} disabled={isSubmittingSelfie} className="w-full py-3 rounded-full bg-[#38BDF8] text-[#0D1117] font-bold text-sm disabled:opacity-50"><Camera className="inline w-4 h-4 mr-2" />Open front camera</button>
+              <button type="button" onClick={openSelfieCamera} disabled={isSubmittingSelfie} className="w-full py-3 rounded-full bg-[#38BDF8] text-[#101010] font-bold text-sm disabled:opacity-50"><Camera className="inline w-4 h-4 mr-2" />Open front camera</button>
             ) : (
-              <button type="button" onClick={captureAndSubmitSelfie} disabled={isSubmittingSelfie} className="w-full py-3 rounded-full bg-[#38BDF8] text-[#0D1117] font-bold text-sm disabled:opacity-50">{isSubmittingSelfie ? 'Submitting…' : 'Capture and submit'}</button>
+              <button type="button" onClick={captureAndSubmitSelfie} disabled={isSubmittingSelfie} className="w-full py-3 rounded-full bg-[#38BDF8] text-[#101010] font-bold text-sm disabled:opacity-50">{isSubmittingSelfie ? 'Submitting…' : 'Capture and submit'}</button>
             )}
             <button type="button" onClick={() => selfieFileInputRef.current?.click()} disabled={isSubmittingSelfie} className="w-full py-2 text-sm text-[#CBD5E1]">Use phone camera instead</button>
             {isSubmittingSelfie && <p className="text-xs text-center text-[#8B949E]">Uploading securely…</p>}
@@ -6079,8 +6079,8 @@ export default function AppScreen() {
       {/* iOS PWA Install Modal */}
       {showIosPwaModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-xs bg-[#161B22] border border-[#21262D] rounded-3xl p-5 flex flex-col items-center text-center gap-3 shadow-2xl">
-            <h3 className="font-serif text-base font-bold text-[#F0EDE6]">📲 {t('pwa.install')}</h3>
+          <div className="w-full max-w-xs bg-[#161B22] border border-[#353535] rounded-3xl p-5 flex flex-col items-center text-center gap-3 shadow-2xl">
+            <h3 className="font-serif text-base font-bold text-[#F7F5EF]">📲 {t('pwa.install')}</h3>
             <div className="text-xs text-[#CBD5E1] space-y-1.5">
               <p>1. {t('pwa.iosStep1')}</p>
               <p>2. {t('pwa.iosStep2')}</p>

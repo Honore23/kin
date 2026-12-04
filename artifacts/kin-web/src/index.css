@@ -20,7 +20,7 @@
   --color-popover-border: var(--divider);
 
   --color-primary: var(--trust);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: #101010;
   
   --color-secondary: var(--ink-raised);
   --color-secondary-foreground: var(--bone);
@@ -39,17 +39,17 @@
 }
 
 :root {
-  --night: #0D1117;
-  --ink: #1A1A2E;
-  --ink-raised: #242438;
+  --night: #101010;
+  --ink: #1D1D1D;
+  --ink-raised: #292929;
   --trust: #2563EB;
   --trust-dim: #1A4DB8;
-  --gold: #C9A84C;
-  --bone: #F0EDE6;
-  --bone-dim: #A8A49E;
-  --bone-ghost: #4A4742;
+  --gold: #FFC629;
+  --bone: #F7F5EF;
+  --bone-dim: #B7B4AC;
+  --bone-ghost: #6F6B63;
   --teal-mid: #1D9E75;
-  --divider: #21262D;
+  --divider: #353535;
 
   --background: var(--night);
   --foreground: var(--bone);
@@ -69,7 +69,7 @@
     @apply border-border;
   }
   body {
-    @apply font-sans antialiased bg-[#0D1117] text-[#F0EDE6];
+    @apply font-sans antialiased bg-[#101010] text-[#F7F5EF];
     background-color: var(--night);
     color: var(--bone);
   }
