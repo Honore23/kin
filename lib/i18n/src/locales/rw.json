@@ -529,7 +529,9 @@
     "pauseVoice": "Hagarika gato",
     "deleteVoice": "Siba",
     "voiceDuration": "amasegonda {{seconds}}",
-    "voiceLimit": "Amasegonda 30 gusa"
+    "voiceLimit": "Amasegonda 30 gusa",
+    "movePhotoUp": "Himura ifoto hejuru",
+    "movePhotoDown": "Himura ifoto hasi"
   },
   "tags": {
     "faith": "Ukwemera",
