@@ -153,10 +153,28 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
   const userId      = (req as AuthedRequest).userId;
   const { photoId } = req.params;
 
-  const currentPhotos = await db.select()
-    .from(profilePhotosTable)
-    .where(eq(profilePhotosTable.userId, userId));
-  if (currentPhotos.length <= 2) {
+  const outcome = await db.transaction(async (tx) => {
+    const currentPhotos = await tx.select()
+      .from(profilePhotosTable)
+      .where(eq(profilePhotosTable.userId, userId));
+    if (currentPhotos.length <= 2) return { kind: "minimum" as const };
+    const [deleted] = await tx.delete(profilePhotosTable)
+      .where(and(eq(profilePhotosTable.id, String(photoId)), eq(profilePhotosTable.userId, userId)))
+      .returning();
+    if (!deleted) return { kind: "missing" as const };
+
+    const remainingPhotos = currentPhotos
+      .filter((photo) => photo.id !== String(photoId))
+      .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    for (const [index, photo] of remainingPhotos.entries()) {
+      await tx.update(profilePhotosTable)
+        .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index })
+        .where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
+    }
+    return { kind: "deleted" as const, photo: deleted };
+  });
+
+  if (outcome.kind === "minimum") {
     res.status(400).json({
       error: "minimum_photos_required",
       code: "MINIMUM_PHOTOS_REQUIRED",
@@ -164,33 +182,18 @@ router.delete("/me/photos/:photoId", requireAuth, async (req, res) => {
     });
     return;
   }
-
-  const deleted = await db
-    .delete(profilePhotosTable)
-    .where(and(eq(profilePhotosTable.id, String(photoId)), eq(profilePhotosTable.userId, userId)))
-    .returning();
-
-  if (deleted.length === 0) {
+  if (outcome.kind === "missing") {
     res.status(404).json({ error: "not_found", message: "Photo not found" });
     return;
   }
 
-  if (deleted[0]?.storagePath) {
+  if (outcome.photo.storagePath) {
     try {
       const admin = getStorageAdmin();
-      if (admin) await admin.storage.from("profile-photos").remove([deleted[0].storagePath]);
+      if (admin) await admin.storage.from("profile-photos").remove([outcome.photo.storagePath]);
     } catch (err) {
       console.warn("[DELETE /me/photos] storage removal failed:", err);
     }
-  }
-
-  const remainingPhotos = currentPhotos
-    .filter((photo) => photo.id !== String(photoId))
-    .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-  for (const [index, photo] of remainingPhotos.entries()) {
-    await db.update(profilePhotosTable)
-      .set({ isPrimary: index === 0, isBlurred: index !== 0, sortOrder: index as any })
-      .where(and(eq(profilePhotosTable.id, photo.id), eq(profilePhotosTable.userId, userId)));
   }
 
   res.json({ message: "Photo deleted" });
