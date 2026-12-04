@@ -1969,14 +1969,23 @@ export default function AppScreen() {
   const [passportCity, setPassportCity] = useState<string | null>(null);
 
   async function handleToggleFreeTonight() {
+    if (!token || privacyBusy) return;
     const next = !isFreeTonight;
-    setIsFreeTonight(next);
-    if (!token) return;
-    await apiFetch('/api/me/free-tonight', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ isFreeTonight: next }),
-    }).catch(() => {});
+    setPrivacyBusy(true);
+    setPrivacyError('');
+    try {
+      const response = await apiFetch('/api/me/free-tonight', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ isFreeTonight: next }),
+      });
+      if (!response.ok) throw new Error('Could not save Free Tonight setting.');
+      setIsFreeTonight(next);
+    } catch (error) {
+      setPrivacyError(error instanceof Error ? error.message : 'Could not save Free Tonight setting.');
+    } finally {
+      setPrivacyBusy(false);
+    }
   }
 
   async function handleActivatePassport(city: string) {
@@ -4969,7 +4978,16 @@ export default function AppScreen() {
                       <div className="text-[11px] text-[#A8A49E]">This preview shows profile information currently available to KINN. Discovery eligibility and privacy settings still apply.</div>
                     </div>
                   </div>
-                  {orderedManagedPhotos.length > 1 && <div className="grid grid-cols-2 gap-2">{orderedManagedPhotos.slice(1).map((photo: any, index: number) => photo.previewUrl ? <img key={photo.id} src={photo.previewUrl} alt={`Profile photo ${index + 2}`} className="w-full aspect-[3/4] rounded-xl object-cover" /> : null)}</div>}
+                  {orderedManagedPhotos.length > 1 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {orderedManagedPhotos.slice(1).map((photo: any, index: number) => photo.previewUrl ? (
+                        <div key={photo.id} className="relative overflow-hidden rounded-xl">
+                          <img src={photo.previewUrl} alt={`Locked profile photo ${index + 2}`} className="w-full aspect-[3/4] object-cover blur-md scale-105" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/35 p-3 text-center text-xs font-semibold text-white">Unlocked after a mutual match</div>
+                        </div>
+                      ) : null)}
+                    </div>
+                  )}
                   <button type="button" onClick={() => setProfileSection('edit')} className="rounded-xl border border-[#30363D] py-3 text-sm font-semibold">Edit profile</button>
                 </section>
               )}
@@ -5208,12 +5226,14 @@ export default function AppScreen() {
 
               </section>}
               {profileSection === 'discovery' && <section className="flex flex-col gap-3">
+                {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
                               {/* Free Tonight Toggle */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
                 <span className="text-sm font-semibold text-[#F0EDE6]">{t('deck.freeTonight')}</span>
                 <button
                   type="button"
                   onClick={handleToggleFreeTonight}
+                  disabled={privacyBusy}
                   className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
                     isFreeTonight ? 'bg-[#3FB950]' : 'bg-[#21262D]'
                   }`}
@@ -5266,6 +5286,7 @@ export default function AppScreen() {
                 <button
                   type="button"
                   onClick={handleToggleIncognito}
+                  disabled={privacyBusy}
                   className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
                     isIncognito ? 'bg-[#2563EB]' : 'bg-[#21262D]'
                   }`}
@@ -5360,6 +5381,7 @@ export default function AppScreen() {
                 <button
                   type="button"
                   onClick={handleToggleReadReceipts}
+                  disabled={privacyBusy}
                   className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                     readReceiptsEnabled ? 'bg-[#2563EB]' : 'bg-[#21262D]'
                   }`}
@@ -5381,6 +5403,7 @@ export default function AppScreen() {
                 <button
                   type="button"
                   onClick={handleToggleHideFromPeople}
+                  disabled={privacyBusy}
                   className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${
                     hideFromPeople ? 'bg-[#2563EB]' : 'bg-[#21262D]'
                   }`}
@@ -5407,6 +5430,7 @@ export default function AppScreen() {
                 {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
               </section>}
               {profileSection === 'preferences' && <section className="flex flex-col gap-3">
+                {privacyError && <p role="alert" className="text-xs text-[#FF6B6B]">{privacyError}</p>}
                               {/* Language Setting Row */}
               <div className="p-4 bg-[#1A1A2E] border border-[#21262D] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
