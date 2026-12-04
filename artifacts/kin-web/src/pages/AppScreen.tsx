@@ -2938,6 +2938,30 @@ export default function AppScreen() {
     }
   }
 
+  const [accountActionBusy, setAccountActionBusy] = useState(false);
+  const [accountActionError, setAccountActionError] = useState('');
+
+  async function handleToggleProfilePause() {
+    if (!token || accountActionBusy) return;
+    const nextPaused = !Boolean(marriageProfile?.profilePaused);
+    setAccountActionBusy(true);
+    setAccountActionError('');
+    try {
+      const response = await apiFetch('/api/me/pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ paused: nextPaused }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'Could not update profile visibility.');
+      setMarriageProfile((current: any) => current ? { ...current, profilePaused: nextPaused } : current);
+    } catch (error) {
+      setAccountActionError(error instanceof Error ? error.message : 'Could not update profile visibility.');
+    } finally {
+      setAccountActionBusy(false);
+    }
+  }
+
   async function handleSignOut() {
     await signOut();
     setLocation('/');
@@ -5484,6 +5508,18 @@ export default function AppScreen() {
             {profileSection === 'account' && (
               <section className="rounded-xl border border-[#30363D] bg-[#161B22] p-3 flex flex-col gap-3">
                 <p className="text-xs text-[#A8A49E]">Manage access to your KINN account on this device.</p>
+                <div className="rounded-xl border border-[#30363D] p-3 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#F0EDE6]">{marriageProfile?.profilePaused ? t('profile.resumeProfile') : t('profile.pauseProfile')}</p>
+                      <p className="text-[11px] text-[#A8A49E]">Pausing hides your profile from discovery. Your account and existing conversations remain available.</p>
+                    </div>
+                    <button type="button" disabled={accountActionBusy} onClick={() => void handleToggleProfilePause()} className="shrink-0 rounded-full bg-[#30363D] px-3 py-2 text-xs font-semibold disabled:opacity-50">
+                      {accountActionBusy ? 'Saving…' : marriageProfile?.profilePaused ? t('profile.resumeProfile') : t('profile.pauseProfile')}
+                    </button>
+                  </div>
+                  {accountActionError && <p role="alert" className="text-xs text-[#FF6B6B]">{accountActionError}</p>}
+                </div>
                 
                             <button
                               onClick={handleSignOut}
