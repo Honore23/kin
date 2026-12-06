@@ -1,0 +1,225 @@
+{
+  "nav": {
+    "home": "Ahabanza",
+    "discover": "Menya abantu",
+    "connections": "Imibanire",
+    "community": "Umuryango",
+    "safety": "Umutekano",
+    "stories": "Inkuru",
+    "about": "Ibyerekeye KINN",
+    "download": "Kuramo app",
+    "openApp": "Fungura KINN",
+    "language": "Ururimi"
+  },
+  "trust": {
+    "adults": "Abantu bafite imyaka 18+",
+    "intentional": "Imibanire ifite intego",
+    "realPeople": "Amafoto nyayo. Abantu nyabo."
+  },
+  "photoNote": "Amafoto y'abafotora yabonetse kuri Unsplash kandi yahawe amazina y'abayafotoye. Si amafoto cyangwa ubuhamya bw'abakoresha KINN.",
+  "pages": {
+    "home": {
+      "eyebrow": "Uburyo bushya bwo guhura",
+      "title": "Imibanire nyayo itangirira",
+      "accent": "ku kuba wowe.",
+      "body": "Hura n'abantu ufite intego, wubake ubucuti kandi uhe agaciro imibanire ifite igisobanuro. KINN ihuza kumenya abantu, umuryango n'ibiganiro, ishingiye ku mico nyafurika.",
+      "primary": "Menya KINN",
+      "secondary": "Reba uko ikora",
+      "sectionEyebrow": "Biruta guhitamo ifoto",
+      "sectionTitle": "Ahantu hamwe ho guhurira mu buryo butandukanye.",
+      "sectionBody": "Gukundana n'ibikorwa by'umuryango biratandukanye. KINN biha buri kimwe umwanya wacyo ariko bigakomeza guhuzwa.",
+      "cards": [
+        {
+          "title": "Menya abantu ku muvuduko wawe",
+          "body": "Reba imyirondoro kandi ugaragaze ko ushaka kumenya umuntu nta gahato. Ibyo ukunda n'uburyo ugaragara ubigenzura wowe."
+        },
+        {
+          "title": "Tangira ikiganiro mu buryo bwiza",
+          "body": "Likes, ubutumwa bwo gushima ifoto n'ibitekerezo byo gutangiza ikiganiro bifasha gutangira ibiganiro bifite ireme."
+        },
+        {
+          "title": "Tandukanya umuryango n'ugukundana",
+          "body": "Kurikirana abantu kandi witabire ibikorwa by'umuryango utitiranya gukurikira umuntu no kumukunda."
+        }
+      ],
+      "closingEyebrow": "Intangiriro nshya",
+      "closingTitle": "Injira uko uri. Huza abantu ufite intego.",
+      "closingBody": "Fungura konti, wuzuze umwirondoro wawe kandi uhitemo uko ushaka kugaragara. KINN igenewe abantu bakuru n'imibanire ifite ireme.",
+      "closingCta": "Injira muri KINN"
+    },
+    "discover": {
+      "eyebrow": "Menya abantu",
+      "title": "Menya abantu bahuza",
+      "accent": "n'ubuzima bwawe.",
+      "body": "Uburyo butuje bwo guhura. Reba imyirondoro, ugaragaze ko ushaka kumenya umuntu kandi ukoreshe ibyo ukunda mu guhitamo abo ubona. Nta manota y'ubwuzuzanye yahimbwe cyangwa amasezerano adafite gihamya.",
+      "primary": "Tangira kumenya abantu",
+      "secondary": "Menya KINN",
+      "sectionEyebrow": "Umuvuduko wawe, amahitamo yawe",
+      "sectionTitle": "Kumenya abantu bigomba kuba ibisanzwe.",
+      "sectionBody": "Igenzura rifatika, intego zisobanutse n'amahitamo yubaha abandi biruta guhora unyereza amafoto.",
+      "cards": [
+        {
+          "title": "Imyirondoro igaragaza umuntu",
+          "body": "Uzuza umwirondoro ukoresheje amafoto, amagambo akuvuga n'ibyo ukunda kugira ngo abantu bakumenye."
+        },
+        {
+          "title": "Intego zisobanutse",
+          "body": "Sobanura icyo ushaka kandi umenye abantu bashobora kuba bahuje intego nawe."
+        },
+        {
+          "title": "Genura uko ugaragara",
+          "body": "Koresha uburyo bw'ibanga n'igenzura ry'uko ugaragara igihe ushaka kuruhuka cyangwa kugabanya abakubona."
+        }
+      ],
+      "closingEyebrow": "Intambwe nziza ya mbere",
+      "closingTitle": "Tangira ushishikajwe no kumenya, utihutira gufata umwanzuro.",
+      "closingBody": "Menya KINN maze wihitiremo abantu wifuza kumenya kurushaho.",
+      "closingCta": "Fungura KINN"
+    },
+    "connections": {
+      "eyebrow": "Imibanire",
+      "title": "Kuva ku kwishimana",
+      "accent": "ku kiganiro nyacyo.",
+      "body": "Like ishobora gufungura umuryango. Ubutumwa bwo gushima ifoto bushobora koroshya gutangira kuvuga. KINN ihuza likes, matches n'ibiganiro ahantu hamwe.",
+      "primary": "Shaka imibanire",
+      "secondary": "Menya abantu",
+      "sectionEyebrow": "Bishyiremo igisobanuro",
+      "sectionTitle": "Imibanire myiza irenze gukanda rimwe.",
+      "sectionBody": "Intego si ugukusanya matches. Ni uguha abantu babiri amahirwe meza yo kumenyana.",
+      "cards": [
+        {
+          "title": "Garagaza ko ushishikajwe",
+          "body": "Ohereza like cyangwa ubutumwa bwo gushima ifoto kugira ngo ugaragaze ko ushaka kumumenya."
+        },
+        {
+          "title": "Komeza ukurikirane matches",
+          "body": "Reba abantu bagaragaje ko bagushaka, abo wagaragarije ko ubashaka n'abo mwahuje."
+        },
+        {
+          "title": "Ha umwanya ikiganiro",
+          "body": "Komeza mu butumwa ukoresheje uburyo bugufasha kumenya umuntu urenze ibyo abika ku mwirondoro."
+        }
+      ],
+      "closingEyebrow": "Ikiganiro gishobora gutangirira ahantu hose",
+      "closingTitle": "Vuga muraho igihe wumva bikubereye.",
+      "closingBody": "Fata umwanya wawe, wubahe imbibi z'abandi kandi ureke imibanire ikure mu muvuduko mwembi mwumva ubabereye.",
+      "closingCta": "Tangira imibanire"
+    },
+    "community": {
+      "eyebrow": "Umuryango",
+      "title": "Ba mu muryango",
+      "accent": "n'iyo mutaba matches.",
+      "body": "Abantu bahura mu buryo bwinshi. KINN iha ibikorwa by'imbuga nkoranyambaga umwanya wabyo: posts, stories no gukurikira abantu—bitandukanye na likes na matches byo gukundana.",
+      "primary": "Menya KINN",
+      "secondary": "Menya abantu",
+      "sectionEyebrow": "Ibyo muhuriyeho",
+      "sectionTitle": "Umuryango ugenewe abantu bose.",
+      "sectionBody": "Shaka ibiganiro, kurikira abantu kandi witabire ibikorwa by'abandi utitiranya buri gikorwa no gushaka gukundana.",
+      "cards": [
+        {
+          "title": "Sangiza abandi akanya",
+          "body": "Koresha posts na stories kugira ngo usangize umuryango ibice by'ubuzima bwawe."
+        },
+        {
+          "title": "Kurikira, ntugafate umwanzuro",
+          "body": "Gukurikira umuntu ni imibanire yihariye. Ntibihita bisobanura ko umukunze cyangwa ko mwabaye matches."
+        },
+        {
+          "title": "Wubahe abandi",
+          "body": "Umuryango mwiza wubahiriza ibanga, imbibi za buri wese n'uburenganzira bwo gutanga raporo ku myitwarire mibi."
+        }
+      ],
+      "closingEyebrow": "Shaka abo muhuje",
+      "closingTitle": "Imibanire ishobora gutangirira ku byo muhuriyeho.",
+      "closingBody": "Menya uruhande rw'imibereho rusange rwa KINN maze uhure n'abantu n'ibiganiro bigushimishije.",
+      "closingCta": "Menya umuryango"
+    },
+    "safety": {
+      "eyebrow": "Umutekano n'icyizere",
+      "title": "Imibanire igomba kuba",
+      "accent": "yubaha kandi igenzurwa nawe.",
+      "body": "Icyizere cyubakwa n'amahitamo asobanutse, igenzura ry'ibanga n'uburyo bwo kwitwara igihe hari ikitagenda neza. KINN igenewe abantu bakuru kandi iha abayikoresha uburyo bwo kugenzura imikoreshereze yabo.",
+      "primary": "Fungura KINN",
+      "secondary": "Menya urubuga",
+      "sectionEyebrow": "Imbibi zawe ni ingenzi",
+      "sectionTitle": "Umutekano ni kimwe mu bigize urubuga.",
+      "sectionBody": "Nta porogaramu ishobora kwizeza umutekano usesuye. Dushyira imbere uburyo bufatika n'amabwiriza asobanutse, kandi tugushishikariza kubikoresha.",
+      "cards": [
+        {
+          "title": "Kwemeza no kwizerana",
+          "body": "Koresha uburyo bwo kwemeza bugaragara muri app kandi urebe ibimenyetso by'uko konti yagenzuwe. Kwemeza konti ntibihamya intego z'umuntu."
+        },
+        {
+          "title": "Hitamo uko ugaragara",
+          "body": "Uburyo buhari burimo Incognito, Hide from People na Snooze cyangwa guhagarika kugaragara mu gushakisha. Bimwe bishobora guterwa na konti yawe cyangwa uko serivisi itangwa."
+        },
+        {
+          "title": "Hagarika kandi utange raporo",
+          "body": "Iyo umuntu arenze imbibi, koresha uburyo bwo kumuhagarika no gutanga raporo igihe buhari. Mu kaga kihutirwa, hamagara inzego z'ubutabazi zo hafi."
+        }
+      ],
+      "closingEyebrow": "Genda ku muvuduko wawe",
+      "closingTitle": "Ufite uburenganzira bwo kwanga, kuruhuka cyangwa kugenda.",
+      "closingBody": "Ku nshuro ya mbere muhura, hitamo ahantu hahurira abantu benshi, utegure uko ugaruka kandi ubwire uwo wizera aho ugiye. Ntukohereze amafaranga cyangwa amakuru y'ibanga ku muntu utazi.",
+      "closingCta": "Reba uburyo bw'umutekano"
+    },
+    "stories": {
+      "eyebrow": "Inkuru n'ibitekerezo",
+      "title": "Utuntu duto dushobora gutuma habaho",
+      "accent": "imibanire ifite ireme.",
+      "body": "Ibitekerezo bifasha gutangira kumenyana, kuganira neza no guhura bwa mbere mu mutekano. Ibi ni inyandiko ngufi z'inama—si ubuhamya bw'abakoresha twahimbye.",
+      "primary": "Menya KINN",
+      "secondary": "Soma iby'umutekano",
+      "sectionEyebrow": "Igitekerezo gito",
+      "sectionTitle": "Tuma guhura n'abandi birushaho kuba ibisanzwe.",
+      "sectionBody": "Inama zifatika ku bihe by'ingenzi, kuva kuri muraho bwa mbere kugeza igihe muhuriye imbonankubone.",
+      "cards": [
+        {
+          "title": "Ubutumwa bwa mbere bugaragaza uwo uri",
+          "body": "Reba ikintu cyihariye ku mwirondoro w'umuntu. Baza ikibazo gifunguye. Vuga mu buryo bwiza, bworoshye kandi bwubaha."
+        },
+        {
+          "title": "Umwirondoro uvuga amateka yawe",
+          "body": "Hitamo amafoto ya vuba agaragaza uko umeze ubu. Ongeraho ibisobanuro byerekana ibyo ukunda, indangagaciro n'imiterere yawe."
+        },
+        {
+          "title": "Guhura bwa mbere witonze",
+          "body": "Hitamo ahantu hahurira abantu benshi, utegure urugendo rwawe kandi ubwire umuntu wizera gahunda yawe."
+        }
+      ],
+      "closingEyebrow": "Inkuru yawe ni iyawe",
+      "closingTitle": "Nta mabwiriza aguhatira. Nta gahato. Abantu nyabo gusa.",
+      "closingBody": "Fata ibi bitekerezo nk'intangiriro, hanyuma wihitiremo uko wifuza kubikoresha.",
+      "closingCta": "Hura n'abantu kuri KINN"
+    },
+    "about": {
+      "eyebrow": "Ibyerekeye KINN",
+      "title": "Yubakiwe abantu,",
+      "accent": "ishingiye ku mibanire nyafurika.",
+      "body": "KINN ni urubuga rwo gukundana no kubaka imibanire rugenewe abantu bakuru, rureba uburyo abantu bubaka imibanire mu miryango nyafurika no hanze yayo. Intego yacu iroroshye: koroshya guhura ufite intego no kubana wubahana.",
+      "primary": "Fungura konti",
+      "secondary": "Menya umuryango",
+      "sectionEyebrow": "Ibituyobora",
+      "sectionTitle": "Urubuga rushyira abantu imbere.",
+      "sectionBody": "Twemera ko ikoranabuhanga ryiza rigomba gufasha abantu kubaho neza, aho gusimbura ubuzima nyabwo.",
+      "cards": [
+        {
+          "title": "Kubahana mbere ya byose",
+          "body": "Abantu bakwiye kugenzura imyirondoro yabo, ibanga ryabo n'uburyo bahitamo guhura n'abandi."
+        },
+        {
+          "title": "Imibanire irenze ubwoko bumwe",
+          "body": "Gukundana, ubucuti n'umuryango bifite imbibi zitandukanye. KINN ibiha ahantu hatandukanye."
+        },
+        {
+          "title": "Kuba inyangamugayo",
+          "body": "Dushaka gusobanura neza ibyo urubuga rukora, kwirinda ubuhamya bw'impimbano no gusobanura neza iby'umutekano."
+        }
+      ],
+      "closingEyebrow": "Komeza uhuze",
+      "closingTitle": "Menya KINN.",
+      "closingBody": "Sura urubuga cyangwa ukuremo app ya Android. Uko serivisi iboneka n'ibikorwa bishobora guhinduka uko urubuga rukomeza gutunganywa.",
+      "closingCta": "Tangira"
+    }
+  }
+}
