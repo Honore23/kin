@@ -51,7 +51,7 @@ function Router() {
   }, [hasAuthParams, location, setLocation]);
 
   const publicPaths = ["/", "/landing", "/discover", "/connections", "/community", "/safety", "/stories", "/about", "/terms", "/download"];
-  const isMarketingRoute = !hasAuthParams && (isMarketingHost ? publicPaths.includes(location) : location === "/landing");
+  const isMarketingRoute = !hasAuthParams && publicPaths.includes(location) && (isMarketingHost || location === "/landing" || location === "/terms" || location === "/download");
 
   if (isMarketingRoute) {
     return (
