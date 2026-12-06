@@ -1,0 +1,225 @@
+{
+  "nav": {
+    "home": "Home",
+    "discover": "Discover",
+    "connections": "Connections",
+    "community": "Community",
+    "safety": "Safety",
+    "stories": "Stories",
+    "about": "About",
+    "download": "Get the app",
+    "openApp": "Open KINN",
+    "language": "Language"
+  },
+  "trust": {
+    "adults": "18+ community",
+    "intentional": "Connections with intention",
+    "realPeople": "Editorial photography"
+  },
+  "photoNote": "Editorial photography sourced from Unsplash and credited to the photographers. These are not KINN member profiles or testimonials.",
+  "pages": {
+    "home": {
+      "eyebrow": "A new way to connect",
+      "title": "Real connection starts",
+      "accent": "with being yourself.",
+      "body": "Meet people with intention, build friendships and make room for meaningful relationships. KINN brings discovery, community and conversation together with an African point of view.",
+      "primary": "Explore KINN",
+      "secondary": "See how it works",
+      "sectionEyebrow": "More than a swipe",
+      "sectionTitle": "One place for the ways people connect.",
+      "sectionBody": "Dating and community are related, but they are not the same. KINN gives each its own space while keeping the experience connected.",
+      "cards": [
+        {
+          "title": "Discover at your pace",
+          "body": "Explore profiles and express interest without pressure. Your preferences and visibility controls stay in your hands."
+        },
+        {
+          "title": "Make the first move feel natural",
+          "body": "Likes, compliments and thoughtful conversation starters help turn a shared interest into a real conversation."
+        },
+        {
+          "title": "Keep community separate",
+          "body": "Follow people and take part in social activity without confusing a follow with a dating match."
+        }
+      ],
+      "closingEyebrow": "Your next chapter",
+      "closingTitle": "Come as you are. Connect with intention.",
+      "closingBody": "Create your account, shape your profile and decide how visible you want to be. KINN is built for adults and meaningful connection.",
+      "closingCta": "Join KINN"
+    },
+    "discover": {
+      "eyebrow": "Discover",
+      "title": "Find people who fit",
+      "accent": "the life you live.",
+      "body": "A calmer way to meet. Browse profiles, show interest and use your preferences to shape who you see. No invented compatibility scores or promises—just space to make your own choices.",
+      "primary": "Start discovering",
+      "secondary": "Meet KINN",
+      "sectionEyebrow": "Your pace, your choice",
+      "sectionTitle": "Discovery should feel human.",
+      "sectionBody": "Useful controls, clear intent and respectful choices matter more than endless swiping.",
+      "cards": [
+        {
+          "title": "Profiles with personality",
+          "body": "Build a profile with your photos, introduction and interests so people can get a sense of who you are."
+        },
+        {
+          "title": "Clear intentions",
+          "body": "Share what you are looking for and explore people whose intentions may align with yours."
+        },
+        {
+          "title": "Control your visibility",
+          "body": "Use available privacy and discovery controls when you want to take a break or limit who can see you."
+        }
+      ],
+      "closingEyebrow": "A better first step",
+      "closingTitle": "Start with curiosity, not assumptions.",
+      "closingBody": "Explore KINN and decide for yourself who you would like to know better.",
+      "closingCta": "Open KINN"
+    },
+    "connections": {
+      "eyebrow": "Connections",
+      "title": "From a little interest",
+      "accent": "to a real conversation.",
+      "body": "A like can open a door. A thoughtful compliment can make it easier to say hello. KINN keeps your likes, matches and chats in one connected experience.",
+      "primary": "Find a connection",
+      "secondary": "Explore discovery",
+      "sectionEyebrow": "Make it meaningful",
+      "sectionTitle": "Good connections grow beyond the first tap.",
+      "sectionBody": "The goal is not to collect matches. It is to give two people a better chance to get to know each other.",
+      "cards": [
+        {
+          "title": "Show genuine interest",
+          "body": "Send a like or a photo compliment to make your interest feel personal and considered."
+        },
+        {
+          "title": "Keep matches in view",
+          "body": "See your incoming and outgoing interest and the connections that have become mutual."
+        },
+        {
+          "title": "Make room for conversation",
+          "body": "Continue in chat with messaging tools designed to help people move beyond a profile."
+        }
+      ],
+      "closingEyebrow": "A conversation can begin anywhere",
+      "closingTitle": "Say hello when it feels right.",
+      "closingBody": "Take your time, respect boundaries and let a connection develop at a pace that works for both people.",
+      "closingCta": "Start connecting"
+    },
+    "community": {
+      "eyebrow": "Community",
+      "title": "Belong beyond",
+      "accent": "the match.",
+      "body": "People connect in more than one way. KINN gives social activity its own space for posts, stories and following—separate from dating likes and matches.",
+      "primary": "Explore KINN",
+      "secondary": "Discover people",
+      "sectionEyebrow": "Shared interests",
+      "sectionTitle": "A community with room for more.",
+      "sectionBody": "Find conversations, follow creators and take part in social moments without turning every interaction into a dating signal.",
+      "cards": [
+        {
+          "title": "Share a moment",
+          "body": "Use social posts and stories to share parts of your life with the community."
+        },
+        {
+          "title": "Follow, don't assume",
+          "body": "A social follow is its own connection. It does not automatically mean romantic interest or a match."
+        },
+        {
+          "title": "Keep it respectful",
+          "body": "Community spaces work best when people respect each other's privacy, boundaries and right to report harmful behaviour."
+        }
+      ],
+      "closingEyebrow": "Find your people",
+      "closingTitle": "A connection can start with common ground.",
+      "closingBody": "Explore the social side of KINN and discover the people and conversations that interest you.",
+      "closingCta": "Explore the community"
+    },
+    "safety": {
+      "eyebrow": "Safety & trust",
+      "title": "Connection should feel",
+      "accent": "respectful and in your control.",
+      "body": "Trust is built through clear choices, privacy controls and ways to respond when something does not feel right. KINN is designed for adults and gives members tools to manage their experience.",
+      "primary": "Open KINN",
+      "secondary": "Explore the platform",
+      "sectionEyebrow": "Your boundaries matter",
+      "sectionTitle": "Safety is part of the product.",
+      "sectionBody": "No app can promise perfect safety. We focus on practical controls and clear expectations—and encourage people to use them.",
+      "cards": [
+        {
+          "title": "Verification and trust",
+          "body": "Use the verification options shown in the app and look for available account status indicators. Verification is not a guarantee of someone's intentions."
+        },
+        {
+          "title": "Choose your visibility",
+          "body": "Available controls include Incognito, Hide from People and Snooze or pause discovery. Their availability may depend on account and rollout status."
+        },
+        {
+          "title": "Block and report",
+          "body": "If someone crosses a boundary, use in-app block and report tools where available. For immediate danger, contact local emergency services."
+        }
+      ],
+      "closingEyebrow": "Go at your own pace",
+      "closingTitle": "You are allowed to say no, pause or leave.",
+      "closingBody": "Meet in public for first dates, tell someone you trust where you are going and never share money or sensitive account details with a stranger.",
+      "closingCta": "Review KINN safety tools"
+    },
+    "stories": {
+      "eyebrow": "Stories & ideas",
+      "title": "Small moments can lead",
+      "accent": "to meaningful things.",
+      "body": "Thoughtful ideas for better introductions, kinder conversations and safer first meetings. These are editorial guides—not fabricated member testimonials.",
+      "primary": "Explore KINN",
+      "secondary": "Read about safety",
+      "sectionEyebrow": "A little inspiration",
+      "sectionTitle": "Make the experience more human.",
+      "sectionBody": "Practical prompts for the moments that matter, from the first hello to meeting in person.",
+      "cards": [
+        {
+          "title": "A first message that feels like you",
+          "body": "Notice something specific in a person's profile. Ask an open question. Keep it warm, simple and respectful."
+        },
+        {
+          "title": "A profile that tells your story",
+          "body": "Choose recent photos that look like you today. Add details that show your interests, values and everyday personality."
+        },
+        {
+          "title": "A first meeting with care",
+          "body": "Choose a public place, arrange your own transport and let a trusted person know your plans."
+        }
+      ],
+      "closingEyebrow": "Your story is your own",
+      "closingTitle": "No scripts. No pressure. Just real people.",
+      "closingBody": "Use these ideas as a starting point, then make the experience your own.",
+      "closingCta": "Meet people on KINN"
+    },
+    "about": {
+      "eyebrow": "About KINN",
+      "title": "Built around people,",
+      "accent": "rooted in African connection.",
+      "body": "KINN is an adult dating and social connection platform shaped for the way people build relationships across African communities and beyond. Our aim is simple: make it easier to meet with intention and connect with respect.",
+      "primary": "Create your account",
+      "secondary": "Explore the community",
+      "sectionEyebrow": "What guides us",
+      "sectionTitle": "A platform with people at its centre.",
+      "sectionBody": "We believe good technology should create more room for real life—not replace it.",
+      "cards": [
+        {
+          "title": "Respect first",
+          "body": "People deserve control over their profile, their privacy and how they choose to connect."
+        },
+        {
+          "title": "More than one kind of connection",
+          "body": "Dating, friendship and community have different boundaries. KINN gives them distinct spaces."
+        },
+        {
+          "title": "Honest by design",
+          "body": "We aim to describe features accurately, avoid fake social proof and keep safety expectations clear."
+        }
+      ],
+      "closingEyebrow": "Stay connected",
+      "closingTitle": "Get to know KINN.",
+      "closingBody": "Explore the platform or download the Android app. Availability and features may vary as the product develops.",
+      "closingCta": "Get started"
+    }
+  }
+}

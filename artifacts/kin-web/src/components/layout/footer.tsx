@@ -1,62 +1,52 @@
 import { Link } from "wouter";
-import { ShieldCheck, MapPin, Mail } from "lucide-react";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { KinnLogo } from "@/components/KinnLogo";
 import { useTranslation } from "@workspace/i18n";
+
+const links = [
+  ["/discover", "discover"],
+  ["/connections", "connections"],
+  ["/community", "community"],
+  ["/safety", "safety"],
+  ["/stories", "stories"],
+  ["/about", "about"],
+] as const;
 
 export function Footer() {
   const { t } = useTranslation();
   return (
-    <footer className="bg-ink border-t border-divider py-14 md:py-20">
-      <div className="container mx-auto px-4 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
-        <div className="col-span-1 md:col-span-2 space-y-4">
-          <Link href="/" className="flex items-center gap-2.5 font-serif text-3xl font-bold text-bone">
-            <KinnLogo size={36} />
-            <span>kinn</span>
+    <footer className="bg-[#211e19] px-4 pb-8 pt-16 text-[#f6f1e8] sm:px-8 lg:px-12">
+      <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[1.4fr_.8fr_.8fr]">
+        <div>
+          <Link href="/" className="inline-flex items-center gap-3 font-serif text-3xl font-semibold">
+            <KinnLogo size={38} /><span>kinn</span>
           </Link>
-          <p className="text-bone-dim max-w-md text-sm leading-relaxed">
-            Abantu bawe bari hano. Rwanda's verified connection platform built for real people, real neighborhoods, and meaningful dates.
-          </p>
-          <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-bone-dim">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-night border border-divider">
-              <MapPin className="w-3.5 h-3.5 text-gold" />
-              Kigali · Huye · Rubavu · Musanze
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-night border border-divider">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              {t("marriage.price")} · {t("marriage.duration")}
-            </span>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-[#c8beb2]">{t("marketing.pages.about.body")}</p>
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs text-[#e2d6c9]">
+            <ShieldCheck className="h-4 w-4 text-[#d98b6f]" />{t("marketing.trust.adults")}
           </div>
         </div>
-
-        <div className="space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-bone">Platform</h4>
-          <ul className="space-y-2.5 text-sm text-bone-dim">
-            <li><a href="/#features" className="hover:text-gold transition-colors">Features</a></li>
-            <li><a href="/#safety" className="hover:text-gold transition-colors">Rwanda GPS Shield</a></li>
-            <li><a href="/#pricing" className="hover:text-gold transition-colors">Marriage Room</a></li>
-            <li><Link href="/download" className="hover:text-gold transition-colors text-gold font-medium">Download Android APK</Link></li>
-            <li><a href="https://app.kinn.ink" className="hover:text-gold transition-colors">Open Web App</a></li>
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-[.18em] text-[#e7a58d]">{t("marketing.nav.discover")}</h2>
+          <ul className="mt-5 space-y-3">
+            {links.map(([href, key]) => (
+              <li key={href}><Link href={href} className="text-sm text-[#c8beb2] transition hover:text-white">{t("marketing.nav." + key)}</Link></li>
+            ))}
           </ul>
         </div>
-
-        <div className="space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-bone">Trust & Legal</h4>
-          <ul className="space-y-2.5 text-sm text-bone-dim">
-            <li><Link href="/terms" className="hover:text-gold transition-colors">Terms of Service</Link></li>
-            <li><a href="/#faq" className="hover:text-gold transition-colors">FAQ</a></li>
-            <li>
-              <a href="mailto:tuyishimirehonore3@gmail.com" className="inline-flex items-center gap-1.5 hover:text-gold transition-colors">
-                <Mail className="w-3.5 h-3.5" />
-                <span>Support</span>
-              </a>
-            </li>
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-[.18em] text-[#e7a58d]">{t("marketing.nav.download")}</h2>
+          <ul className="mt-5 space-y-3 text-sm text-[#c8beb2]">
+            <li><Link href="/download" className="transition hover:text-white">{t("marketing.nav.download")}</Link></li>
+            <li><Link href="/terms" className="transition hover:text-white">Terms & privacy</Link></li>
+            <li><a href="mailto:tuyishimirehonore3@gmail.com" className="transition hover:text-white">Contact support</a></li>
+            <li><a href="https://app.kinn.ink" className="inline-flex items-center gap-2 font-semibold text-[#e7a58d] hover:text-white">{t("marketing.nav.openApp")}<ArrowUpRight className="h-3.5 w-3.5" /></a></li>
           </ul>
         </div>
       </div>
-
-      <div className="container mx-auto px-4 lg:px-8 mt-12 pt-8 border-t border-divider flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-bone-ghost">
-        <p>© 2026 kinn. All rights reserved.</p>
-        <p>Built for Rwanda 🇷🇼 · Verified 18+ Community</p>
+      <div className="mx-auto mt-14 flex max-w-7xl flex-col gap-3 border-t border-white/15 pt-6 text-[11px] text-[#a99d90] sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 KINN. All rights reserved.</p>
+        <p>{t("marketing.trust.intentional")} · {t("marketing.trust.adults")}</p>
       </div>
     </footer>
   );
