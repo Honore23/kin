@@ -57,22 +57,149 @@ function PrimaryLink({ children, href = "https://app.kinn.ink" }: { children: Re
   );
 }
 
-function PageCards({ base }: { base: string }) {
+function PageExperience({ page, base }: { page: PageKey; base: string }) {
   const { t } = useTranslation();
   const icons = [Compass, Heart, MessageCircle];
-  return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {icons.map((Icon, index) => (
-        <article key={index} className="rounded-[1.6rem] border border-[#e6ded2] bg-white/75 p-6 shadow-[0_12px_40px_rgba(47,34,22,0.04)]">
-          <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f7e9df] text-[#a94c32]">
-            <Icon className="h-5 w-5" />
+  const content = [0, 1, 2].map((index) => ({
+    title: t(base + ".cards." + index + ".title"),
+    body: t(base + ".cards." + index + ".body"),
+    Icon: icons[index],
+  }));
+
+  if (page === "home") {
+    return (
+      <div className="grid gap-4 md:grid-cols-3">
+        {content.map(({ title, body, Icon }, index) => (
+          <article key={title} className="rounded-[1.6rem] border border-[#e6ded2] bg-white/75 p-6 shadow-[0_12px_40px_rgba(47,34,22,0.04)]">
+            <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f7e9df] text-[#a94c32]"><Icon className="h-5 w-5" /></div>
+            <h3 className="font-serif text-xl font-semibold text-[#211e19]">{title}</h3>
+            <p className="mt-2 text-sm leading-6 text-[#6b6258]">{body}</p>
+          </article>
+        ))}
+      </div>
+    );
+  }
+
+  if (page === "discover") {
+    return (
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
+        <article className="relative min-h-[360px] overflow-hidden rounded-[2rem] bg-[#2b2823] p-8 text-white sm:p-10">
+          <img src={photos[2].src} alt={photos[2].alt} className="absolute inset-0 h-full w-full object-cover opacity-45" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#211e19]/95 via-[#211e19]/65 to-transparent" />
+          <div className="relative flex h-full max-w-md flex-col justify-end">
+            <span className="mb-4 text-xs font-bold uppercase tracking-[.2em] text-[#e7a58d]">01 / Discover</span>
+            <h3 className="font-serif text-3xl font-semibold">{content[0].title}</h3>
+            <p className="mt-3 text-sm leading-7 text-white/80">{content[0].body}</p>
+            <PhotoCredit index={2} />
           </div>
-          <h3 className="font-serif text-xl font-semibold text-[#211e19]">{t(base + ".cards." + index + ".title")}</h3>
-          <p className="mt-2 text-sm leading-6 text-[#6b6258]">{t(base + ".cards." + index + ".body")}</p>
         </article>
-      ))}
-    </div>
-  );
+        <div className="grid gap-4">
+          {content.slice(1).map(({ title, body, Icon }, index) => (
+            <article key={title} className="flex items-start gap-5 rounded-[1.6rem] border border-[#e6ded2] bg-white/80 p-6">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7e9df] text-[#a94c32]"><Icon className="h-5 w-5" /></span>
+              <div><span className="text-[10px] font-bold uppercase tracking-[.2em] text-[#a45a40]">0{index + 2}</span><h3 className="mt-1 font-serif text-xl font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#6b6258]">{body}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (page === "connections") {
+    return (
+      <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
+        <div className="relative flex flex-col justify-center rounded-[2rem] bg-[#ead9ca] p-8 sm:p-10">
+          <div className="absolute bottom-10 left-10 top-10 w-px bg-[#bd5b3e]/30" />
+          {content.map(({ title, body, Icon }, index) => (
+            <div key={title} className="relative flex gap-5 py-5 first:pt-0 last:pb-0">
+              <span className="relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d6b8a7] bg-[#f6f1e8] text-[#a94c32]"><Icon className="h-5 w-5" /></span>
+              <div><span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9b4e36]">Step 0{index + 1}</span><h3 className="mt-1 font-serif text-xl font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#6b6258]">{body}</p></div>
+            </div>
+          ))}
+        </div>
+        <div className="relative min-h-[390px] overflow-hidden rounded-[2rem] bg-[#211e19] p-7 text-white sm:p-10">
+          <img src={photos[3].src} alt={photos[3].alt} className="absolute inset-0 h-full w-full object-cover opacity-35" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#211e19]/95 via-[#211e19]/45 to-transparent" />
+          <div className="relative flex h-full flex-col justify-between">
+            <div className="flex items-center gap-2 self-start rounded-full border border-white/25 bg-black/20 px-4 py-2 text-xs font-semibold backdrop-blur"><MessageCircle className="h-4 w-4 text-[#e7a58d]" />A conversation, not a score</div>
+            <div><h3 className="max-w-md font-serif text-3xl font-semibold sm:text-4xl">Make space for a real hello.</h3><p className="mt-3 max-w-md text-sm leading-6 text-white/75">A shared interest is a beginning. The people behind the profiles make the connection.</p><PhotoCredit index={3} /></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (page === "community") {
+    return (
+      <div className="grid gap-4 md:grid-cols-3">
+        {content.map(({ title, body }, index) => (
+          <article key={title} className={`overflow-hidden rounded-[1.8rem] border border-[#e6ded2] bg-white/80 ${index === 1 ? "md:-translate-y-5" : ""}`}>
+            <div className="relative h-52 overflow-hidden"><img src={photos[index === 0 ? 1 : index === 1 ? 4 : 2].src} alt={photos[index === 0 ? 1 : index === 1 ? 4 : 2].alt} className="h-full w-full object-cover" loading="lazy" /><div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" /><div className="absolute bottom-3 left-4"><PhotoCredit index={index === 0 ? 1 : index === 1 ? 4 : 2} /></div></div>
+            <div className="p-6"><span className="text-[10px] font-bold uppercase tracking-[.2em] text-[#a45a40]">Community / 0{index + 1}</span><h3 className="mt-2 font-serif text-xl font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#6b6258]">{body}</p></div>
+          </article>
+        ))}
+      </div>
+    );
+  }
+
+  if (page === "safety") {
+    return (
+      <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+        <div className="rounded-[2rem] bg-[#e8eee6] p-8 sm:p-10">
+          <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#47765f]"><ShieldCheck className="h-7 w-7" /></div>
+          <h3 className="font-serif text-3xl font-semibold">Your boundaries come first.</h3>
+          <p className="mt-3 max-w-md text-sm leading-7 text-[#59665b]">No platform can remove every risk. Take your time, use the tools available and trust your judgement.</p>
+        </div>
+        <div className="space-y-3">
+          {content.map(({ title, body }, index) => (
+            <article key={title} className="flex gap-4 rounded-2xl border border-[#e0e5dc] bg-white/85 p-5">
+              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8eee6] text-[#47765f]"><ShieldCheck className="h-4 w-4" /></span>
+              <div><span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#47765f]">Safety principle 0{index + 1}</span><h3 className="mt-1 font-serif text-lg font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-[#6b6258]">{body}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (page === "stories") {
+    return (
+      <div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
+        <article className="relative min-h-[420px] overflow-hidden rounded-[2rem] bg-[#211e19]">
+          <img src={photos[2].src} alt={photos[2].alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#211e19]/95 via-[#211e19]/15 to-transparent" />
+          <div className="absolute bottom-0 left-0 p-8 text-white sm:p-10"><span className="text-xs font-bold uppercase tracking-[.2em] text-[#e7a58d]">The KINN journal / 01</span><h3 className="mt-3 max-w-lg font-serif text-3xl font-semibold sm:text-4xl">{content[0].title}</h3><p className="mt-3 max-w-lg text-sm leading-7 text-white/80">{content[0].body}</p><PhotoCredit index={2} /></div>
+        </article>
+        <div className="space-y-4">
+          {content.slice(1).map(({ title, body }, index) => (
+            <article key={title} className="rounded-[1.6rem] border border-[#e6ded2] bg-white/80 p-7"><span className="text-xs font-bold text-[#bd5b3e]">0{index + 2} / FIELD NOTES</span><h3 className="mt-3 font-serif text-2xl font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#6b6258]">{body}</p></article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (page === "about") {
+    return (
+      <div className="grid gap-4 lg:grid-cols-[1.05fr_.95fr]">
+        <article className="rounded-[2rem] bg-[#211e19] p-8 text-white sm:p-10">
+          <span className="text-xs font-bold uppercase tracking-[.2em] text-[#e7a58d]">The KINN point of view</span>
+          <h3 className="mt-6 font-serif text-4xl font-semibold leading-tight sm:text-5xl">Technology should bring people closer to real life.</h3>
+          <p className="mt-6 max-w-lg text-sm leading-7 text-white/70">A platform for connection should be thoughtful about the people using it, the communities they belong to and the boundaries that make trust possible.</p>
+        </article>
+        <div className="grid gap-4">
+          {content.map(({ title, body, Icon }, index) => (
+            <article key={title} className="flex items-start gap-5 rounded-[1.6rem] border border-[#e6ded2] bg-white/80 p-6">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f7e9df] text-[#a94c32]"><Icon className="h-5 w-5" /></span>
+              <div><span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#a45a40]">Principle 0{index + 1}</span><h3 className="mt-1 font-serif text-xl font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#6b6258]">{body}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export function PublicPage({ page }: { page: PageKey }) {
@@ -146,7 +273,7 @@ export function PublicPage({ page }: { page: PageKey }) {
             </div>
             <p className="max-w-md text-sm leading-6 text-[#6b6258]">{t(base + ".sectionBody")}</p>
           </div>
-          <PageCards base={base} />
+          <PageExperience page={page} base={base} />
         </div>
       </section>
 
