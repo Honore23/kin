@@ -253,11 +253,7 @@ export function PublicPage({ page }: { page: PageKey }) {
               </div>
             </div>
             <div className="absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/80 bg-white/90 px-5 py-3 shadow-xl backdrop-blur">
-              <div className="flex -space-x-2">
-                <span className="h-7 w-7 rounded-full border-2 border-white bg-[#d6a17f]" />
-                <span className="h-7 w-7 rounded-full border-2 border-white bg-[#7e4c39]" />
-                <span className="h-7 w-7 rounded-full border-2 border-white bg-[#b97858]" />
-              </div>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f7e9df] text-[#a94c32]"><Users className="h-4 w-4" /></span>
               <span className="text-xs font-semibold text-[#4d443b]">{t("marketing.trust.realPeople")}</span>
             </div>
           </div>
