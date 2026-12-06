@@ -37,7 +37,7 @@ function Router() {
   const [location, setLocation] = useLocation();
   const isMarketingHost =
     typeof window !== "undefined" &&
-    (window.location.hostname === "kinn.ink" || window.location.hostname === "www.kinn.ink");
+    (window.location.hostname === "kinn.ink" || window.location.hostname === "www.kinn.ink" || window.location.hostname.startsWith("kin-kin-web-ckmg-"));
   const hasAuthParams =
     typeof window !== "undefined" &&
     (window.location.search.includes("code=") ||
