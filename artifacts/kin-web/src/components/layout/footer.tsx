@@ -35,7 +35,7 @@ export function Footer() {
             <li><a href="/#safety" className="hover:text-gold transition-colors">Rwanda GPS Shield</a></li>
             <li><a href="/#pricing" className="hover:text-gold transition-colors">Marriage Room</a></li>
             <li><Link href="/download" className="hover:text-gold transition-colors text-gold font-medium">Download Android APK</Link></li>
-            <li><a href="https://app.kinn.ink" className="hover:text-gold transition-colors">Open Web App</a></li>
+            <li><a href="https://ap.kinn.ink" className="hover:text-gold transition-colors">Open Web App</a></li>
           </ul>
         </div>
 

@@ -116,7 +116,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
             <a
-              href="https://app.kinn.ink"
+              href="https://ap.kinn.ink"
               className="bg-gold text-night hover:bg-gold/90 font-bold px-8 py-4 text-base rounded-full inline-flex items-center justify-center gap-2 transition-all shadow-xl shadow-gold/20 hover:scale-[1.02] w-full sm:w-auto"
             >
               <span>{isRw ? "Fungura Web App" : "Open Web App"}</span>
@@ -360,7 +360,7 @@ export default function Home() {
           <div className="mx-auto max-w-md rounded-3xl border border-gold/40 bg-ink p-8 text-center">
             <div className="font-serif text-4xl font-bold text-bone">4,000 RWF</div>
             <p className="mt-2 text-sm text-bone-dim">{isRw ? "Amezi 2" : "2 months"}</p>
-            <a href="https://app.kinn.ink" className="mt-6 inline-flex rounded-full bg-gold px-7 py-3 text-sm font-bold text-night">
+            <a href="https://ap.kinn.ink" className="mt-6 inline-flex rounded-full bg-gold px-7 py-3 text-sm font-bold text-night">
               {isRw ? "Fungura kinn" : "Open kinn"}
             </a>
           </div>
@@ -421,7 +421,7 @@ export default function Home() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href="https://app.kinn.ink"
+                href="https://ap.kinn.ink"
                 className="bg-gold text-night hover:bg-gold/90 font-bold px-8 py-4 text-base rounded-full inline-flex items-center justify-center gap-2 transition-all shadow-lg w-full sm:w-auto"
               >
                 <span>{isRw ? "Fungura Web App" : "Open Web App"}</span>
