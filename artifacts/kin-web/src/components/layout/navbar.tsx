@@ -73,7 +73,7 @@ export function Navbar() {
           </Link>
 
           <a
-            href="https://app.kinn.ink"
+            href="https://ap.kinn.ink"
             className="inline-flex items-center gap-1.5 bg-gold text-night px-4 py-2 rounded-full font-bold text-xs hover:bg-gold/90 transition-all shadow-lg shadow-gold/15"
           >
             <span>{isRw ? "Fungura App" : "Open Web App"}</span>
@@ -132,7 +132,7 @@ export function Navbar() {
               </button>
             </div>
             <a
-              href="https://app.kinn.ink"
+              href="https://ap.kinn.ink"
               className="bg-gold text-night px-4 py-2 rounded-full font-bold text-xs"
             >
               {isRw ? "Fungura App" : "Open Web App"}
